@@ -1,0 +1,14 @@
+[Unit]
+Description=Pi Sense controller mode requests
+
+[Socket]
+ListenStream=/run/pi-sense-mode.sock
+SocketMode=0660
+SocketUser=root
+SocketGroup=pisense
+Accept=yes
+MaxConnections=4
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

@@ -229,7 +229,16 @@ Android 게임패드 테스트 앱에서 **W**를 눌러 왼쪽 스틱이 위로
 
 ## DualSense 모드
 
-먼저 기본 모드인 Generic HID에서 입력을 확인하세요. DualSense 모드는 Android 기기와 게임에서 별도로 테스트해야 합니다. **모드 전환에는 다시 페어링하는 과정이 필요합니다.**
+Windows 앱의 **블루투스 → 컨트롤러 모드**에서 Generic HID와 DualSense를 전환합니다. 기존 설치는 새 Windows 앱과 함께 Pi의 최신 소스 폴더에서 `sudo bash scripts/install.sh --update`를 한 번 실행하세요.
+
+1. **DualSense → 모드 변경**을 누릅니다. 등록된 스마트폰이 있다면 기기명과 주소를 확인하고 **등록 해제 및 모드 변경**을 누르세요. Pi에서 해당 스마트폰 등록이 삭제됩니다.
+2. Bluetooth와 Pi Sense 서비스가 재시작됩니다. 앱이 기존 인증 정보로 최대 45초간 재연결을 시도합니다. 전환 중에도 매핑과 프리셋은 유지됩니다.
+3. 적용 완료 후 Android Bluetooth 설정에서 기존 **Pi Sense** 등록을 삭제합니다. 준비되면 앱에서 **새 스마트폰 등록**을 누릅니다. 이때부터 90초 안에 Android에서 **Wireless Controller**를 선택하고 인증번호를 확인하세요.
+4. Generic HID로 돌아갈 때는 **Wireless Controller** 등록을 지우고 **Pi Sense**로 다시 등록합니다. 앱의 현재 모드, HID 채널 2/2와 게임 입력을 확인하세요. 실제 DualSense 호환성은 기기와 게임에 따라 달라질 수 있습니다.
+
+모드 변경에 실패하면 Pi가 이전 설정 복구를 시도합니다. 이미 삭제된 스마트폰 등록은 복원되지 않습니다. 재연결이 안 되면 [설치 및 복구 안내](docs/SETUP_KO.md)를 확인하세요.
+
+**SSH로 직접 변경할 경우** 아래 순서를 따르세요.
 
 1. Android Bluetooth 설정에서 기존 게임패드 등록을 해제합니다.
 2. Pi에서 다음 명령을 순서대로 실행합니다. `forget`이 표시하는 기기 주소를 확인하고 `yes`로 승인합니다.

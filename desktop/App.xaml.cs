@@ -13,6 +13,7 @@ public partial class App : Application
                     var test=new MainWindow(folder.FullName);
 #if DEBUG
                     test.CheckPresets(folder.FullName);
+                    test.CheckControllerModes();
 #endif
                     test.RenderTest(e.Args[1]);
                 }finally{folder.Delete(true);}

@@ -61,7 +61,7 @@ class Links:
         self.until = self.retry + 60 if enabled and self.peer else 0
 
     def status(self):
-        return dict(connected=self.connected(), channels=sorted(self.sockets),
+        return dict(connected=self.connected(), channels=sorted(self.sockets), hid_ready=len(self.listeners)==2,
                     retry_seconds=max(0, math.ceil(self.until-time.monotonic())),
                     attempts=self.attempts, last_error=self.error or self.last_error)
 

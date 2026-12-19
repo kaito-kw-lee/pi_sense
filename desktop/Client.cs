@@ -70,11 +70,11 @@ public sealed class Client : IDisposable
         return token;
     }
 
-    public async Task<JsonObject> Send(string path,object? data=null)
+    public async Task<JsonObject> Send(string path,object? data=null,CancellationToken cancellation=default)
     {
         using var body = data==null ? null : new StringContent(JsonSerializer.Serialize(data),System.Text.Encoding.UTF8,"application/json");
-        using var reply = body==null ? await http.GetAsync(path) : await http.PostAsync(path,body);
-        var obj = (await reply.Content.ReadFromJsonAsync<JsonObject>())!;
+        using var reply = body==null ? await http.GetAsync(path,cancellation) : await http.PostAsync(path,body,cancellation);
+        var obj = (await reply.Content.ReadFromJsonAsync<JsonObject>(cancellationToken:cancellation))!;
         if(!reply.IsSuccessStatusCode)
             throw new InvalidOperationException(obj["error"]?.ToString() ?? reply.StatusCode.ToString());
         return obj;

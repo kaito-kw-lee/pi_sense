@@ -7,20 +7,7 @@ unit=/etc/systemd/system/bluetooth.service.d
 case "${1:-help}" in
   mode)
     case "${2:-}" in generic|dualsense) ;; *) echo 'mode generic|dualsense'; exit 1;; esac
-    bt=''
-    for f in /usr/libexec/bluetooth/bluetoothd /usr/lib/bluetooth/bluetoothd /usr/sbin/bluetoothd; do
-        if [[ -x "$f" ]]; then bt="$f"; break; fi
-    done
-    [[ -n "$bt" ]] || { echo 'bluetoothd not found'; exit 1; }
-    python3 /opt/pi-sense/bluetooth.py "$2" > "$etc/main.conf"
-    echo "$2" > "$etc/mode"
-    install -d "$unit"
-    printf '[Service]\nExecStart=\nExecStart=%s --noplugin=input --configfile=/etc/pi-sense/main.conf\n' "$bt" > "$unit/80-pi-sense.conf"
-    systemctl daemon-reload
-    systemctl stop pi-sense
-    rfkill unblock bluetooth
-    systemctl restart bluetooth
-    systemctl restart pi-sense
+    /usr/bin/python3 -IB /opt/pi-sense/mode_worker.py "$2"
     echo "Mode: $2. Forget the old controller on Android after changing modes."
     ;;
   pair|bind|connect|disconnect|forget)
@@ -50,6 +37,7 @@ case "${1:-help}" in
     journalctl -u pi-sense -n 30 --no-pager
     ;;
   disable)
+    systemctl disable --now pi-sense-mode.socket
     systemctl disable --now pi-sense
     rm -f "$unit/80-pi-sense.conf"
     systemctl daemon-reload

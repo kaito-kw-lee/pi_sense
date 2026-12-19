@@ -21,7 +21,7 @@ public partial class MainWindow
         bool retrying=Text(r["state"])=="retrying";
         string peer=Text(r["peer"]);
         string Flag(string k)=>r[k]?.GetValue<bool>()==true?"켜짐":"꺼짐";
-        BtAdapter.Text=active?Text(r["alias"])+"    ·    "+Text(r["mode"]):"Pi 연결 및 서비스 버전을 확인하세요.";
+        BtAdapter.Text=active?Text(r["alias"]):"Pi 연결 및 서비스 버전을 확인하세요.";
         BtFlags.Text=active?$"전원 {Flag("powered")}    ·    연결 허용 {Flag("connectable")}    ·    검색 허용 {Flag("discoverable")}":"";
         BtDevice.Text=peer==""?"등록된 기기 없음":Text(r["name"])+"    "+peer;
         BtState.Text=Text(r["state"]) switch {
@@ -39,6 +39,7 @@ public partial class MainWindow
             "rejected"=>"등록 요청을 거절했습니다.", "timeout"=>"등록 시간이 만료됐습니다.",
             "cancelled"=>"등록을 취소했습니다.", "failed"=>"등록 실패 · Pi 상태를 확인하세요.",
             "bound"=>"스마트폰 등록을 완료했습니다.",
+            _ when paired=>"연결이 끊기면 60초간 다시 시도합니다. 이후에는 스마트폰에서 등록 기기를 선택하세요.",
             _=>"등록을 시작한 뒤 90초 안에 스마트폰의 Bluetooth 목록에서 Pi를 선택하세요."};
         BtConnect.IsEnabled=active&&paired&&!connected&&!pairing&&!retrying;
         BtDisconnect.IsEnabled=active&&paired&&!pairing&&(connected||retrying);
@@ -46,6 +47,7 @@ public partial class MainWindow
         BtPair.IsEnabled=active;
         BtPair.Tag=pairing?"pair/cancel":"pair/start";
         BtPair.Content=pairing?"등록 취소":"새 스마트폰 등록";
+        RenderControllerMode(r);
         var req=r["request"] as JsonObject;
         BtOverlay.Visibility=req==null?Visibility.Collapsed:Visibility.Visible;
         if(req!=null){
@@ -57,7 +59,7 @@ public partial class MainWindow
 
     async void BluetoothClick(object sender,RoutedEventArgs e)
     {
-        if(sendingBt||pi==null||bluetooth==null)return;
+        if(busy||sendingBt||pi==null||bluetooth==null)return;
         sendingBt=true;
         string action=(string)((Button)sender).Tag;
         string peer=Text(bluetooth["peer"]);
