@@ -53,7 +53,7 @@ class PairTests(unittest.TestCase):
 class RetryTests(unittest.TestCase):
     def setUp(self):
         self.radio=SimpleNamespace(link=('LOCAL',PHONE,1,'connect'))
-        self.links=Links(Mock(),False,self.radio,Mock())
+        self.links=Links(Mock(),self.radio,Mock())
         self.links.listen=Mock()
 
     @patch('threading.Thread')
@@ -98,7 +98,7 @@ class RetryTests(unittest.TestCase):
 class AdapterTests(unittest.TestCase):
     def setUp(self):
         import blue
-        self.r=r=blue.Radio(False)
+        self.r=r=blue.Radio()
         r.session=Pairing()
         r.registered=False
         r.adapter='/org/bluez/hci0'

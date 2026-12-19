@@ -17,7 +17,7 @@ if not os.getenv('DBUS_SESSION_BUS_ADDRESS'):
 DBusGMainLoop(set_as_default=True)
 owner = dbus.SessionBus(private=True)
 caller = dbus.SessionBus(private=True)
-radio=Radio(False)
+radio=Radio()
 radio.bus=owner
 radio.adapter='/org/bluez/hci0'
 radio.owner=caller.get_unique_name()

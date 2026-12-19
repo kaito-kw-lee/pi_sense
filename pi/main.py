@@ -7,7 +7,6 @@ import threading
 import time
 
 import api
-import mode_switch
 from config import Store
 from engine import Engine, NEUTRAL, MS, lib, Vector
 from links import Links
@@ -40,8 +39,8 @@ class Metrics:
 
 
 class App:
-    def __init__(self, store, dual, demo=False):
-        self.store, self.dual, self.demo = store, dual, demo
+    def __init__(self, store, demo=False):
+        self.store, self.demo = store, demo
         self.revision = store.current['revision']
         self.engine = Engine(store.current['profile'],time.monotonic_ns())
         self.commands = queue.Queue(maxsize=4)
@@ -105,49 +104,18 @@ class App:
 
     def update_snapshot(self, state, stats):
         link = self.links
-        self.snapshot = dict(revision=self.revision, mode='dualsense' if self.dual else 'generic',
+        self.snapshot = dict(revision=self.revision, mode='generic',
                              bonded=bool(link.peer), bluetooth=bool(link.address),
                              channels=sorted(link.sockets), connected=link.connected(),
-                             extended=bool(link.hid and link.hid.extended),
+                             extended=False,
                              devices=self.inputs.inventory, state=state.snapshot(),
                              radio_error=link.radio.error or link.error, stats=stats, blocked=link.blocked)
-
-    def mode_status(self):
-        job = mode_switch.result()
-        return dict(mode_switch_supported=not self.demo and mode_switch.SOCKET.is_socket(),
-                    mode_switch=job)
-
-    def require_idle(self):
-        job = mode_switch.result()
-        if job and job['state'] in mode_switch.ACTIVE:
-            raise ValueError('Mode switch already running')
-
-    def reserve_mode(self, data):
-        with self.settings_lock:
-            self.require_idle()
-            if not self.mode_status()['mode_switch_supported']:
-                raise ValueError('Update the Pi service and check pi-sense-mode.socket')
-            mode_switch.check(data,self.radio.snapshot)
-            if data['mode']==data['current_mode']:
-                return dict(accepted=False,unchanged=True,target_mode=data['mode']),None
-            return mode_switch.reserve(data)
 
     def bluetooth(self, action='status', data=None, local=False):
         from pairing import combined
         if action == 'status':
-            return dict(combined(self.radio.snapshot,self.link_status),**self.mode_status())
+            return dict(combined(self.radio.snapshot,self.link_status),mode_switch_supported=False)
         with self.settings_lock:
-            if local and action=='mode/prepare':
-                job = mode_switch.result()
-                operation = data.pop('operation_id',None)
-                if (not job or job['state']!='preparing' or operation!=job['operation_id']
-                        or data.get('mode')!=job['target_mode']):
-                    raise ValueError('Expired mode request')
-                mode_switch.check(data,self.radio.snapshot)
-                if data['peer']:
-                    self.radio.command('forget',dict(address=data['peer']))
-                return dict(prepared=True)
-            self.require_idle()
             if action not in ('pair/start','pair/confirm','pair/cancel','connect','disconnect','forget') and not (local and action=='bind'):
                 raise ValueError('Unsupported Bluetooth action')
             return combined(self.radio.command(action,data),self.link_status)
@@ -158,8 +126,8 @@ class App:
         selector = selectors.SelectSelector()  # sub-ms select timeout for the independent deadline
         from control import serve_local
         self.link_status = {}
-        self.radio = radio = Radio(self.dual)
-        self.links = Links(selector,self.dual,radio,self.reset)
+        self.radio = radio = Radio()
+        self.links = Links(selector,radio,self.reset)
         self.inputs = Inputs(selector,self)
         for target in (radio.run, self.inputs.watch, self.run_api):
             threading.Thread(target=target,daemon=True).start()
@@ -211,5 +179,4 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--demo',action='store_true')
     args = parser.parse_args()
-    dual = (api.ETC/'mode').read_text().strip() == 'dualsense'
-    App(Store(api.ROOT,KEYS),dual,args.demo).run()
+    App(Store(api.ROOT,KEYS),args.demo).run()

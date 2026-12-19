@@ -16,7 +16,7 @@ class LinuxInput(unittest.TestCase):
         from types import SimpleNamespace
         from engine import MS
         from evdev import ecodes as ec
-        app=App(SimpleNamespace(current={'revision':0,'profile':validate(DEFAULT,set(inputs.KEYS))}),True)
+        app=App(SimpleNamespace(current={'revision':0,'profile':validate(DEFAULT,set(inputs.KEYS))}))
         usb=inputs.Inputs(None,app)
         roles=['keyboard','pointer']
         usb.frame('combo',roles,[(ec.EV_KEY,ec.KEY_W,1),(ec.EV_KEY,ec.BTN_LEFT,1),
@@ -38,7 +38,7 @@ class LinuxInput(unittest.TestCase):
         from engine import MS
         from evdev import ecodes as ec
         cfg=dict(DEFAULT,bindings={'WHEEL_RIGHT':'CREATE'})
-        app=App(SimpleNamespace(current={'revision':0,'profile':cfg}),False)
+        app=App(SimpleNamespace(current={'revision':0,'profile':cfg}))
         inputs.Inputs(None,app).frame('usb',['pointer'],[(ec.EV_REL,ec.REL_HWHEEL,1)])
         now=time.monotonic_ns()
         self.assertEqual(app.engine.poll(now).buttons,1<<8)

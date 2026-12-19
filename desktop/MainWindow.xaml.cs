@@ -50,23 +50,25 @@ public partial class MainWindow : Window
         SliderRow(KeySliders,"strength","Tilt",1,128,1);
         SliderRow(KeySliders,"l2","L2",1,255,1);
         SliderRow(KeySliders,"r2","R2",1,255,1);
-        ActionChoice.ItemsSource=Actions;
-        ActionChoice.SelectedIndex=1;
+        RefreshActions();
         BuildInputLayout();
-        foreach(var (name,label,x,y) in new (string,string,int,int)[]{
-            ("UP","▲",95,39),("LEFT","◀",61,73),("DOWN","▼",95,105),("RIGHT","▶",129,73),
-            ("TRIANGLE","△",399,39),("SQUARE","□",365,73),("CROSS","×",399,105),("CIRCLE","○",433,73),
-            ("L1","L1",72,0),("L2","L2",112,0),("R1","R1",382,0),("R2","R2",422,0),
-            ("L3","L3",164,100),("R3","R3",330,100),("CREATE","−",158,34),("OPTIONS","≡",336,34),
-            ("TOUCH","TOUCH",222,40),("PS","PS",246,83),("MUTE","◉",246,120)})
+        foreach(var (name,x,y) in new (string,int,int)[]{
+            ("UP",95,39),("LEFT",61,73),("DOWN",95,105),("RIGHT",129,73),
+            ("TRIANGLE",399,39),("SQUARE",365,73),("CROSS",399,105),("CIRCLE",433,73),
+            ("L1",72,0),("L2",112,0),("R1",382,0),("R2",422,0),
+            ("L3",164,100),("R3",330,100),("CREATE",159,40),("OPTIONS",309,40),
+            ("TOUCH",200,113),("PS",235,76),("MUTE",268,113)})
         {
-            var button=new Button{Content=label,Width=name=="TOUCH"?86:34,Height=31,Padding=new Thickness(0),ToolTip=name};
-            button.Click+=(_,_)=>ActionChoice.SelectedItem=name;
+            var label = ActionLabel(name);
+            var face = name switch { "UP"=>"▲", "LEFT"=>"◀", "DOWN"=>"▼", "RIGHT"=>"▶", _=>label };
+            var button=new Button{Content=face,Width=face.Length>2?60:34,Height=31,Padding=new Thickness(0),ToolTip=label};
+            System.Windows.Automation.AutomationProperties.SetName(button,label);
+            button.Click+=(_,_)=>ActionChoice.SelectedValue=name;
             Canvas.SetLeft(button,x); Canvas.SetTop(button,y); Pad.Children.Add(button);
         }
         SetupPad(LeftPad); SetupPad(RightPad);
         DrawPad(LeftPad,128,128);DrawPad(RightPad,128,128);
-        LeftValue.Text="L   128, 128"; RightValue.Text="R   128, 128"; Trig.Text="L2   0      R2   0";
+        LeftValue.Text="L   128, 128"; RightValue.Text="R   128, 128"; Trig.Text="LT   0      RT   0";
         presets=new PresetService(presetDirectory,p=>ParseProfile(p));
         var loadErrors=presets.Load();
         RefreshPresetList();
@@ -96,7 +98,7 @@ public partial class MainWindow : Window
             if(i==4 || i==Pages.Children.Count){
                 // Offline UI fixture. No network request or real pairing.
                 var r=new JsonObject{["state"]="connected",["connected"]=true,["bonded"]=true,
-                    ["peer"]="01:23:45:67:89:AB",["name"]="Test phone",["mode"]="generic",["mode_switch_supported"]=true,
+                    ["peer"]="01:23:45:67:89:AB",["name"]="Test phone",
                     ["powered"]=true,["connectable"]=true,["alias"]="Pi Sense",["channels"]=new JsonArray(17,19)};
                 if(i!=4){
                     r["state"]="confirming";r["pairing"]=true;
@@ -142,7 +144,7 @@ public partial class MainWindow : Window
     {
         var row=new DockPanel{Margin=new Thickness(0,6,0,0)};
         var label = new TextBlock { Width = 150 };
-        if (title is "L2" or "R2") label.Text = title;
+        if (title is "L2" or "R2") label.Text = ActionLabel(title);
         else label.SetBinding(TextBlock.TextProperty, Current.Bind(title));
         row.Children.Add(label);
         var box=new TextBox{Width=74,TextAlignment=TextAlignment.Center};
@@ -196,7 +198,7 @@ public partial class MainWindow : Window
     {
         string key=KeyChoice.Text.Trim().ToUpperInvariant();
         if(!(key.StartsWith("KEY_")||key.StartsWith("BTN_")||key.StartsWith("WHEEL_"))){ShowNotice(() => T("SelectInput"));return;}
-        bindings[key]=(string)ActionChoice.SelectedItem;RenderBindings();Edited(sender,e);
+        bindings[key]=(string)ActionChoice.SelectedValue;RenderBindings();Edited(sender,e);
     }
     async void CaptureClick(object sender,RoutedEventArgs e)
     {
@@ -316,7 +318,7 @@ public partial class MainWindow : Window
     {
         busy=!active;Connect.IsEnabled=Pages.IsEnabled=active;
         Reload.IsEnabled=Capture.IsEnabled=active&&pi!=null;
-        Write.IsEnabled=Restore.IsEnabled=Reload.IsEnabled&&!uncertain&&!InProgress(Text(bluetooth?["mode_switch"]?["state"]));
+        Write.IsEnabled=Restore.IsEnabled=Reload.IsEnabled&&!uncertain;
     }
 
     void Received(JsonObject data,bool keepPreset=false)
@@ -403,8 +405,7 @@ public partial class MainWindow : Window
             ? (s["connected"]!.GetValue<bool>()?T("Connected"):s["bonded"]!.GetValue<bool>()?T("Standby"):T("NeedPair"))
             : BtState.Text;
         Channel.Text=Text(s["radio_error"]).Length>0?Text(s["radio_error"]):T("Channels")+s["channels"]!.AsArray().Count+" / 2";
-        Mode.Text=ModeLabel(Text(s["mode"]));
-        Report.Text=s["extended"]!.GetValue<bool>()?T("Extended"):T("Basic");
+        Report.Text=T("Basic");
         var stats=s["stats"]!;
         string Times(string k)=>stats[k]!.AsArray().Count==0?"—":string.Join(" / ",stats[k]!.AsArray().Select(Text));
         Stats.Text=T("Stats")+Times("interval")+T("Return")+Times("return")+T("InputTime")+Times("input")+T("Missed")+stats["missed"]+T("Blocked")+s["blocked"];
@@ -431,9 +432,9 @@ public partial class MainWindow : Window
             var a=state["axes"]!.Deserialize<int[]>()!;
             DrawPad(LeftPad,a[0],a[1]);DrawPad(RightPad,a[2],a[3]);
             LeftValue.Text=$"L   {a[0]}, {a[1]}"; RightValue.Text=$"R   {a[2]}, {a[3]}";
-            var t=state["triggers"]!.AsArray(); Trig.Text=$"L2   {t[0]}      R2   {t[1]}";
+            var t=state["triggers"]!.AsArray(); Trig.Text=$"LT   {t[0]}      RT   {t[1]}";
             int hat=state["hat"]!.GetValue<int>();
-            Pressed.Text=(hat<8?"↑↗→↘↓↙←↖"[hat]+"  ":"")+string.Join(" · ",state["buttons"]!.AsArray().Select(Text));
+            Pressed.Text=(hat<8?"↑↗→↘↓↙←↖"[hat]+"  ":"")+string.Join(" · ",state["buttons"]!.AsArray().Select(b=>ActionLabel(Text(b))));
 
         }
         catch(Exception){if(++errors>=2){Online.Text=T("Checking");RenderRadio(null);}}

@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory() as folder:
     subprocess.run(['openssl','req','-newkey','rsa:2048','-x509','-nodes','-days','1',
                     '-config',str(t/'openssl.cnf'),'-subj','/CN=localhost',
                     '-keyout',str(t/'key.pem'),'-out',str(t/'cert.pem')],capture_output=True,check=True)
-    app=App(Store(t,DEFAULT['bindings']),False)
+    app=App(Store(t,DEFAULT['bindings']))
     from pairing import Pairing
     from types import SimpleNamespace
     session=Pairing()
@@ -37,21 +37,7 @@ with tempfile.TemporaryDirectory() as folder:
         return app.radio.snapshot
     app.radio=SimpleNamespace(command=action,snapshot=session.status())
     app.link_status={}
-    # Exercise the production request validation and TLS API without contacting a real worker.
-    import mode_switch
-    mode_switch.SOCKET=SimpleNamespace(is_socket=lambda:True)
-    job={}
-    mode_switch.result=lambda:job or None
-    app.radio.snapshot.update(mode='generic',powered=True,connectable=True,peer='01:23:45:67:89:AB')
-    def reserve(data):
-        assert not job and data['mode']=='dualsense' and data['forget_peer']
-        job.update(operation_id='mock-switch',state='accepted',target_mode='dualsense')
-        def commit(ack):
-            assert ack==b'1'
-            app.radio.snapshot.update(mode='dualsense',peer=None)
-            job.update(state='completed',peer_removed=True)
-        return dict(accepted=True,**job), SimpleNamespace(sendall=commit,close=lambda:None)
-    mode_switch.reserve=reserve
+    app.radio.snapshot.update(mode='generic',powered=True,connectable=True)
     server=api.Server(('127.0.0.1',8743),api.Handler)
     server.app=app
     server.access=api.Access(t)
@@ -85,12 +71,8 @@ data["profile"]!["tick_ms"]=8;
 var saved=await client.Send("profile",data);
 if(saved["revision"]!.GetValue<int>()!=1) throw new Exception("Bad revision");
 var before=await client.Send("bluetooth/status");
-var accepted=await client.Send("bluetooth/mode",new {mode="dualsense", current_mode="generic",
-    peer=before["peer"]!.ToString(), forget_peer=true});
-var after=await client.Send("bluetooth/status");
-if(after["mode"]!.ToString()!="dualsense" || after["pairing"]!.GetValue<bool>() ||
-   after["mode_switch"]!["operation_id"]!.ToString()!=accepted["operation_id"]!.ToString())
-    throw new Exception("Mode change failed or started pairing");
+if(before["mode"]!.ToString()!="generic" || before["mode_switch_supported"]!.GetValue<bool>())
+    throw new Exception("Unexpected controller capabilities");
 await client.Send("bluetooth/pair/start",new {});
 var status=await client.Send("bluetooth/status");
 var req=status["request"]!;
@@ -103,7 +85,7 @@ await client.Send("bluetooth/pair/confirm",new {id=req["id"]!.ToString(),accept=
         assert app.engine.cfg['first_count'] is False and app.engine.instant
         assert app.engine.cfg['tick_ms']==8
         assert session.approved=='01:23:45:67:89:AB'
-        print('Windows client -> TLS -> Pi profile, simulated mode switch and manual Bluetooth approval OK')
+        print('Windows client -> TLS -> Pi profile, manual Bluetooth approval OK')
     finally:
         server.shutdown()
         server.server_close()

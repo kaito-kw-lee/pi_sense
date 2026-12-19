@@ -24,8 +24,6 @@
   <data name="Connect" xml:space="preserve"><value>接続</value></data>
   <data name="Phone" xml:space="preserve"><value>スマートフォン</value></data>
   <data name="Waiting" xml:space="preserve"><value>状態を取得中</value></data>
-  <data name="ControllerMode" xml:space="preserve"><value>コントローラーモード</value></data>
-  <data name="AfterConnect" xml:space="preserve"><value>接続後に表示</value></data>
   <data name="ReportWaiting" xml:space="preserve"><value>レポート待ち</value></data>
   <data name="Live" xml:space="preserve"><value>リアルタイム入力</value></data>
   <data name="StatsHint" xml:space="preserve"><value>Pi で計測した送信間隔と復帰時間を表示します。</value></data>
@@ -78,11 +76,6 @@
   <data name="KeyStrength" xml:space="preserve"><value>キー入力の強さ</value></data>
   <data name="Adapter" xml:space="preserve"><value>Bluetooth アダプター</value></data>
   <data name="ConnectFirst" xml:space="preserve"><value>「接続と状態」で Pi に接続してください。</value></data>
-  <data name="AwaitConnection" xml:space="preserve"><value>接続待ち</value></data>
-  <data name="Generic" xml:space="preserve"><value>汎用ゲームパッド · Pi Sense</value></data>
-  <data name="Dual" xml:space="preserve"><value>PS5 互換 · Wireless Controller</value></data>
-  <data name="ChangeMode" xml:space="preserve"><value>モード変更</value></data>
-  <data name="ModeConnect" xml:space="preserve"><value>Pi に接続するとモードを変更できます。</value></data>
   <data name="PairedPhone" xml:space="preserve"><value>ペアリング済みのスマートフォン</value></data>
   <data name="Reconnect" xml:space="preserve"><value>再接続</value></data>
   <data name="Disconnect" xml:space="preserve"><value>切断</value></data>
@@ -145,7 +138,6 @@
   <data name="Standby" xml:space="preserve"><value>再接続待ち</value></data>
   <data name="NeedPair" xml:space="preserve"><value>ペアリングが必要</value></data>
   <data name="Channels" xml:space="preserve"><value>HID チャンネル   </value></data>
-  <data name="Extended" xml:space="preserve"><value>拡張レポート  0x31</value></data>
   <data name="Basic" xml:space="preserve"><value>基本レポート  0x01</value></data>
   <data name="Stats" xml:space="preserve"><value>中央値 / P95 / P99 (ms)    送信間隔  </value></data>
   <data name="Return" xml:space="preserve"><value>    復帰  </value></data>
@@ -181,43 +173,6 @@
   <data name="ForgetQuestion" xml:space="preserve"><value>{0} の登録と Bluetooth のペアリングを解除しますか？</value></data>
   <data name="ReplacePhone" xml:space="preserve"><value>{0} の代わりに新しいスマートフォンに入力を送信しますか？</value></data>
   <data name="BtDone" xml:space="preserve"><value>Bluetooth の要求を処理しました。</value></data>
-  <data name="CheckingMode" xml:space="preserve"><value>確認中</value></data>
-  <data name="Removed" xml:space="preserve"><value>登録解除済み · </value></data>
-  <data name="Accepted" xml:space="preserve"><value>変更受付済み · 準備中</value></data>
-  <data name="Preparing" xml:space="preserve"><value>登録機器と Bluetooth を確認中</value></data>
-  <data name="Restarting" xml:space="preserve"><value>Bluetooth 再起動・Pi 再接続中</value></data>
-  <data name="Rollback" xml:space="preserve"><value>変更失敗 · 前の設定を復元中</value></data>
-  <data name="Completed" xml:space="preserve"><value> 適用済み</value></data>
-  <data name="RolledBack" xml:space="preserve"><value>変更に失敗し、前のモードに復元しました。</value></data>
-  <data name="Recovery" xml:space="preserve"><value>復元失敗。Pi で sudo pi-sense mode </value></data>
-  <data name="CheckAfter" xml:space="preserve"><value> を実行して状態を確認してください。</value></data>
-  <data name="ModeFailed" xml:space="preserve"><value>モード変更失敗 · </value></data>
-  <data name="Active" xml:space="preserve"><value>適用中 · </value></data>
-  <data name="UpdatePi" xml:space="preserve"><value>Pi サービスの更新かモード切替サービスの確認が必要です。</value></data>
-  <data name="FinishPair" xml:space="preserve"><value>登録を完了またはキャンセルしてからモードを変更してください。</value></data>
-  <data name="CheckRadio" xml:space="preserve"><value>Bluetooth の準備状態を確認してください。</value></data>
-  <data name="ModeWarning" xml:space="preserve"><value>モード変更後はスマートフォンの再登録が必要です。</value></data>
-  <data name="RemoveOld" xml:space="preserve"><value>Android で {0} の登録を削除します。「新しいスマートフォンを登録」を押し、90 秒以内に {1} を選んで番号を確認してください。</value></data>
-  <data name="ModeDone" xml:space="preserve"><value>{0} を適用しました。下でスマートフォンを登録してください。</value></data>
-  <data name="ForgetChange" xml:space="preserve"><value>登録解除してモード変更</value></data>
-  <data name="ForgetWarning" xml:space="preserve"><value>登録済みのスマートフォン
-{0}   {1}
-
-Pi で接続と登録を解除します。モードを復元しても登録情報は戻りません。
-
-</value></data>
-  <data name="RestartWarning" xml:space="preserve"><value>Bluetooth の再起動後に Windows アプリが Pi に再接続します。割り当てとプリセットは保持されます。</value></data>
-  <data name="ForgetAndroid" xml:space="preserve"><value>
-
-Android 側の登録も削除し、再登録してください。</value></data>
-  <data name="ModeTitle" xml:space="preserve"><value>コントローラーモード変更</value></data>
-  <data name="Requesting" xml:space="preserve"><value>モード変更を要求中…</value></data>
-  <data name="Already" xml:space="preserve"><value>すでに適用されています。</value></data>
-  <data name="RequestAccepted" xml:space="preserve"><value>要求受付済み。再接続してモードを確認中…</value></data>
-  <data name="NoReply" xml:space="preserve"><value>応答がありません。Pi のモードを確認中…</value></data>
-  <data name="Reconnecting" xml:space="preserve"><value>○  Pi に再接続中</value></data>
-  <data name="CheckResult" xml:space="preserve"><value>「接続と状態」で再接続してください。復元するには Pi で sudo pi-sense status を確認後、sudo pi-sense mode {0} を実行してください。</value></data>
-  <data name="ModeError" xml:space="preserve"><value>モード変更 · </value></data>
   <data name="WheelLeft" xml:space="preserve"><value>← 左</value></data>
   <data name="WheelRight" xml:space="preserve"><value>右 →</value></data>
   <data name="LSUp" xml:space="preserve"><value>左スティック ↑</value></data>

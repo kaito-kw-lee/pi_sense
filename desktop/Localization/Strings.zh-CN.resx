@@ -24,8 +24,6 @@
   <data name="Connect" xml:space="preserve"><value>连接</value></data>
   <data name="Phone" xml:space="preserve"><value>手机</value></data>
   <data name="Waiting" xml:space="preserve"><value>等待状态更新</value></data>
-  <data name="ControllerMode" xml:space="preserve"><value>控制器模式</value></data>
-  <data name="AfterConnect" xml:space="preserve"><value>连接后显示</value></data>
   <data name="ReportWaiting" xml:space="preserve"><value>等待报告</value></data>
   <data name="Live" xml:space="preserve"><value>实时输入</value></data>
   <data name="StatsHint" xml:space="preserve"><value>显示 Pi 测得的报告间隔和回中时间。</value></data>
@@ -78,11 +76,6 @@
   <data name="KeyStrength" xml:space="preserve"><value>按键力度</value></data>
   <data name="Adapter" xml:space="preserve"><value>蓝牙适配器</value></data>
   <data name="ConnectFirst" xml:space="preserve"><value>请先在“连接与状态”中连接 Pi。</value></data>
-  <data name="AwaitConnection" xml:space="preserve"><value>等待连接</value></data>
-  <data name="Generic" xml:space="preserve"><value>通用手柄 · Pi Sense</value></data>
-  <data name="Dual" xml:space="preserve"><value>兼容 PS5 · Wireless Controller</value></data>
-  <data name="ChangeMode" xml:space="preserve"><value>切换模式</value></data>
-  <data name="ModeConnect" xml:space="preserve"><value>连接 Pi 后即可切换模式。</value></data>
   <data name="PairedPhone" xml:space="preserve"><value>已配对的手机</value></data>
   <data name="Reconnect" xml:space="preserve"><value>重新连接</value></data>
   <data name="Disconnect" xml:space="preserve"><value>断开连接</value></data>
@@ -145,7 +138,6 @@
   <data name="Standby" xml:space="preserve"><value>等待重新连接</value></data>
   <data name="NeedPair" xml:space="preserve"><value>需要配对</value></data>
   <data name="Channels" xml:space="preserve"><value>HID 通道   </value></data>
-  <data name="Extended" xml:space="preserve"><value>扩展报告  0x31</value></data>
   <data name="Basic" xml:space="preserve"><value>基本报告  0x01</value></data>
   <data name="Stats" xml:space="preserve"><value>中位数 / P95 / P99 (ms)    发送间隔  </value></data>
   <data name="Return" xml:space="preserve"><value>    回中  </value></data>
@@ -181,43 +173,6 @@
   <data name="ForgetQuestion" xml:space="preserve"><value>解除 {0} 的注册和蓝牙配对吗？</value></data>
   <data name="ReplacePhone" xml:space="preserve"><value>改为向新手机发送输入并替换 {0} 吗？</value></data>
   <data name="BtDone" xml:space="preserve"><value>蓝牙请求已处理。</value></data>
-  <data name="CheckingMode" xml:space="preserve"><value>正在检查</value></data>
-  <data name="Removed" xml:space="preserve"><value>手机已取消配对 · </value></data>
-  <data name="Accepted" xml:space="preserve"><value>已接受切换请求 · 准备中</value></data>
-  <data name="Preparing" xml:space="preserve"><value>正在检查配对设备和蓝牙</value></data>
-  <data name="Restarting" xml:space="preserve"><value>正在重启蓝牙并重新连接 Pi</value></data>
-  <data name="Rollback" xml:space="preserve"><value>切换失败 · 正在恢复原设置</value></data>
-  <data name="Completed" xml:space="preserve"><value> 已应用</value></data>
-  <data name="RolledBack" xml:space="preserve"><value>切换失败，已恢复原模式。</value></data>
-  <data name="Recovery" xml:space="preserve"><value>恢复失败。在 Pi 上运行 sudo pi-sense mode </value></data>
-  <data name="CheckAfter" xml:space="preserve"><value> 并检查状态。</value></data>
-  <data name="ModeFailed" xml:space="preserve"><value>模式切换失败 · </value></data>
-  <data name="Active" xml:space="preserve"><value>当前 · </value></data>
-  <data name="UpdatePi" xml:space="preserve"><value>请更新 Pi 服务或检查模式切换服务。</value></data>
-  <data name="FinishPair" xml:space="preserve"><value>请先完成或停止配对。</value></data>
-  <data name="CheckRadio" xml:space="preserve"><value>请检查蓝牙是否就绪。</value></data>
-  <data name="ModeWarning" xml:space="preserve"><value>切换模式后需要重新配对手机。</value></data>
-  <data name="RemoveOld" xml:space="preserve"><value>在 Android 上取消与 {0} 的配对。点击“配对新手机”，在 90 秒内选择 {1} 并核对验证码。</value></data>
-  <data name="ModeDone" xml:space="preserve"><value>已应用 {0} · 请在下方配对手机。</value></data>
-  <data name="ForgetChange" xml:space="preserve"><value>取消配对并切换模式</value></data>
-  <data name="ForgetWarning" xml:space="preserve"><value>已配对的手机
-{0}   {1}
-
-Pi 将断开连接并取消配对。恢复模式也不会恢复配对信息。
-
-</value></data>
-  <data name="RestartWarning" xml:space="preserve"><value>蓝牙重启后，Windows 应用会重新连接 Pi。映射和预设将保留。</value></data>
-  <data name="ForgetAndroid" xml:space="preserve"><value>
-
-请在 Android 上也取消配对，然后重新配对。</value></data>
-  <data name="ModeTitle" xml:space="preserve"><value>切换控制器模式</value></data>
-  <data name="Requesting" xml:space="preserve"><value>正在请求切换模式…</value></data>
-  <data name="Already" xml:space="preserve"><value>此模式已生效。</value></data>
-  <data name="RequestAccepted" xml:space="preserve"><value>请求已接受。正在重连并检查模式…</value></data>
-  <data name="NoReply" xml:space="preserve"><value>未收到响应。正在检查 Pi 模式…</value></data>
-  <data name="Reconnecting" xml:space="preserve"><value>○  正在重新连接 Pi</value></data>
-  <data name="CheckResult" xml:space="preserve"><value>请在“连接与状态”中重新连接。如需恢复，在 Pi 上运行 sudo pi-sense status，再运行 sudo pi-sense mode {0}</value></data>
-  <data name="ModeError" xml:space="preserve"><value>切换模式 · </value></data>
   <data name="WheelLeft" xml:space="preserve"><value>← 左</value></data>
   <data name="WheelRight" xml:space="preserve"><value>右 →</value></data>
   <data name="LSUp" xml:space="preserve"><value>左摇杆 ↑</value></data>

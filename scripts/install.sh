@@ -18,13 +18,6 @@ id pisense >/dev/null 2>&1 || useradd --system --user-group --home-dir /var/lib/
 install -d -m 755 /opt/pi-sense
 install -d -m 750 -o root -g pisense /etc/pi-sense
 install -d -m 700 -o pisense -g pisense /var/lib/pi-sense
-systemctl stop pi-sense.service 2>/dev/null || true
-install -m 644 pi/*.py pi/default.json scripts/bluetooth.py core/target/release/libpi_sense.so /opt/pi-sense/
-install -m 644 pi/pi-sense.service /etc/systemd/system/pi-sense.service
-install -m 644 pi/pi-sense-mode.socket pi/pi-sense-mode@.service /etc/systemd/system/
-install -m 755 scripts/pi-sense /usr/local/sbin/pi-sense
-systemctl daemon-reload
-systemctl enable --now pi-sense-mode.socket
 if [[ ! -s /etc/pi-sense/key.pem || ! -s /etc/pi-sense/cert.pem ]]; then
     umask 077
     openssl req -x509 -newkey rsa:3072 -nodes -days 1825 -subj "/CN=Pi Sense" \
@@ -33,14 +26,10 @@ if [[ ! -s /etc/pi-sense/key.pem || ! -s /etc/pi-sense/cert.pem ]]; then
 fi
 chown root:pisense /etc/pi-sense/{key,cert}.pem
 chmod 640 /etc/pi-sense/{key,cert}.pem
-mode=generic
-if [[ -s /etc/pi-sense/mode ]]; then mode=$(cat /etc/pi-sense/mode); fi
-systemctl enable bluetooth pi-sense
-if [[ "${1:-}" == --update && -f /etc/pi-sense/mode && -f /etc/systemd/system/bluetooth.service.d/80-pi-sense.conf ]]; then
-    systemctl start pi-sense
+python3 -B scripts/deploy.py
+if [[ "${1:-}" == --update ]]; then
     echo 'Updated Pi Sense. Check sudo pi-sense status.'
-    exit 0
+else
+    /usr/local/sbin/pi-sense enroll
+    echo 'Next: sudo pi-sense pair'
 fi
-/usr/local/sbin/pi-sense mode "$mode"
-/usr/local/sbin/pi-sense enroll
-echo 'Next: sudo pi-sense pair'

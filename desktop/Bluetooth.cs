@@ -48,7 +48,6 @@ public partial class MainWindow
         BtPair.IsEnabled=active;
         BtPair.Tag=pairing?"pair/cancel":"pair/start";
         BtPair.Content=pairing?T("CancelPair"):T("Pair");
-        RenderControllerMode(r);
         var req=r["request"] as JsonObject;
         BtOverlay.Visibility=req==null?Visibility.Collapsed:Visibility.Visible;
         if(req!=null){

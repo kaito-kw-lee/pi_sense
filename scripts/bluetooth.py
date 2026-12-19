@@ -1,13 +1,11 @@
 """Edit only Pi Sense's dedicated bluetoothd configuration copy."""
-from pathlib import Path
 import re
-import sys
 
 
-def render(text, mode):
+def render(text):
     replacements = {'Class':'0x000508', 'PairableTimeout':'90','DiscoverableTimeout':'90',
-                    'Name':'Pi Sense' if mode=='generic' else 'Wireless Controller',
-                    'DeviceID':'usb:054c:0ce6:0100' if mode=='dualsense' else 'false'}
+                    'Name':'Pi Sense',
+                    'DeviceID':'false'}
     section = ''
     result = []
     for line in text.splitlines():
@@ -20,10 +18,5 @@ def render(text, mode):
         if header and section=='general':
             result.extend(k+' = '+v for k,v in replacements.items())
     if not any(line.lower().strip()=='[general]' for line in result):
-        return render('[General]\n'+text, mode)
+        return render('[General]\n'+text)
     return '\n'.join(result)+'\n'
-
-
-if __name__=='__main__':
-    src = Path('/etc/bluetooth/main.conf')
-    print(render(src.read_text() if src.exists() else '',sys.argv[1]),end='')

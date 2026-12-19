@@ -26,7 +26,7 @@ class Integration(unittest.TestCase):
     def test_hid_channels(self):
         sel=selectors.SelectSelector()
         self.addCleanup(sel.close)
-        links=Links(sel,True,None,lambda:None)
+        links=Links(sel,None,lambda:None)
         links.address='01:02:03:04:05:06'
         a,b=socket.socketpair()
         x,y=socket.socketpair()
@@ -40,9 +40,9 @@ class Integration(unittest.TestCase):
             self.assertEqual(y.recv(100),bytes.fromhex('a101808080800800000000'))
             b.sendall(bytes([0x43,9]))
             links.read(a,CTRL)
-            self.assertEqual(len(b.recv(100)),21)
+            self.assertEqual(b.recv(100),bytes([2]))
             links.send(NEUTRAL,time.monotonic_ns())
-            self.assertEqual(len(y.recv(100)),79)
+            self.assertEqual(len(y.recv(100)),11)
             b.sendall(bytes([0x15]))
             links.read(a,CTRL)
             self.assertFalse(links.connected())
@@ -56,7 +56,7 @@ class Integration(unittest.TestCase):
                             '-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1',
                             '-keyout',str(t/'key.pem'),'-out',str(t/'cert.pem')],
                            check=True,capture_output=True)
-            app=App(Store(t,DEFAULT['bindings']),False)
+            app=App(Store(t,DEFAULT['bindings']))
             server=api.Server(('127.0.0.1',0),api.Handler)
             server.app,server.access=app,api.Access(t)
             server.ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -85,21 +85,29 @@ class Integration(unittest.TestCase):
                 server.access.code.write_text(code)
                 headers['Authorization']='Bearer '+call('enroll',{'code':code})['token']
                 from unittest.mock import Mock
-                app.radio=Mock(snapshot={'peer':None})
+                app.radio=Mock(snapshot={'peer':None,'mode':'generic'},error='')
                 app.radio.command.return_value={'pairing':True}
-                app.link_status={'connected':False}
+                app.inputs=Mock(inventory=[])
+                app.links=Links(Mock(),app.radio,Mock())
+                app.links.hid=object()  # No report-mode attributes on a generic link.
+                app.link_status=app.links.status()
+                app.update_snapshot(NEUTRAL,{})
+                snapshot=call('status')
+                self.assertEqual(snapshot['mode'],'generic')
+                self.assertFalse(snapshot['extended'])
+                self.assertEqual(snapshot['radio']['mode'],'generic')
                 self.assertEqual(call('bluetooth/status')['state'],'unbound')
                 self.assertEqual(call('bluetooth/pair/start',{})['state'],'pairing')
                 app.radio.command.assert_called_once_with('pair/start',{})
                 call('bluetooth/bind',{},400)
                 call('bluetooth/mode/prepare',{},400)
                 call('bluetooth/mode',dict(mode='invalid'),400)
-                worker=Mock()
-                app.reserve_mode=Mock(return_value=(dict(accepted=True,operation_id='test'),worker))
-                self.assertTrue(call('bluetooth/mode',dict(mode='dualsense'))['accepted'])
-                p=call('profile')  # next response on the connection follows the flush callback
-                worker.sendall.assert_called_once_with(b'1')
-                worker.close.assert_called_once_with()
+                call('bluetooth/mode',dict(mode='generic'),400)
+                status=call('bluetooth/status')
+                self.assertFalse(status['mode_switch_supported'])
+                self.assertNotIn('mode_switch',status)
+                app.radio.command.assert_called_once_with('pair/start',{})
+                p=call('profile')
                 p['profile']['sx']=8.25
                 self.assertEqual(call('profile',p)['revision'],1)
                 self.assertEqual(app.engine.cfg['sx'],8.25)

@@ -83,11 +83,7 @@ class Handler(BaseHTTPRequestHandler):
                 return access.enroll(data.get('code'))
             if self.path in ('/profile','/restore'):
                 with app.settings_lock:
-                    app.require_idle()
                     return store.commit(data,app.apply,self.path=='/restore')
-            if self.path == '/bluetooth/mode':
-                reply,self.mode_conn = app.reserve_mode(data)
-                return reply
             if self.path.startswith('/bluetooth/'):
                 return app.bluetooth(self.path[len('/bluetooth/'):],data)
             if self.path == '/capture':
@@ -95,7 +91,6 @@ class Handler(BaseHTTPRequestHandler):
         raise ValueError('Unknown endpoint')
 
     def do_GET(self):
-        self.mode_conn = None
         try:
             result = self.request_api()
         except PermissionError:
@@ -109,14 +104,7 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             self.respond(503,{'error':'Check current version and Pi logs'})
         else:
-            try:
-                self.respond(200,result)
-                if self.mode_conn is not None:
-                    self.wfile.flush()
-                    self.mode_conn.sendall(b'1')
-            finally:
-                if self.mode_conn is not None:
-                    self.mode_conn.close()
+            self.respond(200,result)
 
     do_POST = do_GET
 

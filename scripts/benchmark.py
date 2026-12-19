@@ -28,8 +28,7 @@ def run(tick, interval, seconds, instant=False):
     # Reserve a full input sampling interval before expiry.
     delay = max(8, tick+2, interval+2)
     cfg = dict(DEFAULT,tick_ms=tick,return_ms=delay,instant_return=instant)
-    h = Hid(True,'00:00:00:00:00:01')
-    h.extended = True
+    h = Hid()
     a,b=packet_pair()
     with a,b,selectors.SelectSelector() as sel:
         sel.register(b,1)
@@ -43,7 +42,7 @@ def run(tick, interval, seconds, instant=False):
         while (now:=time.monotonic_ns()) < start+seconds*1_000_000_000:
             sleep = min(move,e.deadline())-now
             for _,_ in sel.select(max(0,sleep/1e9)):
-                assert len(b.recv(128))==79
+                assert len(b.recv(128))==11
             now = time.monotonic_ns()
             window = (now-start)//(100*MS)
             if now>=move:
@@ -62,7 +61,7 @@ def run(tick, interval, seconds, instant=False):
                     moving_reports += 1
                     if state.axes[2] == 128:
                         neutral_while_moving += 1
-                a.send(h.packet(state,now))
+                a.send(h.packet(state))
                 stats.sent(time.monotonic_ns(),expired)
                 sent+=1
         return dict(tick_ms=tick,mouse_hz=1000//interval,return_ms=None if instant else delay,

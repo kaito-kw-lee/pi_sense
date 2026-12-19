@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ("", ".ko", ".zh-CN", ".ja")
 
 
+@unittest.skipUnless((ROOT/"desktop").is_dir(), "Pi archive excludes desktop and documentation assets")
 class LocalizationTests(unittest.TestCase):
     def test_resources(self):
         directory = ROOT / "desktop" / "Localization"

@@ -100,8 +100,8 @@
         <TextBlock Name="Channel" Text="Bluetooth HID" Style="{StaticResource Hint}"/>
        </StackPanel></Border>
        <Border Style="{StaticResource Card}" Margin="7,0,0,14"><StackPanel>
-        <TextBlock Text="{local:Translate ControllerMode}" Style="{StaticResource Hint}"/>
-        <TextBlock Name="Mode" Text="{local:Translate AfterConnect}" Style="{StaticResource Title}"/>
+        <TextBlock Text="{local:Translate Controller}" Style="{StaticResource Hint}"/>
+        <TextBlock Text="Pi Sense" Style="{StaticResource Title}"/>
         <TextBlock Name="Report" Text="{local:Translate ReportWaiting}" Style="{StaticResource Hint}"/>
        </StackPanel></Border>
       </UniformGrid>
@@ -178,12 +178,12 @@
         <ComboBox Name="KeyChoice" Width="192" IsEditable="True" IsTextSearchEnabled="True"/>
         <Button Name="Capture" Click="CaptureClick" Content="{local:Translate Detect}" IsEnabled="False"/>
         <TextBlock Text=" → " FontSize="18" Margin="6,0"/>
-        <ComboBox Name="ActionChoice" Width="155"/>
+        <ComboBox Name="ActionChoice" DisplayMemberPath="Label" SelectedValuePath="Id" Width="155"/>
         <Button Click="Assign" Content="{local:Translate Assign}"/>
        </WrapPanel>
        <Viewbox MaxHeight="182" Margin="0,12,0,0">
         <Canvas Width="530" Height="188" Name="Pad">
-         <Path Data="M42 157 Q45 50 83 25 Q119 5 173 29 L357 29 Q411 5 447 25 Q485 50 488 157 Q478 208 426 160 L384 125 Q265 145 146 125 L104 160 Q52 208 42 157Z" Fill="{DynamicResource Page}" Stroke="{DynamicResource Line}" StrokeThickness="2"/>
+         <Path Data="M42 157 Q45 50 83 25 Q119 5 173 29 L357 29 Q411 5 447 25 Q485 50 488 157 Q478 208 426 160 L374 151 Q265 173 156 151 L104 160 Q52 208 42 157Z" Fill="{DynamicResource Page}" Stroke="{DynamicResource Line}" StrokeThickness="2"/>
         </Canvas>
        </Viewbox>
       </StackPanel></Border>
@@ -314,59 +314,6 @@
         <TextBlock Name="BtAdapter" Text="{local:Translate ConnectFirst}" HorizontalAlignment="Right"/>
        </DockPanel>
        <TextBlock Name="BtFlags" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
-      </StackPanel></Border>
-      <Border Style="{StaticResource Card}"><StackPanel>
-       <DockPanel Margin="0,0,0,12">
-        <Border DockPanel.Dock="Right" CornerRadius="14" Background="{DynamicResource Soft}" Padding="12,4">
-         <TextBlock Name="ActiveMode" Text="{local:Translate AwaitConnection}" Foreground="{DynamicResource Accent}" FontSize="13" FontWeight="SemiBold"/>
-        </Border>
-        <TextBlock Text="{local:Translate ControllerMode}" Margin="0" Style="{StaticResource Title}"/>
-       </DockPanel>
-       <UniformGrid Name="ModeOptions" Columns="2" IsEnabled="False">
-        <UniformGrid.Resources>
-         <Style TargetType="RadioButton">
-          <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-          <Setter Property="Cursor" Value="Hand"/>
-          <Setter Property="VerticalContentAlignment" Value="Center"/>
-          <Setter Property="Template"><Setter.Value>
-           <ControlTemplate TargetType="RadioButton">
-            <Border Name="Box" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Margin="0,0,6,0" Padding="14,10">
-             <DockPanel>
-              <Grid Width="17" Height="17" Margin="0,0,12,0">
-               <Ellipse Name="Ring" Stroke="{DynamicResource Sub}" StrokeThickness="1.5"/>
-               <Ellipse Name="Dot" Fill="{DynamicResource Accent}" Margin="4" Visibility="Hidden"/>
-              </Grid>
-              <ContentPresenter/>
-             </DockPanel>
-            </Border>
-            <ControlTemplate.Triggers>
-             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
-             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}"/>
-              <Setter TargetName="Box" Property="Background" Value="{DynamicResource Soft}"/>
-              <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Accent}"/>
-              <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
-             </Trigger>
-             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value=".65"/></Trigger>
-            </ControlTemplate.Triggers>
-           </ControlTemplate>
-          </Setter.Value></Setter>
-         </Style>
-        </UniformGrid.Resources>
-        <RadioButton Name="GenericOption" GroupName="ControllerMode" Checked="ModeSelected" AutomationProperties.Name="Generic HID">
-         <StackPanel><TextBlock Text="Generic HID" FontWeight="SemiBold"/>
-          <TextBlock Text="{local:Translate Generic}" Style="{StaticResource Hint}" Margin="0,3,0,0"/></StackPanel>
-        </RadioButton>
-        <RadioButton Name="DualOption" GroupName="ControllerMode" Checked="ModeSelected" AutomationProperties.Name="DualSense">
-         <StackPanel><TextBlock Text="DualSense" FontWeight="SemiBold"/>
-          <TextBlock Text="{local:Translate Dual}" Style="{StaticResource Hint}" Margin="0,3,0,0"/></StackPanel>
-        </RadioButton>
-       </UniformGrid>
-       <DockPanel Margin="0,10,0,0">
-        <Button DockPanel.Dock="Right" Name="ChangeMode" Click="ChangeModeClick" IsEnabled="False" Content="{local:Translate ChangeMode}" Background="#125FDB" Foreground="White"/>
-        <TextBlock Name="ModeHint" Text="{local:Translate ModeConnect}" Style="{StaticResource Hint}" Margin="0,0,12,0"/>
-       </DockPanel>
-       <ProgressBar Name="ModeProgress" Visibility="Collapsed" IsIndeterminate="True" Height="4" Margin="0,10,0,0" Foreground="{DynamicResource Accent}"/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
        <DockPanel>
