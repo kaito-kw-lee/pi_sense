@@ -1,3 +1,4 @@
+using static PiSense.LocalizationService;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -8,7 +9,8 @@ namespace PiSense;
 internal sealed record GamePreset(int Version, Guid Id, string Name, JsonObject Settings)
 {
     [JsonIgnore] public bool BuiltIn => Id == Guid.Empty;
-    [JsonIgnore] public string Group => BuiltIn ? "기본 제공" : "내 프리셋";
+    [JsonIgnore] public string DisplayName => BuiltIn ? T("Zenless") : Name;
+    [JsonIgnore] public string Group => BuiltIn ? T("BuiltIn") : T("Mine");
 
     // Both fields were absent in the original schema 1 profiles and presets.
     public static void UpgradeMouseSettings(JsonObject settings)
@@ -49,19 +51,19 @@ internal sealed class PresetService(string directory, Action<JsonObject> validat
     {
         using var resource = typeof(GamePreset).Assembly.GetManifestResourceStream("ZenlessZoneZero")!;
         var preset = JsonSerializer.Deserialize<GamePreset>(resource);
-        return preset is { BuiltIn: true } ? preset : throw new InvalidDataException("기본 프리셋 ID 오류");
+        return preset is { BuiltIn: true } ? preset : throw new InvalidDataException(T("BadDefault"));
     }
 
     void Validate(GamePreset preset)
     {
         if (preset.Version != 1 || preset.Settings == null)
-            throw new InvalidDataException("지원하지 않는 프리셋 형식입니다.");
+            throw new InvalidDataException(T("BadPreset"));
         GamePreset.UpgradeMouseSettings(preset.Settings);
         if (string.IsNullOrWhiteSpace(preset.Name) || preset.Name.Length > 64 ||
             preset.Name != preset.Name.Trim() || preset.Name.Any(char.IsControl))
-            throw new InvalidDataException("프리셋 이름을 1~64자로 입력하세요.");
+            throw new InvalidDataException(T("NameLength"));
         if (items.Any(p => p.Id != preset.Id && StringComparer.OrdinalIgnoreCase.Equals(p.Name, preset.Name)))
-            throw new InvalidDataException("이미 사용 중인 프리셋 이름입니다.");
+            throw new InvalidDataException(T("DuplicateName"));
         validateProfile(preset.Profile("", ""));
     }
 
@@ -81,9 +83,9 @@ internal sealed class PresetService(string directory, Action<JsonObject> validat
                 {
                     var preset = JsonSerializer.Deserialize<GamePreset>(File.ReadAllText(path));
                     if (preset == null || !StringComparer.OrdinalIgnoreCase.Equals(path, FilePath(preset.Id)))
-                        throw new InvalidDataException("프리셋 ID 오류");
+                        throw new InvalidDataException(T("BadId"));
                     if (preset.BuiltIn && preset.Name != defaultPreset.Name)
-                        throw new InvalidDataException("기본 프리셋 이름 오류");
+                        throw new InvalidDataException(T("BadName"));
                     Validate(preset);
                     if (preset.BuiltIn) items.Remove(defaultPreset);
                     items.Add(preset);
@@ -105,7 +107,7 @@ internal sealed class PresetService(string directory, Action<JsonObject> validat
     public GamePreset Save(string name, JsonObject settings, GamePreset? original = null)
     {
         if (original != null && (!items.Contains(original) || (original.BuiltIn && name != original.Name)))
-            throw new InvalidOperationException("수정할 수 없는 프리셋입니다.");
+            throw new InvalidOperationException(T("ReadOnly"));
         var preset = new GamePreset(1, original?.Id ?? Guid.NewGuid(), name.Trim(), settings.DeepClone().AsObject());
         Validate(preset);
         Directory.CreateDirectory(directory);
@@ -132,7 +134,7 @@ internal sealed class PresetService(string directory, Action<JsonObject> validat
     public GamePreset RestoreDefault(GamePreset preset)
     {
         if (!HasOverride(preset))
-            throw new InvalidOperationException("복원할 기본 프리셋이 없습니다.");
+            throw new InvalidOperationException(T("NoDefault"));
         File.Delete(FilePath(preset.Id));
         items.Remove(preset);
         items.Add(defaultPreset);
@@ -142,7 +144,7 @@ internal sealed class PresetService(string directory, Action<JsonObject> validat
     public void Delete(GamePreset preset)
     {
         if (preset.BuiltIn || !items.Contains(preset))
-            throw new InvalidOperationException("삭제할 수 없는 프리셋입니다.");
+            throw new InvalidOperationException(T("CannotDelete"));
         File.Delete(FilePath(preset.Id));
         items.Remove(preset);
     }

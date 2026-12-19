@@ -1,3 +1,4 @@
+using static PiSense.LocalizationService;
 using System.IO;
 using System.Text.Json.Nodes;
 using System.Windows;
@@ -27,6 +28,23 @@ public partial class MainWindow
         ActionChoice.SelectedItem="CROSS";
         Assign(this,new RoutedEventArgs());
         Check(keypad.Background==space.Background && dirty && presetDirty,"assign duplicate action");
+        var editedLayout = Config();
+        var originalLanguage = Current.Code;
+        Check(AppSettings.Read(settingsPath) == null, "fresh settings");
+        File.WriteAllText(settingsPath, "{");
+        Check(AppSettings.Read(settingsPath) == null, "invalid settings");
+        Current.Select("unsupported");
+        Check(Current.Code == "en" && T("Profile") == "Profile", "English fallback");
+        Current.Select(originalLanguage);
+        foreach (var language in new[] { "ko", "zh-CN", "ja", "en", originalLanguage })
+        {
+            if (language == Current.Code) continue;
+            LanguageChoice.SelectedValue = language;
+            Check(Current.Code == language && AppSettings.Read(settingsPath) == language, "language persistence");
+            Check(((ListBoxItem)Nav.Items[0]).Content.ToString() == T("Connection") &&
+                Write.Content.ToString() == T("Write"), "live translation");
+            Check(JsonNode.DeepEquals(editedLayout, Config()) && dirty && presetDirty, "language preserves edits");
+        }
         Click(keypad);
         Check(InputMenu.PlacementTarget==keypad && MenuMapping.Text=="KEY_KP1 → ×","menu target");
         Click(CancelInput);
@@ -52,6 +70,10 @@ public partial class MainWindow
         RefreshDevices("test-keyboard","test-pointer");
         PresetChoice.SelectedItem=builtIn;
         var profile=Config();
+        LanguageChoice.SelectedValue = originalLanguage == "en" ? "ko" : "en";
+        Check(ReferenceEquals(PresetChoice.SelectedItem, builtIn) && JsonNode.DeepEquals(profile, Config()) &&
+            !presetDirty && dirty, "language preserves preset and devices");
+        LanguageChoice.SelectedValue = originalLanguage;
         Check(selectedPreset==builtIn && dirty && !presetDirty && !SavePresetButton.IsEnabled,"select built-in");
         Check(Text(profile["keyboard"])=="test-keyboard" && Text(profile["pointer"])=="test-pointer" &&
             bindings["BTN_LEFT"]=="SQUARE" && bindings["KEY_SPACE"]=="R1","devices and bindings");
@@ -63,7 +85,7 @@ public partial class MainWindow
         sliders["sx"].Value=4;
         Check(SavePresetButton.IsEnabled && UndoPresetButton.IsEnabled && !RestorePreset.IsEnabled,"edit default");
         Check(SaveCurrentPreset(false) && RestorePreset.IsEnabled && !SavePresetButton.IsEnabled &&
-            !UndoPresetButton.IsEnabled && PresetStatus.Text.Contains("사용자 수정됨"),"save override");
+            !UndoPresetButton.IsEnabled && PresetStatus.Text.Contains(T("Override")),"save override");
         sliders["sx"].Value=4.5;
         Check(SaveCurrentPreset(false) && presets.Items.Single().Name==builtIn.Name &&
             selectedPreset!.Id==builtIn.Id && !presetDirty && dirty,"overwrite again");
@@ -154,7 +176,7 @@ public partial class MainWindow
         LoadConfig(Defaults());
         piBaseline=EditorProfile();
         UpdateChangeState();
-        Revision.Text="연결 대기 중";Notice.Text="편집하려면 Pi에 연결하거나 프로필을 선택하세요.";
+        Revision.Text=T("AwaitConnection");Notice.Text=T("Start");
         KeyChoice.Text="";ActionChoice.SelectedIndex=1;
     }
 }

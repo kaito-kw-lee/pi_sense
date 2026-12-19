@@ -1,8 +1,8 @@
-<Window x:Class="PiSense.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<Window xmlns:local="clr-namespace:PiSense" x:Class="PiSense.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="Pi Sense" Height="815" Width="1140" MinWidth="960" MinHeight="660" WindowStartupLocation="CenterScreen"
- Background="{DynamicResource Page}" FontFamily="Malgun Gothic" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Grid Background="{DynamicResource Page}">
-  <Grid.ColumnDefinitions><ColumnDefinition Width="225"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="242"/><ColumnDefinition/></Grid.ColumnDefinitions>
   <Border Background="{DynamicResource Panel}" Padding="18,30">
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
@@ -12,13 +12,13 @@
       </Border>
       <TextBlock Text="Pi Sense" FontFamily="Segoe UI" FontWeight="Bold" FontSize="24" Margin="11,0"/>
      </StackPanel>
-     <TextBlock Text="컨트롤러" Style="{StaticResource Hint}" Margin="14,0,0,12"/>
+     <TextBlock Text="{local:Translate Controller}" Style="{StaticResource Hint}" Margin="14,0,0,12"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Margin="10,0">
-     <CheckBox Name="DarkMode" Content="다크 모드" Click="DarkClick"/>
+     <CheckBox Name="DarkMode" Content="{local:Translate Dark}" Click="DarkClick"/>
      <Separator Margin="0,14"/>
-     <TextBlock Name="Online" FontWeight="Bold" Text="○  오프라인" Foreground="{DynamicResource Accent}"/>
-     <TextBlock Name="Revision" Style="{StaticResource Hint}" Text="로컬 편집 가능"/>
+     <TextBlock Name="Online" FontWeight="Bold" Text="{local:Translate Offline}" Foreground="{DynamicResource Accent}"/>
+     <TextBlock Name="Revision" Style="{StaticResource Hint}" Text="{local:Translate Local}"/>
     </StackPanel>
     <ListBox Name="Nav" Background="Transparent" BorderThickness="0" SelectionChanged="Navigate" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
      <ListBox.ItemContainerStyle>
@@ -39,59 +39,75 @@
        </Style.Triggers>
       </Style>
      </ListBox.ItemContainerStyle>
-     <ListBoxItem Tag="&#xE701;" Content="연결 및 상태"/>
-     <ListBoxItem Tag="&#xE765;" Content="입력 장치"/>
-     <ListBoxItem Tag="&#xE7FC;" Content="버튼 매핑"/>
-     <ListBoxItem Tag="&#xE9E9;" Content="스틱 및 감도"/>
-     <ListBoxItem Tag="&#xE702;" Content="블루투스"/>
-     <ListBoxItem Tag="&#xE8B7;" Content="프로필"/>
+     <ListBoxItem Tag="&#xE701;" Content="{local:Translate Connection}"/>
+     <ListBoxItem Tag="&#xE765;" Content="{local:Translate Inputs}"/>
+     <ListBoxItem Tag="&#xE7FC;" Content="{local:Translate Mapping}"/>
+     <ListBoxItem Tag="&#xE9E9;" Content="{local:Translate Sticks}"/>
+     <ListBoxItem Tag="&#xE702;" Content="{local:Translate Bluetooth}"/>
+     <ListBoxItem Tag="&#xE8B7;" Content="{local:Translate Profile}"/>
     </ListBox>
    </DockPanel>
   </Border>
   <DockPanel Grid.Column="1" Margin="32,28,24,20">
    <Grid DockPanel.Dock="Top" Margin="4,0,14,22">
-    <TextBlock Name="Heading" FontSize="32" FontWeight="Bold"/>
-    <TextBlock Name="ProfileLabel" HorizontalAlignment="Right" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" MaxWidth="290" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <TextBlock Name="Heading" FontSize="30" Text="{Binding SelectedItem.Content, ElementName=Nav}" FontWeight="Bold"/>
+    <TextBlock Name="ProfileLabel" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" MaxWidth="290" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
    </Grid>
    <Border DockPanel.Dock="Bottom" Margin="0,10,12,0" Padding="6,4">
     <DockPanel>
      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-      <Button Name="Reload" Content="Pi에서 읽기" Click="ReloadClick" IsEnabled="False"/>
-      <Button Name="Write" Content="Pi에 기록" Click="WriteClick" Padding="26,12" Foreground="White" Background="#125FDB" IsEnabled="False"/>
+      <Button Name="Reload" Content="{local:Translate Read}" Click="ReloadClick" IsEnabled="False"/>
+      <Button Name="Write" Content="{local:Translate Write}" Click="WriteClick" Padding="26,12" Foreground="White" Background="#125FDB" IsEnabled="False"/>
      </StackPanel>
-     <TextBlock Name="Notice" Margin="0,0,12,0" FontSize="13" Text="시작하려면 Pi를 연결하거나 프로필을 편집하세요."/>
+     <TextBlock Name="Notice" TextWrapping="Wrap" Margin="0,0,12,0" FontSize="13" Text="{local:Translate Start}"/>
     </DockPanel>
    </Border>
    <ScrollViewer Name="Scroll" VerticalScrollBarVisibility="Auto">
     <Grid Name="Pages" Margin="0,0,12,0">
      <StackPanel>
+      <Border Style="{StaticResource Card}" Padding="18,8">
+       <DockPanel>
+        <ComboBox DockPanel.Dock="Right" Name="LanguageChoice" Width="200" SelectedValuePath="Tag"
+                  AutomationProperties.Name="Language" SelectionChanged="LanguageChanged">
+         <ComboBoxItem Tag="en" FontFamily="Segoe UI" Content="English"/>
+         <ComboBoxItem Tag="ko" FontFamily="Malgun Gothic" Content="한국어"/>
+         <ComboBoxItem Tag="zh-CN" FontFamily="Microsoft YaHei UI" Content="简体中文"/>
+         <ComboBoxItem Tag="ja" FontFamily="Yu Gothic UI" Content="日本語"/>
+        </ComboBox>
+        <StackPanel Orientation="Horizontal">
+         <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE774;" Margin="0,0,10,0"/>
+         <TextBlock Text="Language" FontWeight="SemiBold"/>
+        </StackPanel>
+       </DockPanel>
+      </Border>
       <Border Style="{StaticResource Card}">
        <StackPanel>
-        <TextBlock Text="Raspberry Pi 연결" Style="{StaticResource Title}"/>
-        <TextBlock Text="같은 네트워크에 연결하세요. 최초 등록 코드는 Pi에서 sudo pi-sense enroll로 발급합니다." Style="{StaticResource Hint}"/>
+        <TextBlock Text="{local:Translate PiConnection}" Style="{StaticResource Title}"/>
+        <TextBlock Text="{local:Translate EnrollHint}" Style="{StaticResource Hint}"/>
         <Grid Margin="0,8,0,0">
          <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-         <StackPanel><TextBlock Text="호스트 이름 또는 IPv4"/><TextBox Name="Host" Text="tzspec-pi.local"/></StackPanel>
-         <StackPanel Grid.Column="1"><TextBlock Text="일회용 등록 코드"/><PasswordBox Name="Code" Padding="8,7" Margin="0,4,8,4" BorderBrush="{DynamicResource Line}"/></StackPanel>
-         <Button Grid.Column="2" Name="Connect" Content="연결하기" VerticalAlignment="Bottom" Click="ConnectClick"/>
+         <StackPanel><TextBlock Text="{local:Translate HostLabel}"/><TextBox Name="Host" Text="tzspec-pi.local"/></StackPanel>
+         <StackPanel Grid.Column="1"><TextBlock Text="{local:Translate CodeLabel}"/><PasswordBox Name="Code" Padding="8,7" Margin="0,4,8,4" BorderBrush="{DynamicResource Line}"/></StackPanel>
+         <Button Grid.Column="2" Name="Connect" Content="{local:Translate Connect}" VerticalAlignment="Bottom" Click="ConnectClick"/>
         </Grid>
        </StackPanel>
       </Border>
       <UniformGrid Columns="2">
        <Border Style="{StaticResource Card}" Margin="0,0,7,14"><StackPanel>
-        <TextBlock Text="스마트폰" Style="{StaticResource Hint}"/>
-        <TextBlock Name="Phone" Text="상태 대기 중" Style="{StaticResource Title}"/>
+        <TextBlock Text="{local:Translate Phone}" Style="{StaticResource Hint}"/>
+        <TextBlock Name="Phone" Text="{local:Translate Waiting}" Style="{StaticResource Title}"/>
         <TextBlock Name="Channel" Text="Bluetooth HID" Style="{StaticResource Hint}"/>
        </StackPanel></Border>
        <Border Style="{StaticResource Card}" Margin="7,0,0,14"><StackPanel>
-        <TextBlock Text="컨트롤러 모드" Style="{StaticResource Hint}"/>
-        <TextBlock Name="Mode" Text="연결 후 표시" Style="{StaticResource Title}"/>
-        <TextBlock Name="Report" Text="리포트 대기 중" Style="{StaticResource Hint}"/>
+        <TextBlock Text="{local:Translate ControllerMode}" Style="{StaticResource Hint}"/>
+        <TextBlock Name="Mode" Text="{local:Translate AfterConnect}" Style="{StaticResource Title}"/>
+        <TextBlock Name="Report" Text="{local:Translate ReportWaiting}" Style="{StaticResource Hint}"/>
        </StackPanel></Border>
       </UniformGrid>
       <Border Style="{StaticResource Card}">
        <StackPanel>
-        <TextBlock Text="실시간 입력" Style="{StaticResource Title}"/>
+        <TextBlock Text="{local:Translate Live}" Style="{StaticResource Title}"/>
         <Grid>
          <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition/><ColumnDefinition Width="190"/></Grid.ColumnDefinitions>
          <StackPanel><Canvas Name="LeftPad" Width="150" Height="150"/><TextBlock Name="LeftValue" HorizontalAlignment="Center"/></StackPanel>
@@ -101,47 +117,47 @@
           <TextBlock Name="Pressed" HorizontalAlignment="Center" Foreground="{DynamicResource Accent}" TextAlignment="Center" Margin="0,12"/>
          </StackPanel>
         </Grid>
-        <TextBlock Name="Stats" Style="{StaticResource Hint}" Text="Pi에서 측정한 전송 간격과 복귀 시간을 표시합니다."/>
+        <TextBlock Name="Stats" Style="{StaticResource Hint}" Text="{local:Translate StatsHint}"/>
        </StackPanel>
       </Border>
      </StackPanel>
      <StackPanel>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <TextBlock Text="키보드" Style="{StaticResource Title}"/><ComboBox Name="Keyboard" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Edited"/>
-       <TextBlock Text="마우스" Style="{StaticResource Title}" Margin="0,24,0,0"/><ComboBox Name="Pointer" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Edited"/>
-       <TextBlock Text="자동 선택은 연결된 장치 중 역할별로 한 대를 사용합니다. 지정한 장치를 분리하면 다시 꽂을 때까지 해당 입력만 중지됩니다." Style="{StaticResource Hint}"/>
+       <TextBlock Text="{local:Translate Keyboard}" Style="{StaticResource Title}"/><ComboBox Name="Keyboard" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Edited"/>
+       <TextBlock Text="{local:Translate Mouse}" Style="{StaticResource Title}" Margin="0,24,0,0"/><ComboBox Name="Pointer" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Edited"/>
+       <TextBlock Text="{local:Translate AutoHint}" Style="{StaticResource Hint}"/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <TextBlock Text="Pi에 연결된 USB 장치" Style="{StaticResource Title}"/>
-       <TextBlock Name="Devices" Text="아직 연결된 Pi가 없습니다."/>
+       <TextBlock Text="{local:Translate USB}" Style="{StaticResource Title}"/>
+       <TextBlock Name="Devices" Text="{local:Translate NoPi}"/>
       </StackPanel></Border>
      </StackPanel>
      <StackPanel>
       <Border Style="{StaticResource Card}"><StackPanel>
        <DockPanel Margin="0,0,0,8">
-        <TextBlock Text="게임 프리셋" Style="{StaticResource Title}" Margin="0"/>
+        <TextBlock Text="{local:Translate Presets}" Style="{StaticResource Title}" Margin="0"/>
         <TextBlock Name="PresetStatus" HorizontalAlignment="Right" FontSize="13" Foreground="{DynamicResource Accent}"/>
        </DockPanel>
        <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-         <Button Click="NewPresetClick" Content="＋ 새로 저장" ToolTip="현재 편집한 설정을 새 프리셋으로 저장"/>
-         <Button Name="SavePresetButton" Click="SavePresetClick" Content="저장"/>
-         <Button Name="UndoPresetButton" Click="UndoPresetClick" Content="변경 취소"/>
-         <Button Name="ManagePreset" Click="ManagePresetClick" Content="관리 ▾">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" TextElement.FontSize="12">
+         <Button Click="NewPresetClick" Content="{local:Translate SaveNew}" ToolTip="{local:Translate SaveNewHint}"/>
+         <Button Name="SavePresetButton" Click="SavePresetClick" Content="{local:Translate Save}"/>
+         <Button Name="UndoPresetButton" Click="UndoPresetClick" Content="{local:Translate Undo}"/>
+         <Button Name="ManagePreset" Click="ManagePresetClick" Content="{local:Translate Manage}">
           <Button.ContextMenu>
            <ContextMenu>
-            <MenuItem Header="복제" Click="CopyPresetClick"/>
-            <MenuItem Name="RenamePreset" Header="이름 변경" Click="RenamePresetClick"/>
-            <MenuItem Name="DeletePreset" Header="삭제" Click="DeletePresetClick"/>
+            <MenuItem Header="{local:Translate Duplicate}" Click="CopyPresetClick"/>
+            <MenuItem Name="RenamePreset" Header="{local:Translate Rename}" Click="RenamePresetClick"/>
+            <MenuItem Name="DeletePreset" Header="{local:Translate Delete}" Click="DeletePresetClick"/>
             <Separator/>
-            <MenuItem Name="RestorePreset" Header="기본값 복원" Click="RestorePresetClick"/>
+            <MenuItem Name="RestorePreset" Header="{local:Translate Reset}" Click="RestorePresetClick"/>
            </ContextMenu>
           </Button.ContextMenu>
          </Button>
         </StackPanel>
         <Grid>
-         <ComboBox Name="PresetChoice" DisplayMemberPath="Name" SelectionChanged="PresetSelected"
-                   AutomationProperties.Name="게임 프리셋" MaxDropDownHeight="350">
+         <ComboBox Name="PresetChoice" DisplayMemberPath="DisplayName" SelectionChanged="PresetSelected"
+                   AutomationProperties.Name="{local:Translate Presets}" MaxDropDownHeight="350">
           <ComboBox.GroupStyle>
            <GroupStyle>
             <GroupStyle.HeaderTemplate>
@@ -150,20 +166,20 @@
            </GroupStyle>
           </ComboBox.GroupStyle>
          </ComboBox>
-         <TextBlock Name="CustomLabel" Text="사용자 설정" Foreground="#505763" IsHitTestVisible="False" Margin="10,0,28,0"/>
+         <TextBlock Name="CustomLabel" Text="{local:Translate Custom}" Foreground="#505763" IsHitTestVisible="False" Margin="10,0,28,0"/>
         </Grid>
        </DockPanel>
-       <TextBlock Style="{StaticResource Hint}" Text="버튼 매핑과 스틱·감도 설정을 PC에 저장합니다. 게임에 적용하려면 ‘Pi에 기록’을 누르세요."/>
+       <TextBlock Style="{StaticResource Hint}" Text="{local:Translate PresetHint}"/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <TextBlock Text="매핑 추가 및 변경" Style="{StaticResource Title}"/>
-       <TextBlock Text="입력을 직접 선택하거나 감지를 누른 뒤 Pi에서 키 또는 마우스 버튼을 누르세요." Style="{StaticResource Hint}"/>
+       <TextBlock Text="{local:Translate EditMapping}" Style="{StaticResource Title}"/>
+       <TextBlock Text="{local:Translate CaptureHint}" Style="{StaticResource Hint}"/>
        <WrapPanel Name="MappingEditor">
         <ComboBox Name="KeyChoice" Width="192" IsEditable="True" IsTextSearchEnabled="True"/>
-        <Button Name="Capture" Click="CaptureClick" Content="감지" IsEnabled="False"/>
+        <Button Name="Capture" Click="CaptureClick" Content="{local:Translate Detect}" IsEnabled="False"/>
         <TextBlock Text=" → " FontSize="18" Margin="6,0"/>
         <ComboBox Name="ActionChoice" Width="155"/>
-        <Button Click="Assign" Content="지정"/>
+        <Button Click="Assign" Content="{local:Translate Assign}"/>
        </WrapPanel>
        <Viewbox MaxHeight="182" Margin="0,12,0,0">
         <Canvas Width="530" Height="188" Name="Pad">
@@ -216,12 +232,12 @@
        </Border.Resources>
        <StackPanel>
        <DockPanel Margin="0,0,0,12">
-        <TextBlock Text="등록된 입력" Style="{StaticResource Title}" Margin="0"/>
+        <TextBlock Text="{local:Translate Layout}" Style="{StaticResource Title}" Margin="0"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
          <Border Width="14" Height="14" CornerRadius="4" BorderThickness="1.5" Background="{DynamicResource MappedFill}" BorderBrush="{DynamicResource MappedEdge}"/>
-         <TextBlock Text="매핑됨" Margin="6,0,16,0" FontSize="13"/>
+         <TextBlock Text="{local:Translate Mapped}" Margin="6,0,16,0" FontSize="13"/>
          <Border Width="14" Height="14" CornerRadius="4" BorderThickness="1.5" Background="{DynamicResource FreeFill}" BorderBrush="{DynamicResource FreeEdge}"/>
-         <TextBlock Text="미매핑" Margin="6,0,0,0" FontSize="13"/>
+         <TextBlock Text="{local:Translate Free}" Margin="6,0,0,0" FontSize="13"/>
         </StackPanel>
        </DockPanel>
        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
@@ -234,14 +250,14 @@
                  Background="{DynamicResource Page}" BorderBrush="{DynamicResource Line}" BorderThickness="2"/>
         </Canvas>
         <StackPanel VerticalAlignment="Center" Margin="16,0,0,0">
-         <TextBlock Text="휠 기울이기" Style="{StaticResource Hint}"/>
+         <TextBlock Text="{local:Translate Wheel}" Style="{StaticResource Hint}"/>
          <WrapPanel Name="WheelButtons"/>
-         <TextBlock Text="추가 마우스 버튼" Style="{StaticResource Hint}" Margin="0,10,0,6"/>
+         <TextBlock Text="{local:Translate Extra}" Style="{StaticResource Hint}" Margin="0,10,0,6"/>
          <WrapPanel Name="ExtraMouseButtons"/>
         </StackPanel>
        </DockPanel>
        <StackPanel Name="OtherInputs" Margin="0,12,0,0">
-        <TextBlock Text="기타 입력" Style="{StaticResource Hint}"/>
+        <TextBlock Text="{local:Translate Other}" Style="{StaticResource Hint}"/>
         <WrapPanel Name="OtherButtons"/>
        </StackPanel>
        <Popup Name="InputMenu" StaysOpen="False" AllowsTransparency="True" Placement="Custom" Closed="InputMenuClosed">
@@ -252,9 +268,9 @@
           <StackPanel>
            <TextBlock Name="MenuMapping" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" MaxWidth="280"/>
            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-            <Button Name="ChangeInput" Content="변경" Click="ChangeMapping" Padding="15,7"/>
-            <Button Name="DeleteInput" Content="삭제" Click="DeleteMapping" Background="#C62828" Foreground="White" Padding="15,7"/>
-            <Button Name="CancelInput" Content="취소" Click="CancelMapping" Padding="15,7"/>
+            <Button Name="ChangeInput" Content="{local:Translate Change}" Click="ChangeMapping" Padding="15,7"/>
+            <Button Name="DeleteInput" Content="{local:Translate Delete}" Click="DeleteMapping" Background="#C62828" Foreground="White" Padding="15,7"/>
+            <Button Name="CancelInput" Content="{local:Translate Cancel}" Click="CancelMapping" Padding="15,7"/>
            </StackPanel>
           </StackPanel>
          </Border>
@@ -264,21 +280,21 @@
      </StackPanel>
      <StackPanel>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <TextBlock Text="마우스 이동" Style="{StaticResource Title}"/>
+       <TextBlock Text="{local:Translate Motion}" Style="{StaticResource Title}"/>
        <WrapPanel>
-        <ComboBox Name="Stick" Width="150" SelectionChanged="Edited"><ComboBoxItem Content="사용 안 함"/><ComboBoxItem Content="왼쪽 스틱"/><ComboBoxItem Content="오른쪽 스틱"/></ComboBox>
-        <ComboBox Name="Curve" Width="165" SelectionChanged="Edited"><ComboBoxItem Content="데드존 보정 끔"/><ComboBoxItem Content="축별 스킵"/><ComboBoxItem Content="원형 스킵"/></ComboBox>
-        <CheckBox Name="InvX" Content="X축 반전" Click="Edited"/><CheckBox Name="InvY" Content="Y축 반전" Click="Edited"/>
+        <ComboBox Name="Stick" Width="150" SelectionChanged="Edited"><ComboBoxItem Content="{local:Translate Disabled}"/><ComboBoxItem Content="{local:Translate Left}"/><ComboBoxItem Content="{local:Translate Right}"/></ComboBox>
+        <ComboBox Name="Curve" Width="165" SelectionChanged="Edited"><ComboBoxItem Content="{local:Translate NoSkip}"/><ComboBoxItem Content="{local:Translate Axis}"/><ComboBoxItem Content="{local:Translate Radial}"/></ComboBox>
+        <CheckBox Name="InvX" Content="{local:Translate InvertX}" Click="Edited"/><CheckBox Name="InvY" Content="{local:Translate InvertY}" Click="Edited"/>
        </WrapPanel>
        <StackPanel Name="MouseSliders"/>
-       <CheckBox Name="FirstCount" Content="첫 이동부터 감도 적용" Click="Edited"
-                 ToolTip="데드존 보정 시 첫 1카운트에도 X/Y축 감도를 적용합니다."/>
+       <CheckBox Name="FirstCount" Content="{local:Translate First}" Click="Edited"
+                 ToolTip="{local:Translate FirstHint}"/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <TextBlock Text="전송 및 복귀" Style="{StaticResource Title}"/>
-       <DockPanel><TextBlock Width="150" Text="리포트 주기"/><ComboBox Name="Tick" SelectionChanged="Edited"><ComboBoxItem Content="2 ms  ·  500 Hz"/><ComboBoxItem Content="4 ms  ·  250 Hz"/><ComboBoxItem Content="8 ms  ·  125 Hz"/></ComboBox></DockPanel>
-       <DockPanel><TextBlock Width="150" Text="복귀 방식"/><ComboBox Name="ReturnMode" SelectionChanged="Edited">
-        <ComboBoxItem Content="즉시 복귀"/><ComboBoxItem Name="TimedReturn" Content="시간 지정"/>
+       <TextBlock Text="{local:Translate Timing}" Style="{StaticResource Title}"/>
+       <DockPanel><TextBlock Width="150" Text="{local:Translate Interval}"/><ComboBox Name="Tick" SelectionChanged="Edited"><ComboBoxItem Content="2 ms  ·  500 Hz"/><ComboBoxItem Content="4 ms  ·  250 Hz"/><ComboBoxItem Content="8 ms  ·  125 Hz"/></ComboBox></DockPanel>
+       <DockPanel><TextBlock Width="150" Text="{local:Translate ReturnMode}"/><ComboBox Name="ReturnMode" SelectionChanged="Edited">
+        <ComboBoxItem Content="{local:Translate Instant}"/><ComboBoxItem Name="TimedReturn" Content="{local:Translate Timed}"/>
        </ComboBox></DockPanel>
        <StackPanel Name="TimerSliders" IsEnabled="{Binding ElementName=TimedReturn, Path=IsSelected}">
         <StackPanel.Style>
@@ -287,28 +303,29 @@
          </Style.Triggers></Style>
         </StackPanel.Style>
        </StackPanel>
-       <TextBlock Text="즉시 복귀는 입력이 없는 첫 주기에 스틱을 중앙으로 돌립니다. 움직임이 끊기면 시간 지정을 선택하고 복귀 시간을 리포트 주기보다 길게 설정하세요. 125 Hz 마우스는 10 ms를 권장합니다." Style="{StaticResource Hint}"/>
+       <TextBlock Text="{local:Translate TimingHint}" Style="{StaticResource Hint}"/>
       </StackPanel></Border>
-      <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="키 입력 세기" Style="{StaticResource Title}"/><StackPanel Name="KeySliders"/></StackPanel></Border>
+      <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="{local:Translate KeyStrength}" Style="{StaticResource Title}"/><StackPanel Name="KeySliders"/></StackPanel></Border>
      </StackPanel>
      <StackPanel>
       <Border Style="{StaticResource Card}"><StackPanel>
        <DockPanel>
-        <TextBlock Text="Bluetooth 어댑터" Style="{StaticResource Title}" Margin="0,0,16,0"/>
-        <TextBlock Name="BtAdapter" Text="먼저 연결 및 상태에서 Pi에 연결하세요." HorizontalAlignment="Right"/>
+        <TextBlock Text="{local:Translate Adapter}" Style="{StaticResource Title}" Margin="0,0,16,0"/>
+        <TextBlock Name="BtAdapter" Text="{local:Translate ConnectFirst}" HorizontalAlignment="Right"/>
        </DockPanel>
        <TextBlock Name="BtFlags" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
        <DockPanel Margin="0,0,0,12">
         <Border DockPanel.Dock="Right" CornerRadius="14" Background="{DynamicResource Soft}" Padding="12,4">
-         <TextBlock Name="ActiveMode" Text="연결 대기" Foreground="{DynamicResource Accent}" FontSize="13" FontWeight="SemiBold"/>
+         <TextBlock Name="ActiveMode" Text="{local:Translate AwaitConnection}" Foreground="{DynamicResource Accent}" FontSize="13" FontWeight="SemiBold"/>
         </Border>
-        <TextBlock Text="컨트롤러 모드" Margin="0" Style="{StaticResource Title}"/>
+        <TextBlock Text="{local:Translate ControllerMode}" Margin="0" Style="{StaticResource Title}"/>
        </DockPanel>
        <UniformGrid Name="ModeOptions" Columns="2" IsEnabled="False">
         <UniformGrid.Resources>
          <Style TargetType="RadioButton">
+          <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
           <Setter Property="Cursor" Value="Hand"/>
           <Setter Property="VerticalContentAlignment" Value="Center"/>
           <Setter Property="Template"><Setter.Value>
@@ -338,29 +355,29 @@
         </UniformGrid.Resources>
         <RadioButton Name="GenericOption" GroupName="ControllerMode" Checked="ModeSelected" AutomationProperties.Name="Generic HID">
          <StackPanel><TextBlock Text="Generic HID" FontWeight="SemiBold"/>
-          <TextBlock Text="범용 게임패드 · Pi Sense" Style="{StaticResource Hint}" Margin="0,3,0,0"/></StackPanel>
+          <TextBlock Text="{local:Translate Generic}" Style="{StaticResource Hint}" Margin="0,3,0,0"/></StackPanel>
         </RadioButton>
         <RadioButton Name="DualOption" GroupName="ControllerMode" Checked="ModeSelected" AutomationProperties.Name="DualSense">
          <StackPanel><TextBlock Text="DualSense" FontWeight="SemiBold"/>
-          <TextBlock Text="PS5 호환 · Wireless Controller" Style="{StaticResource Hint}" Margin="0,3,0,0"/></StackPanel>
+          <TextBlock Text="{local:Translate Dual}" Style="{StaticResource Hint}" Margin="0,3,0,0"/></StackPanel>
         </RadioButton>
        </UniformGrid>
        <DockPanel Margin="0,10,0,0">
-        <Button DockPanel.Dock="Right" Name="ChangeMode" Click="ChangeModeClick" IsEnabled="False" Content="모드 변경" Background="#125FDB" Foreground="White"/>
-        <TextBlock Name="ModeHint" Text="Pi에 연결하면 모드를 변경할 수 있습니다." Style="{StaticResource Hint}" Margin="0,0,12,0"/>
+        <Button DockPanel.Dock="Right" Name="ChangeMode" Click="ChangeModeClick" IsEnabled="False" Content="{local:Translate ChangeMode}" Background="#125FDB" Foreground="White"/>
+        <TextBlock Name="ModeHint" Text="{local:Translate ModeConnect}" Style="{StaticResource Hint}" Margin="0,0,12,0"/>
        </DockPanel>
        <ProgressBar Name="ModeProgress" Visibility="Collapsed" IsIndeterminate="True" Height="4" Margin="0,10,0,0" Foreground="{DynamicResource Accent}"/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
        <DockPanel>
         <TextBlock Name="BtState" DockPanel.Dock="Right" Foreground="{DynamicResource Accent}" Margin="12,0,0,0"/>
-        <TextBlock Text="등록된 스마트폰" Style="{StaticResource Title}" Margin="0"/>
+        <TextBlock Text="{local:Translate PairedPhone}" Style="{StaticResource Title}" Margin="0"/>
        </DockPanel>
        <DockPanel Margin="0,10,0,0">
        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-        <Button Name="BtConnect" Tag="connect" Content="다시 연결" Click="BluetoothClick" IsEnabled="False"/>
-        <Button Name="BtDisconnect" Tag="disconnect" Content="연결 해제" Click="BluetoothClick" IsEnabled="False"/>
-        <Button Name="BtForget" Tag="forget" Content="등록 해제" Click="BluetoothClick" IsEnabled="False"/>
+        <Button Name="BtConnect" Tag="connect" Content="{local:Translate Reconnect}" Click="BluetoothClick" IsEnabled="False"/>
+        <Button Name="BtDisconnect" Tag="disconnect" Content="{local:Translate Disconnect}" Click="BluetoothClick" IsEnabled="False"/>
+        <Button Name="BtForget" Tag="forget" Content="{local:Translate Forget}" Click="BluetoothClick" IsEnabled="False"/>
        </StackPanel>
        <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
         <TextBlock Name="BtDevice" FontWeight="SemiBold" Text="—"/>
@@ -369,22 +386,22 @@
        </DockPanel>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <DockPanel><Button DockPanel.Dock="Right" Name="BtPair" Tag="pair/start" Click="BluetoothClick" Content="새 스마트폰 등록" IsEnabled="False"/>
-        <TextBlock Text="스마트폰 등록" Style="{StaticResource Title}"/></DockPanel>
-       <TextBlock Name="BtHelp" Text="등록을 시작한 뒤 90초 안에 스마트폰의 Bluetooth 목록에서 Pi를 선택하세요." Style="{StaticResource Hint}"/>
+       <DockPanel><Button DockPanel.Dock="Right" Name="BtPair" Tag="pair/start" Click="BluetoothClick" Content="{local:Translate Pair}" IsEnabled="False"/>
+        <TextBlock Text="{local:Translate Pairing}" Style="{StaticResource Title}"/></DockPanel>
+       <TextBlock Name="BtHelp" Text="{local:Translate PairHint}" Style="{StaticResource Hint}"/>
       </StackPanel></Border>
      </StackPanel>
      <StackPanel>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <TextBlock Text="게임별 프로필" Style="{StaticResource Title}"/>
-       <TextBlock Text="프로필 이름"/><TextBox Name="ProfileName" MaxLength="64" TextChanged="Edited"/>
-       <WrapPanel Margin="0,12,0,0"><Button Content="파일 열기" Click="OpenClick"/><Button Content="다른 이름으로 저장" Click="SaveClick"/><Button Content="기본값 불러오기" Click="DefaultClick"/></WrapPanel>
-       <TextBlock Text="파일로 복제한 설정은 PC에만 저장됩니다. Pi에 기록을 누르면 다음 부팅에도 적용됩니다." Style="{StaticResource Hint}"/>
+       <TextBlock Text="{local:Translate GameProfile}" Style="{StaticResource Title}"/>
+       <TextBlock Text="{local:Translate ProfileName}"/><TextBox Name="ProfileName" MaxLength="64" TextChanged="Edited"/>
+       <WrapPanel Margin="0,12,0,0"><Button Content="{local:Translate Open}" Click="OpenClick"/><Button Content="{local:Translate SaveAs}" Click="SaveClick"/><Button Content="{local:Translate Defaults}" Click="DefaultClick"/></WrapPanel>
+       <TextBlock Text="{local:Translate FileHint}" Style="{StaticResource Hint}"/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <TextBlock Text="직전 정상 설정" Style="{StaticResource Title}"/>
-       <TextBlock Text="Pi가 보관 중인 이전 프로필로 즉시 복구합니다. 현재 설정은 다음 복구를 위해 보존됩니다." Style="{StaticResource Hint}"/>
-       <Button Name="Restore" Click="RestoreClick" HorizontalAlignment="Left" IsEnabled="False" Content="이전 버전 복구"/>
+       <TextBlock Text="{local:Translate Previous}" Style="{StaticResource Title}"/>
+       <TextBlock Text="{local:Translate RestoreHint}" Style="{StaticResource Hint}"/>
+       <Button Name="Restore" Click="RestoreClick" HorizontalAlignment="Left" IsEnabled="False" Content="{local:Translate Restore}"/>
       </StackPanel></Border>
      </StackPanel>
     </Grid>
@@ -393,12 +410,12 @@
   <Grid Name="BtOverlay" Grid.ColumnSpan="2" Background="#78000000" Visibility="Collapsed">
    <Border Style="{StaticResource Card}" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="30">
     <StackPanel>
-     <TextBlock Text="Bluetooth 연결 요청" Style="{StaticResource Title}"/>
+     <TextBlock Text="{local:Translate PairRequest}" Style="{StaticResource Title}"/>
      <TextBlock Name="BtCandidate" TextAlignment="Center" Margin="0,12"/>
      <TextBlock Name="BtNumber" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"/>
      <TextBlock Name="BtPrompt" Style="{StaticResource Hint}" TextAlignment="Center" Margin="0,12,0,18"/>
-     <UniformGrid Columns="2"><Button Tag="reject" Content="거절" Click="BluetoothClick"/>
-      <Button Tag="approve" Background="#125FDB" Foreground="White" Content="등록" Click="BluetoothClick"/></UniformGrid>
+     <UniformGrid Columns="2"><Button Tag="reject" Content="{local:Translate Reject}" Click="BluetoothClick"/>
+      <Button Tag="approve" Background="#125FDB" Foreground="White" Content="{local:Translate Accept}" Click="BluetoothClick"/></UniformGrid>
     </StackPanel>
    </Border>
   </Grid>

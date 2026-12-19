@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Controller" xml:space="preserve"><value>Controller</value></data>
+  <data name="Dark" xml:space="preserve"><value>Dark mode</value></data>
+  <data name="Offline" xml:space="preserve"><value>○  Offline</value></data>
+  <data name="Local" xml:space="preserve"><value>Local editing available</value></data>
+  <data name="Connection" xml:space="preserve"><value>Connection &amp; Status</value></data>
+  <data name="Inputs" xml:space="preserve"><value>Input Devices</value></data>
+  <data name="Mapping" xml:space="preserve"><value>Button Mapping</value></data>
+  <data name="Sticks" xml:space="preserve"><value>Sticks &amp; Sensitivity</value></data>
+  <data name="Bluetooth" xml:space="preserve"><value>Bluetooth</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="Read" xml:space="preserve"><value>Read from Pi</value></data>
+  <data name="Write" xml:space="preserve"><value>Write to Pi</value></data>
+  <data name="Start" xml:space="preserve"><value>Connect to the Pi or edit a profile to get started.</value></data>
+  <data name="PiConnection" xml:space="preserve"><value>Raspberry Pi connection</value></data>
+  <data name="EnrollHint" xml:space="preserve"><value>Use the same network. Run sudo pi-sense enroll on the Pi to get your first code.</value></data>
+  <data name="HostLabel" xml:space="preserve"><value>Hostname or IPv4</value></data>
+  <data name="CodeLabel" xml:space="preserve"><value>One-time enrollment code</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Waiting" xml:space="preserve"><value>Waiting for status</value></data>
+  <data name="ControllerMode" xml:space="preserve"><value>Controller mode</value></data>
+  <data name="AfterConnect" xml:space="preserve"><value>Connect to view</value></data>
+  <data name="ReportWaiting" xml:space="preserve"><value>Waiting for reports</value></data>
+  <data name="Live" xml:space="preserve"><value>Live input</value></data>
+  <data name="StatsHint" xml:space="preserve"><value>Report intervals and return times are measured on the Pi.</value></data>
+  <data name="Keyboard" xml:space="preserve"><value>Keyboard</value></data>
+  <data name="Mouse" xml:space="preserve"><value>Mouse</value></data>
+  <data name="AutoHint" xml:space="preserve"><value>Auto selects one device per role. Unplugging a selected device pauses only its input until you reconnect it.</value></data>
+  <data name="USB" xml:space="preserve"><value>USB devices on the Pi</value></data>
+  <data name="NoPi" xml:space="preserve"><value>No Pi connected yet.</value></data>
+  <data name="Presets" xml:space="preserve"><value>Game presets</value></data>
+  <data name="SaveNew" xml:space="preserve"><value>＋ Save as new</value></data>
+  <data name="SaveNewHint" xml:space="preserve"><value>Save current edits as a new preset</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Undo" xml:space="preserve"><value>Revert changes</value></data>
+  <data name="Manage" xml:space="preserve"><value>Manage ▾</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Reset" xml:space="preserve"><value>Restore defaults</value></data>
+  <data name="Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="PresetHint" xml:space="preserve"><value>Save mappings, stick settings and sensitivity on this PC. Select Write to Pi to use them in a game.</value></data>
+  <data name="EditMapping" xml:space="preserve"><value>Add or change a mapping</value></data>
+  <data name="CaptureHint" xml:space="preserve"><value>Choose an input, or select Detect and press a key or mouse button on the Pi.</value></data>
+  <data name="Detect" xml:space="preserve"><value>Detect</value></data>
+  <data name="Assign" xml:space="preserve"><value>Assign</value></data>
+  <data name="Layout" xml:space="preserve"><value>Input layout</value></data>
+  <data name="Mapped" xml:space="preserve"><value>Mapped</value></data>
+  <data name="Free" xml:space="preserve"><value>Unmapped</value></data>
+  <data name="Wheel" xml:space="preserve"><value>Wheel tilt</value></data>
+  <data name="Extra" xml:space="preserve"><value>Extra mouse buttons</value></data>
+  <data name="Other" xml:space="preserve"><value>Other inputs</value></data>
+  <data name="Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Motion" xml:space="preserve"><value>Mouse movement</value></data>
+  <data name="Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Left" xml:space="preserve"><value>Left stick</value></data>
+  <data name="Right" xml:space="preserve"><value>Right stick</value></data>
+  <data name="NoSkip" xml:space="preserve"><value>No compensation</value></data>
+  <data name="Axis" xml:space="preserve"><value>Per-axis skip</value></data>
+  <data name="Radial" xml:space="preserve"><value>Radial skip</value></data>
+  <data name="InvertX" xml:space="preserve"><value>Invert X</value></data>
+  <data name="InvertY" xml:space="preserve"><value>Invert Y</value></data>
+  <data name="First" xml:space="preserve"><value>Scale from first count</value></data>
+  <data name="FirstHint" xml:space="preserve"><value>When compensating for the dead zone, apply X/Y sensitivity to the first count too.</value></data>
+  <data name="Timing" xml:space="preserve"><value>Reporting and return</value></data>
+  <data name="Interval" xml:space="preserve"><value>Report interval</value></data>
+  <data name="ReturnMode" xml:space="preserve"><value>Return mode</value></data>
+  <data name="Instant" xml:space="preserve"><value>Instant</value></data>
+  <data name="Timed" xml:space="preserve"><value>Timed</value></data>
+  <data name="TimingHint" xml:space="preserve"><value>Instant recenters the stick on the first report without movement. If motion stutters, choose Timed and set a return time longer than the report interval. Try 10 ms for a 125 Hz mouse.</value></data>
+  <data name="KeyStrength" xml:space="preserve"><value>Key strength</value></data>
+  <data name="Adapter" xml:space="preserve"><value>Bluetooth adapter</value></data>
+  <data name="ConnectFirst" xml:space="preserve"><value>Connect to the Pi in Connection &amp; Status.</value></data>
+  <data name="AwaitConnection" xml:space="preserve"><value>Waiting for connection</value></data>
+  <data name="Generic" xml:space="preserve"><value>Gamepad · Pi Sense</value></data>
+  <data name="Dual" xml:space="preserve"><value>PS5 compatible · Wireless Controller</value></data>
+  <data name="ChangeMode" xml:space="preserve"><value>Change mode</value></data>
+  <data name="ModeConnect" xml:space="preserve"><value>Connect to the Pi to change modes.</value></data>
+  <data name="PairedPhone" xml:space="preserve"><value>Paired phone</value></data>
+  <data name="Reconnect" xml:space="preserve"><value>Reconnect</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Forget" xml:space="preserve"><value>Forget</value></data>
+  <data name="Pair" xml:space="preserve"><value>Pair new phone</value></data>
+  <data name="Pairing" xml:space="preserve"><value>Phone pairing</value></data>
+  <data name="PairHint" xml:space="preserve"><value>Start pairing, then select the Pi in your phone’s Bluetooth list within 90 seconds.</value></data>
+  <data name="GameProfile" xml:space="preserve"><value>Game profile</value></data>
+  <data name="ProfileName" xml:space="preserve"><value>Profile name</value></data>
+  <data name="Open" xml:space="preserve"><value>Open file</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>Save as</value></data>
+  <data name="Defaults" xml:space="preserve"><value>Load defaults</value></data>
+  <data name="FileHint" xml:space="preserve"><value>Files are saved on this PC. Select Write to Pi to keep the settings after a reboot.</value></data>
+  <data name="Previous" xml:space="preserve"><value>Last known good configuration</value></data>
+  <data name="RestoreHint" xml:space="preserve"><value>Immediately restore the previous profile on the Pi. The current profile will be kept for the next restore.</value></data>
+  <data name="Restore" xml:space="preserve"><value>Restore previous version</value></data>
+  <data name="PairRequest" xml:space="preserve"><value>Bluetooth pairing request</value></data>
+  <data name="Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Accept" xml:space="preserve"><value>Pair</value></data>
+  <data name="SensitivityX" xml:space="preserve"><value>X sensitivity</value></data>
+  <data name="SensitivityY" xml:space="preserve"><value>Y sensitivity</value></data>
+  <data name="Deadzone" xml:space="preserve"><value>Dead zone</value></data>
+  <data name="ReturnTime" xml:space="preserve"><value>Return time (ms)</value></data>
+  <data name="Tilt" xml:space="preserve"><value>Stick tilt</value></data>
+  <data name="LoadErrors" xml:space="preserve"><value>Could not read {0} preset(s). Check the files.</value></data>
+  <data name="UnknownWrite" xml:space="preserve"><value>Write status unknown. Read from the Pi again.</value></data>
+  <data name="Editing" xml:space="preserve"><value>Editing • Changes have not been written to the Pi.</value></data>
+  <data name="Unchanged" xml:space="preserve"><value>Settings are unchanged.</value></data>
+  <data name="SelectInput" xml:space="preserve"><value>Choose an input.</value></data>
+  <data name="DetectNow" xml:space="preserve"><value>Press a key or mouse button on the Pi within 8 seconds.</value></data>
+  <data name="Detected" xml:space="preserve"><value>Input detected. Choose a target and select Assign.</value></data>
+  <data name="Auto" xml:space="preserve"><value>Auto</value></data>
+  <data name="InUse" xml:space="preserve"><value>● In use    </value></data>
+  <data name="Idle" xml:space="preserve"><value>○ Idle    </value></data>
+  <data name="Missing" xml:space="preserve"><value>Disconnected   </value></data>
+  <data name="NoDevices" xml:space="preserve"><value>No USB keyboard or mouse detected.</value></data>
+  <data name="BadProfile" xml:space="preserve"><value>Check the profile format.</value></data>
+  <data name="BadMapping" xml:space="preserve"><value>Unsupported mapping.</value></data>
+  <data name="NumbersOnly" xml:space="preserve"><value>Sensitivity and stick settings must be numeric.</value></data>
+  <data name="Range" xml:space="preserve"><value>A setting is out of range.</value></data>
+  <data name="EnterProfile" xml:space="preserve"><value>Enter a profile name.</value></data>
+  <data name="BadTime" xml:space="preserve"><value>Return time must exceed the report interval.</value></data>
+  <data name="Discard" xml:space="preserve"><value>Some changes have not been saved to a PC preset or written to the Pi. Discard them?</value></data>
+  <data name="SavedFile" xml:space="preserve"><value>Saved to this PC. Pi settings are unchanged.</value></data>
+  <data name="Revision" xml:space="preserve"><value>Pi config   v</value></data>
+  <data name="Connecting" xml:space="preserve"><value>Connecting to the Pi…</value></data>
+  <data name="LoadRemote" xml:space="preserve"><value>Discard current edits and load the Pi settings? Select No to keep your edits.</value></data>
+  <data name="ConnectTitle" xml:space="preserve"><value>Connect to Pi</value></data>
+  <data name="Kept" xml:space="preserve"><value>Connected. Current edits kept.</value></data>
+  <data name="ReadDone" xml:space="preserve"><value>Loaded settings from the Pi.</value></data>
+  <data name="ConnectFailed" xml:space="preserve"><value>Connection failed · </value></data>
+  <data name="Loaded" xml:space="preserve"><value>Loaded active settings.</value></data>
+  <data name="RestoreQuestion" xml:space="preserve"><value>Discard current edits and restore the previous Pi settings?</value></data>
+  <data name="RestoreTitle" xml:space="preserve"><value>Restore settings</value></data>
+  <data name="Writing" xml:space="preserve"><value>Writing to the Pi…</value></data>
+  <data name="Applied" xml:space="preserve"><value>Saved and applied · v</value></data>
+  <data name="Verify" xml:space="preserve"><value>Read from the Pi again to verify. </value></data>
+  <data name="WriteFailed" xml:space="preserve"><value>Write failed · </value></data>
+  <data name="Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="Standby" xml:space="preserve"><value>Waiting to reconnect</value></data>
+  <data name="NeedPair" xml:space="preserve"><value>Pairing required</value></data>
+  <data name="Channels" xml:space="preserve"><value>HID channels   </value></data>
+  <data name="Extended" xml:space="preserve"><value>Extended report  0x31</value></data>
+  <data name="Basic" xml:space="preserve"><value>Basic report  0x01</value></data>
+  <data name="Stats" xml:space="preserve"><value>Median / P95 / P99 (ms)    Interval  </value></data>
+  <data name="Return" xml:space="preserve"><value>    Return  </value></data>
+  <data name="InputTime" xml:space="preserve"><value>
+Input  </value></data>
+  <data name="Missed" xml:space="preserve"><value>    Missed ticks  </value></data>
+  <data name="Blocked" xml:space="preserve"><value>    Blocked  </value></data>
+  <data name="Checking" xml:space="preserve"><value>○  Checking connection</value></data>
+  <data name="On" xml:space="preserve"><value>On</value></data>
+  <data name="Off" xml:space="preserve"><value>Off</value></data>
+  <data name="CheckVersion" xml:space="preserve"><value>Check the Pi connection and service version.</value></data>
+  <data name="Flags" xml:space="preserve"><value>Power {0}   ·   Connectable {1}   ·   Discoverable {2}</value></data>
+  <data name="NoPhone" xml:space="preserve"><value>No paired device</value></data>
+  <data name="Confirming" xml:space="preserve"><value>Awaiting confirmation</value></data>
+  <data name="PairWait" xml:space="preserve"><value>Pairing · {0} s</value></data>
+  <data name="ConnectedDot" xml:space="preserve"><value>●  Connected</value></data>
+  <data name="WaitingPhone" xml:space="preserve"><value>Waiting for phone</value></data>
+  <data name="PairAgain" xml:space="preserve"><value>Pair your phone again.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Reconnecting · {0} s</value></data>
+  <data name="BtError" xml:space="preserve"><value>Bluetooth error</value></data>
+  <data name="Unpaired" xml:space="preserve"><value>Not paired</value></data>
+  <data name="BtChannels" xml:space="preserve"><value>HID channels  </value></data>
+  <data name="ChoosePhone" xml:space="preserve"><value>Select {0} on your phone and confirm the pairing request.</value></data>
+  <data name="Rejected" xml:space="preserve"><value>Pairing request rejected.</value></data>
+  <data name="Timeout" xml:space="preserve"><value>Pairing timed out.</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Pairing cancelled.</value></data>
+  <data name="PairFailed" xml:space="preserve"><value>Pairing failed. Check the Pi.</value></data>
+  <data name="Bound" xml:space="preserve"><value>Phone paired.</value></data>
+  <data name="RetryHint" xml:space="preserve"><value>Reconnection is automatic for 60 seconds. After that, select the paired device on your phone.</value></data>
+  <data name="CancelPair" xml:space="preserve"><value>Cancel pairing</value></data>
+  <data name="NoNumber" xml:space="preserve"><value>No code available. Check the device details.</value></data>
+  <data name="Match" xml:space="preserve"><value>Check that your phone shows the same number.</value></data>
+  <data name="ForgetQuestion" xml:space="preserve"><value>Forget {0} and remove the Bluetooth bond?</value></data>
+  <data name="ReplacePhone" xml:space="preserve"><value>Send input to the new phone instead of {0}?</value></data>
+  <data name="BtDone" xml:space="preserve"><value>Bluetooth request completed.</value></data>
+  <data name="CheckingMode" xml:space="preserve"><value>Checking</value></data>
+  <data name="Removed" xml:space="preserve"><value>Phone unpaired · </value></data>
+  <data name="Accepted" xml:space="preserve"><value>Mode change accepted · Preparing</value></data>
+  <data name="Preparing" xml:space="preserve"><value>Checking paired device and Bluetooth</value></data>
+  <data name="Restarting" xml:space="preserve"><value>Restarting Bluetooth and reconnecting to the Pi</value></data>
+  <data name="Rollback" xml:space="preserve"><value>Mode change failed · Restoring previous settings</value></data>
+  <data name="Completed" xml:space="preserve"><value> applied</value></data>
+  <data name="RolledBack" xml:space="preserve"><value>Change failed. Previous mode restored. </value></data>
+  <data name="Recovery" xml:space="preserve"><value>Recovery failed. On the Pi, run sudo pi-sense mode </value></data>
+  <data name="CheckAfter" xml:space="preserve"><value> and check the status. </value></data>
+  <data name="ModeFailed" xml:space="preserve"><value>Mode change failed · </value></data>
+  <data name="Active" xml:space="preserve"><value>Active · </value></data>
+  <data name="UpdatePi" xml:space="preserve"><value>Update the Pi service or check the mode switching service.</value></data>
+  <data name="FinishPair" xml:space="preserve"><value>Finish or cancel pairing before changing modes.</value></data>
+  <data name="CheckRadio" xml:space="preserve"><value>Check Bluetooth readiness.</value></data>
+  <data name="ModeWarning" xml:space="preserve"><value>Changing modes requires pairing your phone again.</value></data>
+  <data name="RemoveOld" xml:space="preserve"><value>Forget {0} on Android. Select Pair new phone, choose {1} within 90 seconds and verify the code.</value></data>
+  <data name="ModeDone" xml:space="preserve"><value>{0} applied · Pair your phone below.</value></data>
+  <data name="ForgetChange" xml:space="preserve"><value>Forget and change mode</value></data>
+  <data name="ForgetWarning" xml:space="preserve"><value>Paired phone
+{0}   {1}
+
+The Pi will disconnect and forget this phone. Restoring the mode will not restore the pairing.
+
+</value></data>
+  <data name="RestartWarning" xml:space="preserve"><value>The Windows app will reconnect to the Pi after Bluetooth restarts. Mappings and presets are preserved.</value></data>
+  <data name="ForgetAndroid" xml:space="preserve"><value>
+
+Forget the device on Android too, then pair again.</value></data>
+  <data name="ModeTitle" xml:space="preserve"><value>Change controller mode</value></data>
+  <data name="Requesting" xml:space="preserve"><value>Requesting mode change…</value></data>
+  <data name="Already" xml:space="preserve"><value>This mode is already active.</value></data>
+  <data name="RequestAccepted" xml:space="preserve"><value>Request accepted. Reconnecting and checking the mode…</value></data>
+  <data name="NoReply" xml:space="preserve"><value>No response. Checking the mode on the Pi…</value></data>
+  <data name="Reconnecting" xml:space="preserve"><value>○  Reconnecting to Pi</value></data>
+  <data name="CheckResult" xml:space="preserve"><value>Reconnect in Connection &amp; Status. To recover, run sudo pi-sense status on the Pi, then sudo pi-sense mode {0}</value></data>
+  <data name="ModeError" xml:space="preserve"><value>Mode change · </value></data>
+  <data name="WheelLeft" xml:space="preserve"><value>← Left</value></data>
+  <data name="WheelRight" xml:space="preserve"><value>Right →</value></data>
+  <data name="LSUp" xml:space="preserve"><value>Left stick ↑</value></data>
+  <data name="LSDown" xml:space="preserve"><value>Left stick ↓</value></data>
+  <data name="LSLeft" xml:space="preserve"><value>Left stick ←</value></data>
+  <data name="LSRight" xml:space="preserve"><value>Left stick →</value></data>
+  <data name="RSUp" xml:space="preserve"><value>Right stick ↑</value></data>
+  <data name="RSDown" xml:space="preserve"><value>Right stick ↓</value></data>
+  <data name="RSLeft" xml:space="preserve"><value>Right stick ←</value></data>
+  <data name="RSRight" xml:space="preserve"><value>Right stick →</value></data>
+  <data name="Unmapped" xml:space="preserve"><value>{0} · Unmapped</value></data>
+  <data name="Override" xml:space="preserve"><value> · Modified</value></data>
+  <data name="Changed" xml:space="preserve"><value> · Unsaved changes</value></data>
+  <data name="CanSave" xml:space="preserve"><value> · Can save as new</value></data>
+  <data name="Pending" xml:space="preserve"><value> · Not written to Pi</value></data>
+  <data name="PresetLoaded" xml:space="preserve"><value>Preset loaded. Select Write to Pi to apply.</value></data>
+  <data name="SaveQuestion" xml:space="preserve"><value>Save edited mappings and sensitivity to this PC?
+Yes — Save and switch
+No — Discard and switch
+Cancel — Keep editing</value></data>
+  <data name="Switch" xml:space="preserve"><value>Switch game preset</value></data>
+  <data name="OK" xml:space="preserve"><value>OK</value></data>
+  <data name="PresetName" xml:space="preserve"><value>Preset name</value></data>
+  <data name="EnterName" xml:space="preserve"><value>Enter a preset name.</value></data>
+  <data name="Taken" xml:space="preserve"><value>Name already in use.</value></data>
+  <data name="SavePreset" xml:space="preserve"><value>Save new preset</value></data>
+  <data name="SavedPreset" xml:space="preserve"><value>Preset saved to this PC.</value></data>
+  <data name="NotWritten" xml:space="preserve"><value> Not yet written to the Pi.</value></data>
+  <data name="RevertQuestion" xml:space="preserve"><value>Revert to the selected preset’s mappings and sensitivity?</value></data>
+  <data name="ResetQuestion" xml:space="preserve"><value>Restore “{0}” to its defaults?
+
+Saved overrides and current edits will be lost.</value></data>
+  <data name="ResetDone" xml:space="preserve"><value>Preset defaults restored.</value></data>
+  <data name="ApplyHint" xml:space="preserve"><value> Select Write to Pi to apply.</value></data>
+  <data name="DuplicateTitle" xml:space="preserve"><value>Duplicate saved preset</value></data>
+  <data name="Copy" xml:space="preserve"><value> - Copy</value></data>
+  <data name="RenameTitle" xml:space="preserve"><value>Rename preset</value></data>
+  <data name="Renamed" xml:space="preserve"><value>Preset renamed on this PC.</value></data>
+  <data name="DeleteQuestion" xml:space="preserve"><value>Delete “{0}” from this PC? Current edits will be kept.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete preset</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Deleted from this PC. Pi settings are unchanged.</value></data>
+  <data name="BuiltIn" xml:space="preserve"><value>Built-in</value></data>
+  <data name="Mine" xml:space="preserve"><value>My presets</value></data>
+  <data name="BadDefault" xml:space="preserve"><value>Invalid built-in preset ID</value></data>
+  <data name="BadPreset" xml:space="preserve"><value>Unsupported preset format.</value></data>
+  <data name="NameLength" xml:space="preserve"><value>Enter a preset name of 1–64 characters.</value></data>
+  <data name="DuplicateName" xml:space="preserve"><value>Preset name already in use.</value></data>
+  <data name="BadId" xml:space="preserve"><value>Invalid preset ID</value></data>
+  <data name="BadName" xml:space="preserve"><value>Invalid built-in preset name</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Cannot edit this preset.</value></data>
+  <data name="NoDefault" xml:space="preserve"><value>No built-in preset to restore.</value></data>
+  <data name="CannotDelete" xml:space="preserve"><value>Cannot delete this preset.</value></data>
+  <data name="EnterHost" xml:space="preserve"><value>Enter the Pi’s IP address or hostname.</value></data>
+  <data name="Fingerprint" xml:space="preserve"><value>Does this exactly match the SHA-256 fingerprint on the Pi terminal?
+
+</value></data>
+  <data name="VerifyCert" xml:space="preserve"><value>Verify Pi certificate</value></data>
+  <data name="CertCancelled" xml:space="preserve"><value>Certificate verification cancelled.</value></data>
+  <data name="FirstConnect" xml:space="preserve"><value>For the first connection, run sudo pi-sense enroll on the Pi and enter the code.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Could not save your language preference.</value></data>
+  <data name="Zenless" xml:space="preserve"><value>Zenless Zone Zero</value></data>
+</root>

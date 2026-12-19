@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Controller" xml:space="preserve"><value>控制器</value></data>
+  <data name="Dark" xml:space="preserve"><value>深色模式</value></data>
+  <data name="Offline" xml:space="preserve"><value>○  离线</value></data>
+  <data name="Local" xml:space="preserve"><value>可在本地编辑</value></data>
+  <data name="Connection" xml:space="preserve"><value>连接与状态</value></data>
+  <data name="Inputs" xml:space="preserve"><value>输入设备</value></data>
+  <data name="Mapping" xml:space="preserve"><value>按键映射</value></data>
+  <data name="Sticks" xml:space="preserve"><value>摇杆与灵敏度</value></data>
+  <data name="Bluetooth" xml:space="preserve"><value>蓝牙</value></data>
+  <data name="Profile" xml:space="preserve"><value>配置文件</value></data>
+  <data name="Read" xml:space="preserve"><value>从 Pi 读取</value></data>
+  <data name="Write" xml:space="preserve"><value>写入 Pi</value></data>
+  <data name="Start" xml:space="preserve"><value>请先连接 Pi 或编辑配置文件。</value></data>
+  <data name="PiConnection" xml:space="preserve"><value>连接 Raspberry Pi</value></data>
+  <data name="EnrollHint" xml:space="preserve"><value>请连接到同一网络。首次连接时，在 Pi 上运行 sudo pi-sense enroll 获取注册码。</value></data>
+  <data name="HostLabel" xml:space="preserve"><value>主机名或 IPv4 地址</value></data>
+  <data name="CodeLabel" xml:space="preserve"><value>一次性注册码</value></data>
+  <data name="Connect" xml:space="preserve"><value>连接</value></data>
+  <data name="Phone" xml:space="preserve"><value>手机</value></data>
+  <data name="Waiting" xml:space="preserve"><value>等待状态更新</value></data>
+  <data name="ControllerMode" xml:space="preserve"><value>控制器模式</value></data>
+  <data name="AfterConnect" xml:space="preserve"><value>连接后显示</value></data>
+  <data name="ReportWaiting" xml:space="preserve"><value>等待报告</value></data>
+  <data name="Live" xml:space="preserve"><value>实时输入</value></data>
+  <data name="StatsHint" xml:space="preserve"><value>显示 Pi 测得的报告间隔和回中时间。</value></data>
+  <data name="Keyboard" xml:space="preserve"><value>键盘</value></data>
+  <data name="Mouse" xml:space="preserve"><value>鼠标</value></data>
+  <data name="AutoHint" xml:space="preserve"><value>自动选择会为每种用途分配一台设备。拔下指定设备后，仅暂停该设备的输入，重新连接后恢复。</value></data>
+  <data name="USB" xml:space="preserve"><value>Pi 上的 USB 设备</value></data>
+  <data name="NoPi" xml:space="preserve"><value>尚未连接 Pi。</value></data>
+  <data name="Presets" xml:space="preserve"><value>游戏预设</value></data>
+  <data name="SaveNew" xml:space="preserve"><value>＋ 另存为新预设</value></data>
+  <data name="SaveNewHint" xml:space="preserve"><value>将当前设置保存为新预设</value></data>
+  <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Undo" xml:space="preserve"><value>撤销更改</value></data>
+  <data name="Manage" xml:space="preserve"><value>管理 ▾</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>复制</value></data>
+  <data name="Rename" xml:space="preserve"><value>重命名</value></data>
+  <data name="Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="Reset" xml:space="preserve"><value>恢复默认值</value></data>
+  <data name="Custom" xml:space="preserve"><value>自定义</value></data>
+  <data name="PresetHint" xml:space="preserve"><value>按键映射、摇杆和灵敏度设置保存在电脑上。选择“写入 Pi”即可在游戏中使用。</value></data>
+  <data name="EditMapping" xml:space="preserve"><value>添加或更改映射</value></data>
+  <data name="CaptureHint" xml:space="preserve"><value>选择输入，或点击“检测”后按下 Pi 上的键盘按键或鼠标按钮。</value></data>
+  <data name="Detect" xml:space="preserve"><value>检测</value></data>
+  <data name="Assign" xml:space="preserve"><value>分配</value></data>
+  <data name="Layout" xml:space="preserve"><value>输入布局</value></data>
+  <data name="Mapped" xml:space="preserve"><value>已映射</value></data>
+  <data name="Free" xml:space="preserve"><value>未映射</value></data>
+  <data name="Wheel" xml:space="preserve"><value>滚轮倾斜</value></data>
+  <data name="Extra" xml:space="preserve"><value>其他鼠标按钮</value></data>
+  <data name="Other" xml:space="preserve"><value>其他输入</value></data>
+  <data name="Change" xml:space="preserve"><value>更改</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Motion" xml:space="preserve"><value>鼠标移动</value></data>
+  <data name="Disabled" xml:space="preserve"><value>禁用</value></data>
+  <data name="Left" xml:space="preserve"><value>左摇杆</value></data>
+  <data name="Right" xml:space="preserve"><value>右摇杆</value></data>
+  <data name="NoSkip" xml:space="preserve"><value>关闭死区补偿</value></data>
+  <data name="Axis" xml:space="preserve"><value>分轴跳过</value></data>
+  <data name="Radial" xml:space="preserve"><value>径向跳过</value></data>
+  <data name="InvertX" xml:space="preserve"><value>反转 X 轴</value></data>
+  <data name="InvertY" xml:space="preserve"><value>反转 Y 轴</value></data>
+  <data name="First" xml:space="preserve"><value>首次移动即应用灵敏度</value></data>
+  <data name="FirstHint" xml:space="preserve"><value>补偿死区时，从第一个计数开始应用 X/Y 轴灵敏度。</value></data>
+  <data name="Timing" xml:space="preserve"><value>报告与回中</value></data>
+  <data name="Interval" xml:space="preserve"><value>报告间隔</value></data>
+  <data name="ReturnMode" xml:space="preserve"><value>回中方式</value></data>
+  <data name="Instant" xml:space="preserve"><value>立即回中</value></data>
+  <data name="Timed" xml:space="preserve"><value>定时回中</value></data>
+  <data name="TimingHint" xml:space="preserve"><value>立即回中会在首次无输入的报告周期将摇杆归中。若移动卡顿，请选择定时回中，并将回中时间设为大于报告间隔的值。125 Hz 鼠标建议使用 10 ms。</value></data>
+  <data name="KeyStrength" xml:space="preserve"><value>按键力度</value></data>
+  <data name="Adapter" xml:space="preserve"><value>蓝牙适配器</value></data>
+  <data name="ConnectFirst" xml:space="preserve"><value>请先在“连接与状态”中连接 Pi。</value></data>
+  <data name="AwaitConnection" xml:space="preserve"><value>等待连接</value></data>
+  <data name="Generic" xml:space="preserve"><value>通用手柄 · Pi Sense</value></data>
+  <data name="Dual" xml:space="preserve"><value>兼容 PS5 · Wireless Controller</value></data>
+  <data name="ChangeMode" xml:space="preserve"><value>切换模式</value></data>
+  <data name="ModeConnect" xml:space="preserve"><value>连接 Pi 后即可切换模式。</value></data>
+  <data name="PairedPhone" xml:space="preserve"><value>已配对的手机</value></data>
+  <data name="Reconnect" xml:space="preserve"><value>重新连接</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>断开连接</value></data>
+  <data name="Forget" xml:space="preserve"><value>取消配对</value></data>
+  <data name="Pair" xml:space="preserve"><value>配对新手机</value></data>
+  <data name="Pairing" xml:space="preserve"><value>手机配对</value></data>
+  <data name="PairHint" xml:space="preserve"><value>开始配对后，请在 90 秒内从手机蓝牙列表中选择 Pi。</value></data>
+  <data name="GameProfile" xml:space="preserve"><value>游戏配置文件</value></data>
+  <data name="ProfileName" xml:space="preserve"><value>配置文件名称</value></data>
+  <data name="Open" xml:space="preserve"><value>打开文件</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>另存为</value></data>
+  <data name="Defaults" xml:space="preserve"><value>加载默认值</value></data>
+  <data name="FileHint" xml:space="preserve"><value>文件仅保存在电脑上。选择“写入 Pi”后，重启仍会应用这些设置。</value></data>
+  <data name="Previous" xml:space="preserve"><value>上次正常的配置</value></data>
+  <data name="RestoreHint" xml:space="preserve"><value>立即恢复 Pi 上的上一份配置文件。当前配置将保留以便下次恢复。</value></data>
+  <data name="Restore" xml:space="preserve"><value>恢复上一版本</value></data>
+  <data name="PairRequest" xml:space="preserve"><value>蓝牙配对请求</value></data>
+  <data name="Reject" xml:space="preserve"><value>拒绝</value></data>
+  <data name="Accept" xml:space="preserve"><value>配对</value></data>
+  <data name="SensitivityX" xml:space="preserve"><value>X 轴灵敏度</value></data>
+  <data name="SensitivityY" xml:space="preserve"><value>Y 轴灵敏度</value></data>
+  <data name="Deadzone" xml:space="preserve"><value>死区大小</value></data>
+  <data name="ReturnTime" xml:space="preserve"><value>回中时间 (ms)</value></data>
+  <data name="Tilt" xml:space="preserve"><value>摇杆倾斜度</value></data>
+  <data name="LoadErrors" xml:space="preserve"><value>有 {0} 个预设无法读取。请检查文件。</value></data>
+  <data name="UnknownWrite" xml:space="preserve"><value>写入结果未知，请重新读取 Pi。</value></data>
+  <data name="Editing" xml:space="preserve"><value>正在编辑，尚未写入 Pi。</value></data>
+  <data name="Unchanged" xml:space="preserve"><value>设置未更改。</value></data>
+  <data name="SelectInput" xml:space="preserve"><value>请选择输入。</value></data>
+  <data name="DetectNow" xml:space="preserve"><value>请在 8 秒内按下 Pi 上的键盘按键或鼠标按钮。</value></data>
+  <data name="Detected" xml:space="preserve"><value>已检测到输入。请选择目标并点击“分配”。</value></data>
+  <data name="Auto" xml:space="preserve"><value>自动选择</value></data>
+  <data name="InUse" xml:space="preserve"><value>● 使用中    </value></data>
+  <data name="Idle" xml:space="preserve"><value>○ 待机    </value></data>
+  <data name="Missing" xml:space="preserve"><value>未连接   </value></data>
+  <data name="NoDevices" xml:space="preserve"><value>未检测到 USB 键盘或鼠标。</value></data>
+  <data name="BadProfile" xml:space="preserve"><value>请检查配置文件格式。</value></data>
+  <data name="BadMapping" xml:space="preserve"><value>不支持此映射。</value></data>
+  <data name="NumbersOnly" xml:space="preserve"><value>灵敏度和摇杆设置必须是数字。</value></data>
+  <data name="Range" xml:space="preserve"><value>设置值超出范围。</value></data>
+  <data name="EnterProfile" xml:space="preserve"><value>请输入配置文件名称。</value></data>
+  <data name="BadTime" xml:space="preserve"><value>回中时间必须大于报告间隔。</value></data>
+  <data name="Discard" xml:space="preserve"><value>部分更改尚未保存到电脑预设或写入 Pi。要放弃吗？</value></data>
+  <data name="SavedFile" xml:space="preserve"><value>已保存到电脑。Pi 设置未变。</value></data>
+  <data name="Revision" xml:space="preserve"><value>Pi 配置   v</value></data>
+  <data name="Connecting" xml:space="preserve"><value>正在连接 Pi…</value></data>
+  <data name="LoadRemote" xml:space="preserve"><value>放弃当前编辑并加载 Pi 设置吗？选择“否”保留编辑。</value></data>
+  <data name="ConnectTitle" xml:space="preserve"><value>连接 Pi</value></data>
+  <data name="Kept" xml:space="preserve"><value>已连接，保留当前编辑。</value></data>
+  <data name="ReadDone" xml:space="preserve"><value>已读取 Pi 设置。</value></data>
+  <data name="ConnectFailed" xml:space="preserve"><value>连接失败 · </value></data>
+  <data name="Loaded" xml:space="preserve"><value>已读取当前设置。</value></data>
+  <data name="RestoreQuestion" xml:space="preserve"><value>放弃当前编辑并恢复 Pi 的上一次设置吗？</value></data>
+  <data name="RestoreTitle" xml:space="preserve"><value>恢复设置</value></data>
+  <data name="Writing" xml:space="preserve"><value>正在写入 Pi…</value></data>
+  <data name="Applied" xml:space="preserve"><value>已保存并应用 · v</value></data>
+  <data name="Verify" xml:space="preserve"><value>请重新读取 Pi 以确认。</value></data>
+  <data name="WriteFailed" xml:space="preserve"><value>写入失败 · </value></data>
+  <data name="Connected" xml:space="preserve"><value>已连接</value></data>
+  <data name="Standby" xml:space="preserve"><value>等待重新连接</value></data>
+  <data name="NeedPair" xml:space="preserve"><value>需要配对</value></data>
+  <data name="Channels" xml:space="preserve"><value>HID 通道   </value></data>
+  <data name="Extended" xml:space="preserve"><value>扩展报告  0x31</value></data>
+  <data name="Basic" xml:space="preserve"><value>基本报告  0x01</value></data>
+  <data name="Stats" xml:space="preserve"><value>中位数 / P95 / P99 (ms)    发送间隔  </value></data>
+  <data name="Return" xml:space="preserve"><value>    回中  </value></data>
+  <data name="InputTime" xml:space="preserve"><value>
+输入处理  </value></data>
+  <data name="Missed" xml:space="preserve"><value>    丢失周期  </value></data>
+  <data name="Blocked" xml:space="preserve"><value>    等待发送  </value></data>
+  <data name="Checking" xml:space="preserve"><value>○  正在检查连接</value></data>
+  <data name="On" xml:space="preserve"><value>开</value></data>
+  <data name="Off" xml:space="preserve"><value>关</value></data>
+  <data name="CheckVersion" xml:space="preserve"><value>请检查 Pi 连接和服务版本。</value></data>
+  <data name="Flags" xml:space="preserve"><value>电源 {0}   ·   允许连接 {1}   ·   可被发现 {2}</value></data>
+  <data name="NoPhone" xml:space="preserve"><value>没有已配对的设备</value></data>
+  <data name="Confirming" xml:space="preserve"><value>等待确认配对</value></data>
+  <data name="PairWait" xml:space="preserve"><value>等待配对 · {0} 秒</value></data>
+  <data name="ConnectedDot" xml:space="preserve"><value>●  已连接</value></data>
+  <data name="WaitingPhone" xml:space="preserve"><value>等待手机连接</value></data>
+  <data name="PairAgain" xml:space="preserve"><value>请重新配对手机。</value></data>
+  <data name="Retry" xml:space="preserve"><value>正在重新连接 · {0} 秒</value></data>
+  <data name="BtError" xml:space="preserve"><value>蓝牙错误</value></data>
+  <data name="Unpaired" xml:space="preserve"><value>未配对</value></data>
+  <data name="BtChannels" xml:space="preserve"><value>HID 通道  </value></data>
+  <data name="ChoosePhone" xml:space="preserve"><value>请在手机上选择 {0} 并确认配对请求。</value></data>
+  <data name="Rejected" xml:space="preserve"><value>已拒绝配对请求。</value></data>
+  <data name="Timeout" xml:space="preserve"><value>配对超时。</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>已取消配对。</value></data>
+  <data name="PairFailed" xml:space="preserve"><value>配对失败。请检查 Pi 状态。</value></data>
+  <data name="Bound" xml:space="preserve"><value>手机已配对。</value></data>
+  <data name="RetryHint" xml:space="preserve"><value>断开后会自动重连 60 秒。之后请在手机上选择已配对的设备。</value></data>
+  <data name="CancelPair" xml:space="preserve"><value>停止配对</value></data>
+  <data name="NoNumber" xml:space="preserve"><value>没有验证码。请检查设备信息。</value></data>
+  <data name="Match" xml:space="preserve"><value>请确认手机显示相同的数字。</value></data>
+  <data name="ForgetQuestion" xml:space="preserve"><value>解除 {0} 的注册和蓝牙配对吗？</value></data>
+  <data name="ReplacePhone" xml:space="preserve"><value>改为向新手机发送输入并替换 {0} 吗？</value></data>
+  <data name="BtDone" xml:space="preserve"><value>蓝牙请求已处理。</value></data>
+  <data name="CheckingMode" xml:space="preserve"><value>正在检查</value></data>
+  <data name="Removed" xml:space="preserve"><value>手机已取消配对 · </value></data>
+  <data name="Accepted" xml:space="preserve"><value>已接受切换请求 · 准备中</value></data>
+  <data name="Preparing" xml:space="preserve"><value>正在检查配对设备和蓝牙</value></data>
+  <data name="Restarting" xml:space="preserve"><value>正在重启蓝牙并重新连接 Pi</value></data>
+  <data name="Rollback" xml:space="preserve"><value>切换失败 · 正在恢复原设置</value></data>
+  <data name="Completed" xml:space="preserve"><value> 已应用</value></data>
+  <data name="RolledBack" xml:space="preserve"><value>切换失败，已恢复原模式。</value></data>
+  <data name="Recovery" xml:space="preserve"><value>恢复失败。在 Pi 上运行 sudo pi-sense mode </value></data>
+  <data name="CheckAfter" xml:space="preserve"><value> 并检查状态。</value></data>
+  <data name="ModeFailed" xml:space="preserve"><value>模式切换失败 · </value></data>
+  <data name="Active" xml:space="preserve"><value>当前 · </value></data>
+  <data name="UpdatePi" xml:space="preserve"><value>请更新 Pi 服务或检查模式切换服务。</value></data>
+  <data name="FinishPair" xml:space="preserve"><value>请先完成或停止配对。</value></data>
+  <data name="CheckRadio" xml:space="preserve"><value>请检查蓝牙是否就绪。</value></data>
+  <data name="ModeWarning" xml:space="preserve"><value>切换模式后需要重新配对手机。</value></data>
+  <data name="RemoveOld" xml:space="preserve"><value>在 Android 上取消与 {0} 的配对。点击“配对新手机”，在 90 秒内选择 {1} 并核对验证码。</value></data>
+  <data name="ModeDone" xml:space="preserve"><value>已应用 {0} · 请在下方配对手机。</value></data>
+  <data name="ForgetChange" xml:space="preserve"><value>取消配对并切换模式</value></data>
+  <data name="ForgetWarning" xml:space="preserve"><value>已配对的手机
+{0}   {1}
+
+Pi 将断开连接并取消配对。恢复模式也不会恢复配对信息。
+
+</value></data>
+  <data name="RestartWarning" xml:space="preserve"><value>蓝牙重启后，Windows 应用会重新连接 Pi。映射和预设将保留。</value></data>
+  <data name="ForgetAndroid" xml:space="preserve"><value>
+
+请在 Android 上也取消配对，然后重新配对。</value></data>
+  <data name="ModeTitle" xml:space="preserve"><value>切换控制器模式</value></data>
+  <data name="Requesting" xml:space="preserve"><value>正在请求切换模式…</value></data>
+  <data name="Already" xml:space="preserve"><value>此模式已生效。</value></data>
+  <data name="RequestAccepted" xml:space="preserve"><value>请求已接受。正在重连并检查模式…</value></data>
+  <data name="NoReply" xml:space="preserve"><value>未收到响应。正在检查 Pi 模式…</value></data>
+  <data name="Reconnecting" xml:space="preserve"><value>○  正在重新连接 Pi</value></data>
+  <data name="CheckResult" xml:space="preserve"><value>请在“连接与状态”中重新连接。如需恢复，在 Pi 上运行 sudo pi-sense status，再运行 sudo pi-sense mode {0}</value></data>
+  <data name="ModeError" xml:space="preserve"><value>切换模式 · </value></data>
+  <data name="WheelLeft" xml:space="preserve"><value>← 左</value></data>
+  <data name="WheelRight" xml:space="preserve"><value>右 →</value></data>
+  <data name="LSUp" xml:space="preserve"><value>左摇杆 ↑</value></data>
+  <data name="LSDown" xml:space="preserve"><value>左摇杆 ↓</value></data>
+  <data name="LSLeft" xml:space="preserve"><value>左摇杆 ←</value></data>
+  <data name="LSRight" xml:space="preserve"><value>左摇杆 →</value></data>
+  <data name="RSUp" xml:space="preserve"><value>右摇杆 ↑</value></data>
+  <data name="RSDown" xml:space="preserve"><value>右摇杆 ↓</value></data>
+  <data name="RSLeft" xml:space="preserve"><value>右摇杆 ←</value></data>
+  <data name="RSRight" xml:space="preserve"><value>右摇杆 →</value></data>
+  <data name="Unmapped" xml:space="preserve"><value>{0} · 未映射</value></data>
+  <data name="Override" xml:space="preserve"><value> · 已自定义</value></data>
+  <data name="Changed" xml:space="preserve"><value> · 有更改</value></data>
+  <data name="CanSave" xml:space="preserve"><value> · 可另存</value></data>
+  <data name="Pending" xml:space="preserve"><value> · 未写入 Pi</value></data>
+  <data name="PresetLoaded" xml:space="preserve"><value>已加载预设。选择“写入 Pi”以应用。</value></data>
+  <data name="SaveQuestion" xml:space="preserve"><value>将修改的映射和灵敏度保存到电脑吗？
+是 — 保存并切换
+否 — 放弃并切换
+取消 — 继续编辑</value></data>
+  <data name="Switch" xml:space="preserve"><value>切换游戏预设</value></data>
+  <data name="OK" xml:space="preserve"><value>确定</value></data>
+  <data name="PresetName" xml:space="preserve"><value>预设名称</value></data>
+  <data name="EnterName" xml:space="preserve"><value>请输入预设名称。</value></data>
+  <data name="Taken" xml:space="preserve"><value>该名称已被使用。</value></data>
+  <data name="SavePreset" xml:space="preserve"><value>保存新预设</value></data>
+  <data name="SavedPreset" xml:space="preserve"><value>预设已保存到电脑。</value></data>
+  <data name="NotWritten" xml:space="preserve"><value> 尚未写入 Pi。</value></data>
+  <data name="RevertQuestion" xml:space="preserve"><value>恢复所选预设的映射和灵敏度吗？</value></data>
+  <data name="ResetQuestion" xml:space="preserve"><value>将“{0}”恢复为默认值吗？
+
+已保存的修改和当前编辑将丢失。</value></data>
+  <data name="ResetDone" xml:space="preserve"><value>已恢复预设默认值。</value></data>
+  <data name="ApplyHint" xml:space="preserve"><value> 选择“写入 Pi”以应用。</value></data>
+  <data name="DuplicateTitle" xml:space="preserve"><value>复制已保存的预设</value></data>
+  <data name="Copy" xml:space="preserve"><value> - 副本</value></data>
+  <data name="RenameTitle" xml:space="preserve"><value>重命名预设</value></data>
+  <data name="Renamed" xml:space="preserve"><value>已重命名电脑上的预设。</value></data>
+  <data name="DeleteQuestion" xml:space="preserve"><value>从电脑删除“{0}”吗？当前编辑将保留。</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>删除预设</value></data>
+  <data name="Deleted" xml:space="preserve"><value>已从电脑删除。Pi 设置未变。</value></data>
+  <data name="BuiltIn" xml:space="preserve"><value>内置</value></data>
+  <data name="Mine" xml:space="preserve"><value>我的预设</value></data>
+  <data name="BadDefault" xml:space="preserve"><value>内置预设 ID 无效</value></data>
+  <data name="BadPreset" xml:space="preserve"><value>不支持此预设格式。</value></data>
+  <data name="NameLength" xml:space="preserve"><value>预设名称需为 1 至 64 个字符。</value></data>
+  <data name="DuplicateName" xml:space="preserve"><value>预设名称已被使用。</value></data>
+  <data name="BadId" xml:space="preserve"><value>预设 ID 无效</value></data>
+  <data name="BadName" xml:space="preserve"><value>内置预设名称无效</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>无法修改此预设。</value></data>
+  <data name="NoDefault" xml:space="preserve"><value>没有可恢复的内置预设。</value></data>
+  <data name="CannotDelete" xml:space="preserve"><value>无法删除此预设。</value></data>
+  <data name="EnterHost" xml:space="preserve"><value>请输入 Pi 的 IP 地址或主机名。</value></data>
+  <data name="Fingerprint" xml:space="preserve"><value>以下内容与 Pi 终端上的 SHA-256 指纹完全一致吗？
+
+</value></data>
+  <data name="VerifyCert" xml:space="preserve"><value>验证 Pi 证书</value></data>
+  <data name="CertCancelled" xml:space="preserve"><value>已取消证书验证。</value></data>
+  <data name="FirstConnect" xml:space="preserve"><value>首次连接时，请在 Pi 上运行 sudo pi-sense enroll 并输入注册码。</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>无法保存语言设置。</value></data>
+  <data name="Zenless" xml:space="preserve"><value>绝区零</value></data>
+</root>
