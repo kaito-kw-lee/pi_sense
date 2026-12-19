@@ -133,6 +133,8 @@
             <MenuItem Header="복제" Click="CopyPresetClick"/>
             <MenuItem Name="RenamePreset" Header="이름 변경" Click="RenamePresetClick"/>
             <MenuItem Name="DeletePreset" Header="삭제" Click="DeletePresetClick"/>
+            <Separator/>
+            <MenuItem Name="RestorePreset" Header="기본값 복원" Click="RestorePresetClick"/>
            </ContextMenu>
           </Button.ContextMenu>
          </Button>

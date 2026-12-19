@@ -22,6 +22,50 @@ public partial class MainWindow
             bindings["BTN_LEFT"]=="SQUARE" && bindings["KEY_SPACE"]=="R1","devices and bindings");
         Check(Defaults().Select(k=>k.Key).ToHashSet().SetEquals(profile.Select(k=>k.Key)),"Pi schema");
         Check(FirstCount.IsChecked==true && ReturnMode.SelectedIndex==0 && !TimerSliders.IsEnabled,"direct mouse defaults");
+        Check(!RestorePreset.IsEnabled && !RenamePreset.IsEnabled && !DeletePreset.IsEnabled,"default menu");
+        var baseline=piBaseline;
+        sliders["sx"].Value=4;
+        Check(SavePresetButton.IsEnabled && UndoPresetButton.IsEnabled && !RestorePreset.IsEnabled,"edit default");
+        Check(SaveCurrentPreset(false) && RestorePreset.IsEnabled && !SavePresetButton.IsEnabled &&
+            !UndoPresetButton.IsEnabled && PresetStatus.Text.Contains("사용자 수정됨"),"save override");
+        sliders["sx"].Value=4.5;
+        Check(SaveCurrentPreset(false) && presets.Items.Single().Name==builtIn.Name &&
+            selectedPreset!.Id==builtIn.Id && !presetDirty && dirty,"overwrite again");
+        var path=Path.Combine(directory,$"{builtIn.Id:N}.json");
+        Check(presets.Load().Count==0,"reload override");
+        var saved=presets.Items.Single();
+        RefreshPresetList();
+        ApplyPreset(saved);
+        Check(selectedPreset==saved && presets.HasOverride(saved) && sliders["sx"].Value==4.5 &&
+            !RenamePreset.IsEnabled && !DeletePreset.IsEnabled,"reload selection");
+        var other=presets.Save("전환 테스트",builtIn.Settings);
+        RefreshPresetList();
+        PresetChoice.SelectedItem=other;
+        Check(selectedPreset==other && sliders["sx"].Value==3 && !RestorePreset.IsEnabled,"switch away");
+        PresetChoice.SelectedItem=saved;
+        Check(selectedPreset==saved && sliders["sx"].Value==4.5 && RestorePreset.IsEnabled,"switch back");
+        presets.Delete(other);
+        RefreshPresetList();
+        try{presets.Delete(saved);throw new Exception("Deleted override");}catch(InvalidOperationException){}
+        sliders["sx"].Value=6;
+        using(File.OpenRead(path)){
+            Check(!SaveCurrentPreset(false),"locked overwrite");
+            RestorePresetDefault(saved);
+            Check(selectedPreset==saved && presets.Items.Single()==saved && sliders["sx"].Value==6 &&
+                presetDirty && SavePresetButton.IsEnabled && RestorePreset.IsEnabled,"locked restore keeps edits");
+        }
+        ApplyPreset(saved);
+        Check(sliders["sx"].Value==4.5 && !presetDirty,"undo to last saved value");
+        sliders["sx"].Value=6;
+        RestorePresetDefault(saved);
+        Check(!File.Exists(path) && !RestorePreset.IsEnabled && !presetDirty && !SavePresetButton.IsEnabled &&
+            JsonNode.DeepEquals(profile,Config()) && piBaseline==baseline && dirty,"restore defaults with devices");
+        Check(presets.Load().Count==0 && !presets.HasOverride(presets.Items.Single()),"reload after restore");
+        File.WriteAllText(path,"{");
+        Check(presets.Load().Count==1 && File.Exists(path) && presets.Items.Single()==builtIn,"broken override fallback");
+        File.Delete(path);
+        RefreshPresetList();
+        ApplyPreset(builtIn);
         Tick.SelectedIndex=2;
         Check(Config()["tick_ms"]!.GetValue<int>()==8,"instant mode ignores timer");
         ReturnMode.SelectedIndex=1;
@@ -39,7 +83,7 @@ public partial class MainWindow
         try{presets.Delete(builtIn);throw new InvalidDataException("Deleted built-in");}catch(InvalidOperationException){}
         var copy=presets.Save("복제",builtIn.Settings);
         try{presets.Save(" 복제 ",builtIn.Settings);throw new Exception("Duplicate accepted");}catch(InvalidDataException){}
-        try{presets.Save("수정",builtIn.Settings,builtIn);throw new Exception("Built-in overwritten");}catch(InvalidOperationException){}
+        try{presets.Save("수정",builtIn.Settings,builtIn);throw new Exception("Built-in renamed");}catch(InvalidOperationException){}
         var invalid=builtIn.Settings.DeepClone().AsObject();
         invalid["return_ms"]=4;
         try{presets.Save("오류",invalid);throw new Exception("Invalid timing accepted");}catch(InvalidDataException){}
@@ -47,6 +91,7 @@ public partial class MainWindow
         Check(renamed.Id==copy.Id && presets.Match(renamed.Profile("",""))==renamed,"rename and match");
         RefreshPresetList();
         PresetChoice.SelectedItem=renamed;
+        Check(!RestorePreset.IsEnabled && RenamePreset.IsEnabled && DeletePreset.IsEnabled,"user menu");
         sliders["sx"].Value=4.25;
         Stick.SelectedIndex=1;
         KeyChoice.Text="KEY_F";ActionChoice.SelectedItem="R2";Assign(this,new RoutedEventArgs());
