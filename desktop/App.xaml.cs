@@ -13,7 +13,6 @@ public partial class App : Application
                     var test=new MainWindow(System.IO.Path.Combine(folder.FullName,"Presets"), e.Args.Length == 3 ? e.Args[2] : "en");
 #if DEBUG
                     test.CheckPresets(System.IO.Path.Combine(folder.FullName, "Presets"));
-                    test.CheckControllerModes();
 #endif
                     test.RenderTest(e.Args[1]);
                 }finally{folder.Delete(true);}

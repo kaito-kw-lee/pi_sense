@@ -90,9 +90,8 @@ class Agent(dbus.service.Object):
 
 
 class Radio:
-    def __init__(self, dual):
-        self.dual = dual
-        self.alias = 'Wireless Controller' if dual else 'Pi Sense'
+    def __init__(self):
+        self.alias = 'Pi Sense'
         self.link = (None,None,0,'wait')
         self.error = 'Waiting for BlueZ'
         self.snapshot = dict(error=self.error)
@@ -232,7 +231,7 @@ class Radio:
     def update(self):
         self.snapshot = dict(**self.session.status(), **self.flags, alias=self.alias,
                              peer=self.peer, name=self.name, bonded=self.valid,
-                             mode='dualsense' if self.dual else 'generic', error=self.error)
+                             mode='generic', error=self.error)
 
     def tick(self):
         try:
@@ -313,7 +312,7 @@ class Radio:
             profile = Profile(bus, PATH)
             pm = dbus.Interface(bus.get_object(BZ, '/org/bluez'), BZ+'.ProfileManager1')
             pm.RegisterProfile(PATH, HID_UUID, dbus.Dictionary({
-                'Name':'Pi Sense', 'Role':'server', 'ServiceRecord':record(self.dual),
+                'Name':'Pi Sense', 'Role':'server', 'ServiceRecord':record(),
                 'RequireAuthentication':dbus.Boolean(True)}, signature='sv'))
             loop = GLib.MainLoop()
             def changed(name, old, new):
@@ -327,7 +326,7 @@ class Radio:
             bus.add_signal_receiver(adapter_changed, signal_name='PropertiesChanged',
                                     path=self.adapter, dbus_interface=PROPS, bus_name=BZ)
             self.error = ''
-            logging.info('SDP registered, mode=%s, bonded=%s', self.dual, self.valid)
+            logging.info('SDP registered, bonded=%s', self.valid)
             source = GLib.timeout_add(125,self.tick)
             loop.run()
             agent.remove_from_connection()

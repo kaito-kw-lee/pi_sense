@@ -14,12 +14,9 @@
 | 입력 장치 연결 | 부팅 전후 어느 시점에 꽂아도 입력을 받는다. | 유선 USB와 전용 무선 수신기 각각에서 분리·재연결, 키 눌림 해제, 나머지 장치의 동작을 확인한다. |
 | Bluetooth 연결 | 스마트폰에서 Pi를 검색하고 페어링한 뒤 두 HID 채널이 연결된다. | Pi의 BlueZ 로그와 btmon 기록 |
 | 게임패드 입력 | Android에서 버튼, D패드, 양쪽 스틱, 두 트리거가 서로 구분된다. | Android 입력 테스트 앱, 필요시 ADB로 dumpsys input과 getevent -lt 확인 |
-| DualSense 호환 | 대상 폰에서 장치 식별과 초기화가 끝나고 실제 DualSense와 같은 앱 입력이 전달된다. | 가능하면 정품 패드의 장치 정보, 키 코드, 축 범위, 특수 버튼 동작과 비교 |
 | 게임 동작 | 실제 게임에서 이동, 시점, 동시 입력, 정지, 재연결이 정상이다. | 같은 설정으로 저속·고속 조준 및 반복 탭 테스트 |
 
-첫 실험은 범용 HID로 전송 경로를 분리 검증한다. 1차 제품 목표는 DualSense 입력 호환이다. 이름만 바꾸거나 페어링에 성공한 상태로 호환 판정을 내리지 않는다. 게임 자체의 외부 패드 지원도 먼저 확인한다.
-
-[Sony의 기기 지원 안내](https://www.playstation.com/ko-kr/support/hardware/pair-dualsense-controller-bluetooth/)는 정품 패드 기준 Android 12 이상을 명시한다. [Android 14의 DualSense 키 레이아웃](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-14.0.0_r67/data/keyboards/Vendor_054c_Product_0ce6.kl)은 CONFIG_HID_PLAYSTATION을 요구한다. 제조사별 커널과 게임의 입력 처리에 따라 결과가 달라질 수 있다.
+Pi Sense는 Generic HID만 사용한다. 게임의 범용 패드 지원 여부와 실제 입력 수신을 확인한다.
 
 ## 2. 구성과 책임
 
@@ -32,7 +29,7 @@ Windows 설정 앱 → LAN → Pi 설정 API → 검증 → Pi 로컬 저장소 
 ```
 
 - Pi의 Rust 서비스가 입력 처리와 Bluetooth 연결을 담당한다. systemd로 시작하고 마지막 정상 설정을 읽는다. Windows 앱을 닫거나 LAN이 끊겨도 계속 동작한다.
-- 매핑 엔진은 버튼 집합, D패드, LX·LY·RX·RY, L2·R2를 만든다. 내부 계산은 실수로 유지하고 패드별 인코더에서 양자화한다. 장치별 SDP, HID 디스크립터, 초기화 응답, 리포트 형식을 한 프로필로 묶는다.
+- 매핑 엔진은 버튼 집합, D패드, LX·LY·RX·RY, LT·RT를 만든다. 내부 계산은 실수로 유지하고 범용 HID 인코더에서 양자화한다. SDP는 범용 게임패드 하나만 제공한다.
 - 설정 통신과 디스크 저장은 입력 루프에서 분리한다. 입력 루프는 검증이 끝난 설정을 틱 경계에서 교체한다. 원본 키 입력은 기본적으로 기록하거나 PC로 보내지 않는다.
 
 ### 2.1. Pi에 기록하는 항목과 독립 부팅
@@ -67,23 +64,22 @@ Windows 설정 앱 → LAN → Pi 설정 API → 검증 → Pi 로컬 저장소 
 - 키나 버튼을 누른 채 뽑아도 해당 장치의 눌림, 누적 이동량, 복귀 타이머를 지우고 남은 상태를 즉시 전송한다. 다른 장치는 계속 사용한다. 다시 꽂으면 PC 조작이나 서비스 재시작 없이 입력을 재개한다.
 - 무선 수신기를 꽂아 둔 채 마우스나 키보드만 껐을 때는 USB 분리 이벤트가 없을 수 있다. 수신기별로 버튼 해제 보고 여부를 시험하고, 해제가 누락되는 제품은 호환성 제한으로 기록한다.
 
-## 3. Bluetooth 연결과 DualSense 호환
+## 3. Bluetooth 연결과 Generic HID
 
 1. Bluetooth Classic HID 장치 역할을 사용한다. [BlueZ input 서버](https://github.com/bluez/bluez/blob/master/profiles/input/server.c)는 HID 채널을 연다. 직접 소켓을 소유하는 구성에서는 전용 Pi의 bluetoothd에 [--noplugin=input](https://manpages.debian.org/trixie/bluez/bluetoothd.8.en.html)을 적용하고 기존 설정 복원 절차도 제공한다. 같은 어댑터로 Classic Bluetooth 키보드·마우스를 받으려면 호스트 역할과 충돌하므로 입력 장치 구성을 재검토한다.
 2. BlueZ가 어댑터, 페어링, 본딩을 담당한다. 검색·신규 페어링은 사용자가 연 제한 시간 동안 허용한다. 연결 허용 대상은 등록된 스마트폰으로 제한한다.
 3. [BlueZ Profile API](https://bluez.readthedocs.io/en/latest/profile-api/)의 ServiceRecord로 HID SDP 레코드 등록을 시험한다. HIDDescriptorList와 양쪽 프로토콜 목록을 검증한다. [Bluetooth SIG의 PSM 할당](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Assigned_Numbers/out/en/index-en.html)에 맞춰 Control 0x0011, Interrupt 0x0013을 사용한다. BlueZ가 넘기는 소켓과 직접 바인딩하는 소켓의 중복 점유가 없는지 확인한다. 두 채널이 같은 상대에 속할 때만 입력을 시작한다.
 4. 범용 프로필에서 중립 → 버튼 누름 → 해제 → 스틱 이동 → 중립 순으로 고정 리포트를 보낸다. 이 단계에서는 키보드와 마우스를 연결하지 않아도 결과를 재현할 수 있어야 한다.
-5. DualSense 프로필에서 SDP Device ID, HID 디스크립터, 호스트의 GET_REPORT와 SET_REPORT 요청을 추적한다. [Linux hid-playstation 드라이버](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-playstation.c)를 기준으로 페어링 정보 0x09, 펌웨어 0x20, 보정 0x05 응답과 Bluetooth 확장 입력 0x31의 길이 및 CRC32를 검증한다. 78바이트는 리포트 ID 포함, HIDP 헤더 제외다. 실제 대상 폰의 요청 순서와 기본·확장 모드 전환을 확인한다.
-6. 출력 리포트는 연결 유지에 필요한 수준으로 처리한다. 진동, 햅틱, 적응형 트리거 효과, 터치 좌표·제스처, 모션 센서 조작은 별도 확장 후보로 둔다. 터치패드 클릭은 처음부터 매핑한다.
+5. Pi Sense 이름으로 등록하고 DeviceID를 비활성화한다. 입력 리포트 ID는 0x01이며 HIDP 헤더를 포함해 11바이트다. 입력 GET_REPORT와 전송 데이터가 같은지 확인한다.
 
 ## 4. 매핑 규칙
 
 | 출력 | 입력 및 기본 처리 |
 | --- | --- |
-| × ○ □ △, L1/R1, L3/R3, Create, Options, PS, 터치패드 클릭, 음소거 | 키보드 키, 마우스 버튼, 휠 방향을 개별 지정한다. 특수 버튼은 리포트 생성 여부와 앱 수신 여부를 각각 표시한다. |
+| A B X Y, LB/RB, LS/RS, Select, Start, Home, Extra 1, Extra 2 | 키보드 키, 마우스 버튼, 휠 방향을 개별 지정한다. 특수 버튼은 리포트 생성 여부와 앱 수신 여부를 각각 표시한다. |
 | D패드 | 상하좌우를 분리 지정하고 대각선을 허용한다. 같은 축의 반대 방향 동시 입력은 중립으로 처리한다. |
 | 좌우 스틱 | 축별 양·음 방향 키, 마우스 X/Y, 축 반전, 키 입력 세기를 설정한다. WASD 대각선은 벡터 길이를 제한한다. 같은 스틱에 두 입력을 섞으면 벡터를 합산한 뒤 제한한다. |
-| L2/R2 | 키와 버튼은 해제 0, 누름 255를 기본으로 하고 누름 세기를 조절할 수 있게 한다. 축과 디지털 버튼 비트를 일관되게 생성한다. |
+| LT/RT | 키와 버튼은 해제 0, 누름 255를 기본으로 하고 누름 세기를 조절할 수 있게 한다. 축과 디지털 버튼 비트를 일관되게 생성한다. |
 
 - 여러 키가 같은 버튼에 연결되면 마지막 키가 해제될 때만 버튼을 놓는다. 키 자동 반복은 재누름으로 처리하지 않는다. 휠과 틱보다 짧은 탭은 누름과 해제를 별도 리포트로 보낸다.
 - [evdev의 SYN_REPORT](https://docs.kernel.org/input/event-codes.html) 단위로 X/Y를 묶는다. SYN_DROPPED 발생 시 입력 상태를 다시 조회하고 누적 이동량을 비운다.
@@ -142,7 +138,7 @@ LAN에서 최초 등록 시 Pi의 인증서 지문을 확인하고 일회용 코
 | --- | --- | --- |
 | 0 | 환경 기록과 독립 부팅 준비 | 대상 게임, 스마트폰, Pi OS·BlueZ 버전을 기록한다. PC·LAN 없이 서비스가 자동 시작되고 USB 장치를 부팅 전후 모두 감지한다. |
 | 1 | 범용 HID 연결 실험 | Android가 고정 입력을 수신하고 연결 해제·재연결을 10회 반복해도 눌림이 남지 않는다. |
-| 2 | DualSense 호환 실험 | 장치 식별, 초기화, 축·키, 특수 버튼별 결과를 기록한다. 실패 시 SDP, 제어 요청, 입력 리포트, 앱 매핑 중 실패 지점을 구분한다. |
+| 2 | 범용 패드 호환 실험 | 장치 식별, 초기화, 축·키, 특수 버튼별 결과를 기록한다. 실패 시 SDP, 제어 요청, 입력 리포트, 앱 매핑 중 실패 지점을 구분한다. |
 | 3 | 실제 입력 및 매핑 엔진 | 가상 시계로 경계값, 대각선, 짧은 탭, 동시 입력, 타이머 취소를 자동 테스트한다. 유선·전용 수신기에서 키를 누른 채 분리하고 다시 연결해 입력 고착과 중복을 확인한다. |
 | 4 | 지연·안정성 검증 | 마우스와 전송 주기를 바꾸며 정지 지연, 누락, 중립 끼어듦, 전송 간격을 측정한다. 30분 연속 조작과 재부팅을 확인한다. |
 | 5 | 설정 API와 Windows UI | 장치 지정과 매핑을 Pi에 기록하고 실제 활성 버전을 확인한다. 잘못된 설정, 기록 중 통신 단절, 손상된 활성 파일의 복구를 시험한다. |

@@ -18,8 +18,8 @@ def channel():
 
 
 class Links:
-    def __init__(self, selector, dual, radio, reset):
-        self.selector, self.dual, self.radio, self.reset = selector, dual, radio, reset
+    def __init__(self, selector, radio, reset):
+        self.selector, self.radio, self.reset = selector, radio, reset
         self.listeners = {}
         self.sockets = {}
         self.address = None
@@ -93,7 +93,7 @@ class Links:
         self.selector.register(s, 1, lambda: self.read(s, port))
         self.partial = time.monotonic()
         if not self.hid:
-            self.hid = Hid(self.dual, self.address)
+            self.hid = Hid()
         if self.connected():
             self.begin(False)
             self.reset()
@@ -112,12 +112,9 @@ class Links:
             if not data:
                 self.drop()
             elif port == CTRL:
-                reply = self.hid.control(data, self.state if self.connected() else NEUTRAL,
-                                         time.monotonic_ns())
+                reply = self.hid.control(data, self.state if self.connected() else NEUTRAL)
                 if reply:
                     s.send(reply)
-            elif data[0] == 0xa2:
-                self.hid.receive_output(data[1:])
         except OSError:
             self.drop()
 
@@ -126,7 +123,7 @@ class Links:
         if not self.connected() or self.hid.suspended:
             return False
         try:
-            self.sockets[INTR].send(self.hid.packet(state, now))
+            self.sockets[INTR].send(self.hid.packet(state))
             self.last_report = now
             return True
         except BlockingIOError:

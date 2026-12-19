@@ -6,13 +6,13 @@ import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
-import zlib
+import hashlib
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'pi'),str(ROOT/'scripts')]
 from api import Access
 from config import Store, DEFAULT, validate, unique
-from engine import Hid, Engine, MS, NEUTRAL
+from engine import State, U, Hid, Engine, MS, NEUTRAL
 from sdp import record
 from bluetooth import render
 
@@ -137,55 +137,46 @@ class Transforms(unittest.TestCase):
 
 class Protocol(unittest.TestCase):
     def test_handshake(self):
-        hid=Hid(True,'01:02:03:04:05:06')
-        self.assertEqual(len(hid.packet(NEUTRAL,0)),11)
-        for rid,size in [(9,20),(32,64),(5,41)]:
-            result=hid.control(bytes([0x43,rid]),NEUTRAL,0)
-            self.assertEqual(result[:2],bytes([0xa3,rid]))
-            self.assertEqual(len(result),size+1)
-            self.assertEqual(zlib.crc32(result[:-4]),int.from_bytes(result[-4:],'little'))
-            if rid==9:
-                self.assertEqual(result[2:8],bytes([6,5,4,3,2,1]))
-        data=hid.packet(NEUTRAL,4*MS)
-        self.assertEqual(len(data),79)
-        self.assertEqual(data[1],49)
-        self.assertEqual(data[10],8)
-        self.assertEqual(zlib.crc32(data[:-4]),int.from_bytes(data[-4:],'little'))
-        self.assertEqual(hid.control(bytes([0x43,0xff]),NEUTRAL,0),bytes([2]))
-        self.assertEqual(hid.control(bytes([0x60]),NEUTRAL,0),bytes([0xa0,1]))
-        self.assertEqual(len(hid.control(bytes([0x4b,5,8,0]),NEUTRAL,0)),9)
-        self.assertEqual(hid.control(bytes([0x52,49]),NEUTRAL,0),bytes([2]))
-        output=bytes([0xa2,49])+bytes(73)
-        output+=zlib.crc32(output).to_bytes(4,'little')
-        self.assertEqual(hid.control(bytes([0x52])+output[1:],NEUTRAL,0),bytes([0]))
+        hid=Hid()
+        self.assertEqual(hid.control(bytes([0x41,1]),NEUTRAL),hid.packet(NEUTRAL))
+        self.assertEqual(len(hid.control(bytes([0x49,1,8,0]),NEUTRAL)),9)
+        self.assertEqual(hid.control(bytes([0x60]),NEUTRAL),bytes([0xa0,1]))
+        for req in [(0x43,5),(0x43,9),(0x43,32),(0x41,49),(0x52,49)]:
+            self.assertEqual(hid.control(bytes(req),NEUTRAL),bytes([2]))
+
+    def test_generic_packets(self):
+        # Golden digest from the original generic encoder, all 15-bit button masks.
+        hid=Hid()
+        digest=hashlib.sha256()
+        for i in range(1<<15):
+            state=State((U*4)(0,127,128,255),(U*2)(64,255),i%9,0,i)
+            digest.update(hid.packet(state))
+        self.assertEqual(digest.hexdigest(),'b0c7511dcfc10a0585646f1c0ee7bc0dd4d342b471165715449169366ca49968')
 
     def test_sdp_lengths(self):
-        for dual in [False,True]:
-            root=ET.fromstring(record(dual))
-            data=bytes.fromhex(root.find('.//text[@encoding="hex"]').attrib['value'])
-            lengths={}
-            pos=0
-            while pos<len(data):
-                tag=data[pos]
-                n=[0,1,2,4][tag&3]
-                val=int.from_bytes(data[pos+1:pos+1+n],'little')
-                pos+=n+1
-                if tag==0x85: rid=val
-                if tag==0x75: size=val
-                if tag==0x95: count=val
-                if tag in (0x81,0x91,0xb1):
-                    key=(rid,tag)
-                    lengths[key]=lengths.get(key,0)+size*count
-            self.assertEqual(lengths[(1,0x81)],72)
-            if dual:
-                for rid,n in [(5,41),(9,20),(32,64)]:
-                    self.assertEqual(lengths[(rid,0xb1)],8*(n-1))
-                self.assertEqual(lengths[(49,0x81)],77*8)
-                self.assertEqual(lengths[(49,0x91)],77*8)
+        root=ET.fromstring(record())
+        data=bytes.fromhex(root.find('.//text[@encoding="hex"]').attrib['value'])
+        lengths={}
+        pos=0
+        while pos<len(data):
+            tag=data[pos]
+            n=[0,1,2,4][tag&3]
+            val=int.from_bytes(data[pos+1:pos+1+n],'little')
+            pos+=n+1
+            if tag==0x85: rid=val
+            if tag==0x75: size=val
+            if tag==0x95: count=val
+            if tag in (0x81,0x91,0xb1):
+                key=(rid,tag)
+                lengths[key]=lengths.get(key,0)+size*count
+        self.assertEqual(lengths,{(1,0x81):72})
 
     def test_bluez_config(self):
-        txt=render('[General]\nClass = 0\n[Policy]\nAutoEnable=true','dualsense')
-        self.assertIn('054c:0ce6',txt)
+        txt=render('[General]\nClass = 0\nDeviceID = usb:1234:5678:0001\nName = Previous\n[Policy]\nAutoEnable=true')
+        self.assertIn('DeviceID = false',txt)
+        self.assertIn('Name = Pi Sense',txt)
+        self.assertNotIn('usb:',txt)
+        self.assertEqual(render(txt),txt)
         self.assertEqual(txt.count('Class ='),1)
         self.assertIn('AutoEnable=true',txt)
 

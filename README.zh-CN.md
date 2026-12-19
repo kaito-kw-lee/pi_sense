@@ -38,9 +38,9 @@
 | 1 | 编辑 | 在 Windows 应用中设置按键和灵敏度。 |
 | 2 | 发送 | **写入 Pi** 通过局域网中的 HTTPS 连接发送配置。 |
 | 3 | 应用 | Pi Sense 服务保存并应用配置。 |
-| 4 | 转换 | 默认情况下，按下 Pi 键盘的 **Space** 生成 **×** 信号。 |
+| 4 | 转换 | 默认情况下，按下 Pi 键盘的 **Space** 生成 **A** 信号。 |
 | 5 | 传输 | Pi 通过 Bluetooth Classic HID 将信号发送到配对手机。 |
-| 6 | 游戏 | 支持手柄的 Android 游戏收到 **×** 按键。 |
+| 6 | 游戏 | 支持手柄的 Android 游戏收到 **A** 按键。 |
 
 > [!TIP]
 > **使用默认设置可跳过步骤 1–3。** 写入后即可关闭电脑。Pi 每次启动都会加载已保存的配置。
@@ -119,7 +119,7 @@ sudo pi-sense status
 
 *截图使用离线测试数据。Test phone 为模拟手机，左下角的 Offline 表示电脑与 Pi 之间的连接状态。*
 
-在 Android 测试应用中，按 **W** 应使左摇杆向上，按 **Space** 应点亮 ×。停止移动鼠标后右摇杆应回中。
+在 Android 测试应用中，按 **W** 应使左摇杆向上，按 **Space** 应点亮 A。停止移动鼠标后右摇杆应回中。
 
 Pi 启动后会自动重连。60 秒后仍未连接时，请在 Android 已配对设备中选择 **Pi Sense**。
 
@@ -132,12 +132,12 @@ Pi 启动后会自动重连。60 秒后仍未连接时，请在 Android 已配�
 | W / A / S / D | 左摇杆上 / 左 / 下 / 右 |
 | 移动鼠标或 I / J / K / L | 右摇杆 |
 | 方向键 | 十字键 |
-| Space / C / R / E | × / ○ / □ / △ |
-| 左键 / 右键 | R2 / L2 |
-| 鼠标侧键 `BTN_SIDE` / `BTN_EXTRA` | R1 / L1 |
-| 左 Shift / 中键 | L3 / R3 |
-| Esc / F2 | Options / Create |
-| Tab / F1 / M | 触摸板按下 / PS / 静音 |
+| Space / C / R / E | A / B / X / Y |
+| 左键 / 右键 | RT / LT |
+| 鼠标侧键 `BTN_SIDE` / `BTN_EXTRA` | RB / LB |
+| 左 Shift / 中键 | LS / RS |
+| Esc / F2 | Start / Select |
+| Tab / F1 / M | Extra 1 / Home / Extra 2 |
 
 基于[默认 FPS 配置](pi/default.json)。特殊按钮支持因手机和游戏而异。
 
@@ -188,12 +188,12 @@ Pi 启动后会自动重连。60 秒后仍未连接时，请在 Android 已配�
 | 绝区零操作 | 键盘和鼠标 | 输出 |
 |---|---|---|
 | 移动 / 视角 | WASD / 移动鼠标 | 左 / 右摇杆 |
-| 普通攻击 / 闪避 | 左键 / 右键或左 Shift | □ / × |
-| 特殊技 / 终结技 / 角色特殊能力 | E / Q / R | △ / R2 / ○ |
-| 下一位 / 上一位角色 | Space / C 或两个鼠标侧键 | R1 / L1 |
-| 锁定 / 交互 | 中键 / F | R3 / × |
+| 普通攻击 / 闪避 | 左键 / 右键或左 Shift | X / A |
+| 特殊技 / 终结技 / 角色特殊能力 | E / Q / R | Y / RT / B |
+| 下一位 / 上一位角色 | Space / C 或两个鼠标侧键 | RB / LB |
+| 锁定 / 交互 | 中键 / F | RS / A |
 
-实际操作取决于游戏内设置。F 和闪避均发送 ×，由游戏根据场景决定动作。
+实际操作取决于游戏内设置。F 和闪避均发送 A，由游戏根据场景决定动作。
 
 - **保存** 覆盖当前预设，包括内置预设。**撤销更改** 重新加载上次保存的设置。
 - 修改内置预设后显示 **已自定义**。确认 **管理 → 恢复默认值** 会删除保存的修改和当前编辑。
@@ -203,9 +203,9 @@ Pi 启动后会自动重连。60 秒后仍未连接时，请在 Android 已配�
 
 ### 更改按键映射
 
-以 FPS 配置为例，按以下步骤为 × 增加 Space 以外的按键。
+以 FPS 配置为例，按以下步骤为 A 增加 Space 以外的按键。
 
-1. 点击手柄图中的 **×** 或在输出列表选择 **CROSS**。
+1. 点击手柄图中的 **A** 或在输出列表选择 **A**。
 2. 在 **输入布局** 选择灰色按键，或点击 **检测** 后按下 **Pi 上的键盘**按键。
 3. 点击 **分配**。按键变绿，悬停可查看动作。
 4. 点击绿色 **Space** 并选 **删除** 可移除映射。选择 **更改** 可重新分配。
@@ -239,29 +239,11 @@ Pi 启动后会自动重连。60 秒后仍未连接时，请在 Android 已配�
 - **写入 Pi** 应用设置。确认保存成功且版本增加后可关闭电脑。更改映射或灵敏度无需重新配对。
 - 写入中断时重连并 **从 Pi 读取** 以核实版本。选择 **恢复上一版本** 可回退。
 
-## DualSense 模式
+## 更新现有安装
 
-在 **蓝牙 → 控制器模式** 切换 Generic HID 和 DualSense。旧版用户请更新应用，并在 Pi 最新源码目录运行一次 `sudo bash scripts/install.sh --update`。
+更新 Windows 应用，在 Pi 的最新源码目录运行 `sudo bash scripts/install.sh --update`。蓝牙将重启。Pi Sense 仅使用 Generic HID，保留原有配置、预设、电脑认证信息和手机配对记录。仅支持指定手柄的游戏可能无法识别输入。
 
-1. 选择 **DualSense → 切换模式**。若已配对，请核对手机名称和地址后选择 **取消配对并切换模式**，Pi 会删除配对。
-2. 蓝牙和 Pi Sense 重启。应用使用已有凭据尝试重连，最长 45 秒。映射和预设保留。
-3. 生效后在 Android 取消与 **Pi Sense** 的配对。点击 **配对新手机** 后在 90 秒内选择 **Wireless Controller** 并核对数字。
-4. 返回 Generic HID 时取消 **Wireless Controller** 配对，再配对 **Pi Sense**。检查模式、两个 HID 通道和游戏输入。兼容性因设备和游戏而异。
-
-失败时 Pi 会尝试恢复原模式。已删除的配对无法恢复。重连失败请参阅[恢复指南（韩文）](docs/SETUP_KO.md)。
-
-**通过 SSH 切换**
-
-1. 在 Android 取消原手柄配对。
-2. 在 Pi 依次执行以下命令。核对 `forget` 显示的地址并输入 `yes`。
-
-   ```sh
-   sudo pi-sense forget
-   sudo pi-sense mode dualsense
-   sudo pi-sense pair
-   ```
-
-3. 配对 **Wireless Controller** 并测试摇杆、扳机和按钮。恢复默认模式时将第二条改为 `sudo pi-sense mode generic`。
+如果 Android 仍显示旧名称或按键异常，请在 Android 上取消旧设备的配对。在 Pi 上运行 `sudo pi-sense forget`，核对手机地址后确认删除。运行 `sudo pi-sense pair`，选择 **Pi Sense**，检查 HID 通道 2/2 和 A/B/X/Y。Extra 1 和 Extra 2 的支持情况因手机和游戏而异。
 
 ## 常用命令
 
@@ -284,7 +266,7 @@ Pi 启动后会自动重连。60 秒后仍未连接时，请在 Android 已配�
 <details>
 <summary>Android 找不到 Pi Sense</summary>
 
-先检查已配对设备。新手机请在运行 `sudo pi-sense pair` 后 90 秒内搜索。DualSense 显示为 **Wireless Controller**。更换后仅向新手机发送输入。
+先检查已配对设备。新手机请在运行 `sudo pi-sense pair` 后 90 秒内搜索。更换后仅向新手机发送输入。
 
 </details>
 
@@ -292,7 +274,7 @@ Pi 启动后会自动重连。60 秒后仍未连接时，请在 Android 已配�
 <summary>已连接但游戏没有输入</summary>
 
 1. 用 `sudo pi-sense status` 确认两个 HID 通道均已打开。
-2. 打开 Android 手柄测试应用，在 Pi 运行 `sudo pi-sense demo`。重连后观察 × 和右摇杆依次动作，按 Enter 结束。演示时暂停 USB 输入。
+2. 打开 Android 手柄测试应用，在 Pi 运行 `sudo pi-sense demo`。重连后观察 A 和右摇杆依次动作，按 Enter 结束。演示时暂停 USB 输入。
 3. 仅演示有效时检查 **输入设备** 和接收器模式。若实体按键在测试应用中有效，请检查游戏手柄支持和设置。
 
 </details>

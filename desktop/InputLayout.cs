@@ -146,17 +146,26 @@ public partial class MainWindow
         Deactivated += (_, _) => InputMenu.IsOpen = false;
     }
 
-    static string MappingLabel(string code, string action)
+    // Preserve profile IDs across app versions and translate only at the UI boundary.
+    static string ActionLabel(string action) => action switch {
+        "CROSS" => "A", "CIRCLE" => "B", "SQUARE" => "X", "TRIANGLE" => "Y",
+        "L1" => "LB", "R1" => "RB", "L2" => "LT", "R2" => "RT",
+        "L3" => "LS", "R3" => "RS", "CREATE" => "Select", "OPTIONS" => "Start",
+        "PS" => "Home", "TOUCH" => "Extra 1", "MUTE" => "Extra 2",
+        "LS_UP" => T("LSUp"), "LS_DOWN" => T("LSDown"),
+        "LS_LEFT" => T("LSLeft"), "LS_RIGHT" => T("LSRight"),
+        "RS_UP" => T("RSUp"), "RS_DOWN" => T("RSDown"),
+        "RS_LEFT" => T("RSLeft"), "RS_RIGHT" => T("RSRight"),
+        _ => action
+    };
+
+    static string MappingLabel(string code, string action) => $"{code} → {ActionLabel(action)}";
+
+    void RefreshActions()
     {
-        string target = action switch {
-            "CROSS" => "×", "CIRCLE" => "○", "SQUARE" => "□", "TRIANGLE" => "△",
-            "LS_UP" => T("LSUp"), "LS_DOWN" => T("LSDown"),
-            "LS_LEFT" => T("LSLeft"), "LS_RIGHT" => T("LSRight"),
-            "RS_UP" => T("RSUp"), "RS_DOWN" => T("RSDown"),
-            "RS_LEFT" => T("RSLeft"), "RS_RIGHT" => T("RSRight"),
-            _ => action
-        };
-        return $"{code} → {target}";
+        var selected = ActionChoice.SelectedValue as string ?? "CROSS";
+        ActionChoice.ItemsSource = Actions.Select(id => new { Id = id, Label = ActionLabel(id) }).ToArray();
+        ActionChoice.SelectedValue = selected;
     }
 
     void RenderBindings()
@@ -197,7 +206,7 @@ public partial class MainWindow
     void SelectInput(string code)
     {
         KeyChoice.Text = code;
-        if (bindings.TryGetValue(code, out var action)) ActionChoice.SelectedItem = action;
+        if (bindings.TryGetValue(code, out var action)) ActionChoice.SelectedValue = action;
         ActionChoice.Focus();
         MappingEditor.BringIntoView();
     }

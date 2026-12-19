@@ -37,6 +37,7 @@ public partial class MainWindow
         ApplyFont();
         RefreshDevices((string?)Keyboard.SelectedValue ?? "", (string?)Pointer.SelectedValue ?? "");
         RefreshPresetList();
+        RefreshActions();
         RenderBindings();
         UpdateChangeState();
         if (bluetooth != null || pi != null) RenderRadio(bluetooth);

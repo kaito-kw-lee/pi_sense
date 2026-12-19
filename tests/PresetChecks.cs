@@ -19,13 +19,15 @@ public partial class MainWindow
         Check(KeyLayout.Children.Count==104 && inputButtons.Count==116,"full keyboard and mouse");
         Check(inputButtons["KEY_1"]!=inputButtons["KEY_KP1"] &&
             inputButtons["KEY_LEFTSHIFT"]!=inputButtons["KEY_RIGHTSHIFT"],"distinct keys");
+        Check(string.Join(",", Actions.Take(15).Select(ActionLabel)) ==
+            "X,A,B,Y,LB,RB,LT,RT,Select,Start,LS,RS,Home,Extra 1,Extra 2","generic labels");
         var keypad=inputButtons["KEY_KP1"];
         var space=inputButtons["KEY_SPACE"];
         Check(space.Background==FindResource("MappedFill") && keypad.Background==FindResource("FreeFill"),"mapping colors");
         static void Click(Button button)=>button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Click(keypad);
         Check(KeyChoice.Text=="KEY_KP1" && !dirty && !presetDirty,"select unassigned input");
-        ActionChoice.SelectedItem="CROSS";
+        ActionChoice.SelectedValue="CROSS";
         Assign(this,new RoutedEventArgs());
         Check(keypad.Background==space.Background && dirty && presetDirty,"assign duplicate action");
         var editedLayout = Config();
@@ -46,13 +48,13 @@ public partial class MainWindow
             Check(JsonNode.DeepEquals(editedLayout, Config()) && dirty && presetDirty, "language preserves edits");
         }
         Click(keypad);
-        Check(InputMenu.PlacementTarget==keypad && MenuMapping.Text=="KEY_KP1 → ×","menu target");
+        Check(InputMenu.PlacementTarget==keypad && MenuMapping.Text=="KEY_KP1 → A","menu target");
         Click(CancelInput);
         Check(bindings["KEY_KP1"]=="CROSS" && !InputMenu.IsOpen,"cancel");
-        KeyChoice.Text="KEY_W";ActionChoice.SelectedItem="LS_UP";
+        KeyChoice.Text="KEY_W";ActionChoice.SelectedValue="LS_UP";
         Click(keypad);
         Click(ChangeInput);
-        Check(KeyChoice.Text=="KEY_KP1" && (string)ActionChoice.SelectedItem=="CROSS","change");
+        Check(KeyChoice.Text=="KEY_KP1" && (string)ActionChoice.SelectedValue=="CROSS","change");
         Click(keypad);
         Click(DeleteInput);
         Check(!bindings.ContainsKey("KEY_KP1") && bindings["KEY_SPACE"]=="CROSS" &&
@@ -77,7 +79,7 @@ public partial class MainWindow
         Check(selectedPreset==builtIn && dirty && !presetDirty && !SavePresetButton.IsEnabled,"select built-in");
         Check(Text(profile["keyboard"])=="test-keyboard" && Text(profile["pointer"])=="test-pointer" &&
             bindings["BTN_LEFT"]=="SQUARE" && bindings["KEY_SPACE"]=="R1","devices and bindings");
-        Check((string)space.ToolTip=="KEY_SPACE → R1" && inputButtons["WHEEL_LEFT"].Background==keypad.Background,"preset layout");
+        Check((string)space.ToolTip=="KEY_SPACE → RB" && inputButtons["WHEEL_LEFT"].Background==keypad.Background,"preset layout");
         Check(Defaults().Select(k=>k.Key).ToHashSet().SetEquals(profile.Select(k=>k.Key)),"Pi schema");
         Check(FirstCount.IsChecked==true && ReturnMode.SelectedIndex==0 && !TimerSliders.IsEnabled,"direct mouse defaults");
         Check(!RestorePreset.IsEnabled && !RenamePreset.IsEnabled && !DeletePreset.IsEnabled,"default menu");
@@ -152,7 +154,7 @@ public partial class MainWindow
         Check(!RestorePreset.IsEnabled && RenamePreset.IsEnabled && DeletePreset.IsEnabled,"user menu");
         sliders["sx"].Value=4.25;
         Stick.SelectedIndex=1;
-        KeyChoice.Text="KEY_F";ActionChoice.SelectedItem="R2";Assign(this,new RoutedEventArgs());
+        KeyChoice.Text="KEY_F";ActionChoice.SelectedValue="R2";Assign(this,new RoutedEventArgs());
         Check(presetDirty && SavePresetButton.IsEnabled,"edit");
         Received(new JsonObject{["profile"]=Config(),["revision"]=1L},keepPreset:true);
         Check(!dirty && presetDirty && selectedPreset==renamed,"Pi write retains PC edits");

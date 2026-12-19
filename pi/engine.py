@@ -2,8 +2,6 @@
 import ctypes as c
 import os
 from pathlib import Path
-import struct
-import zlib
 
 HERE = Path(__file__).resolve().parent
 NATIVE = HERE / 'libpi_sense.so'
@@ -35,7 +33,7 @@ lib.mouse.argtypes = [c.c_int, c.c_int, c.c_double, c.c_double, U, U, U]
 lib.mouse.restype = Vector
 lib.gamepad.argtypes = [c.c_uint, Vector, U, U, U, U]
 lib.gamepad.restype = State
-lib.report.argtypes = [State, U, U, c.c_uint32, c.POINTER(U)]
+lib.report.argtypes = [State, c.POINTER(U)]
 lib.report.restype = c.c_size_t
 NEUTRAL = lib.gamepad(0, Vector(), 0, 128, 255, 255)
 
@@ -121,50 +119,17 @@ class Engine:
         return self.state
 
 
-def feature(rid, address):
-    sizes = {5:41, 9:20, 32:64}
-    if rid not in sizes:
-        return None
-    data = bytearray(sizes[rid])
-    data[0] = rid
-    if rid == 9:
-        data[1:7] = bytes.fromhex(address.replace(':',''))[::-1]
-    if rid == 5:
-        struct.pack_into('<14h', data, 7, *([8192, -8192]*3 + [8, 8] + [8192, -8192]*3))
-    if rid == 32:
-        struct.pack_into('<II', data, 24, 1, 1)
-        struct.pack_into('<H', data, 44, 0x0200)
-    struct.pack_into('<I', data, len(data)-4, zlib.crc32(bytes([0xa3]) + data[:-4]))
-    return bytes(data)
-
-
 class Hid:
-    def __init__(self, dual, address):
-        self.dual, self.address = dual, address
-        self.extended = False
-        self.seq = self.idle = 0
+    def __init__(self):
+        self.idle = 0
         self.suspended = False
-        self.output = None
 
-    def packet(self, state, now, requested=None):
-        buf = (U*79)()
-        mode = 0
-        if self.dual:
-            mode = 2 if (requested == 49 or (not requested and self.extended)) else 1
-        length = lib.report(state, mode, self.seq, now*3//1000, buf)
-        self.seq = (self.seq+1) % 256
+    def packet(self, state):
+        buf = (U*11)()
+        length = lib.report(state, buf)
         return bytes(buf[:length])
 
-    def receive_output(self, data):
-        if self.dual and data[:1] == bytes([49]) and len(data) == 78:
-            if zlib.crc32(bytes([0xa2])+data[:-4]) != int.from_bytes(data[-4:], 'little'):
-                return False
-            self.extended = True
-            self.output = data
-            return True
-        return False
-
-    def control(self, msg, state, now):
+    def control(self, msg, state):
         op, param = msg[0] >> 4, msg[0] & 15
         if op == 1:
             if param == 5:
@@ -174,24 +139,16 @@ class Hid:
             return None
         if op == 4 and len(msg) >= 2:
             kind, rid = param & 3, msg[1]
-            data = None
-            if kind == 3 and self.dual:
-                data = feature(rid, self.address)
-                if data:
-                    self.extended = True
-            if kind == 1 and (rid == 1 or (rid == 49 and self.dual)):
-                data = self.packet(state, now, rid)[1:]
-            if kind == 2 and self.dual and rid == 49:
-                data = self.output or (bytes([49])+bytes(77))
-            if data is None:
+            if kind != 1 or rid != 1:
                 return bytes([2])
+            data = self.packet(state)[1:]
             if param & 8:
                 if len(msg) < 4:
                     return bytes([4])
                 data = data[:int.from_bytes(msg[2:4], 'little')]
             return bytes([0xa0 | kind]) + data
         if op == 5:
-            return bytes([0 if param == 2 and self.receive_output(msg[1:]) else 2])
+            return bytes([2])
         if op == 6:
             return bytes([0xa0,1])
         if op == 7:

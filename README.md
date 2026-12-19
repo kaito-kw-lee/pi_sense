@@ -38,9 +38,9 @@
 | 1 | Edit | Choose bindings and sensitivity in the Windows app. |
 | 2 | Send | **Write to Pi** sends the profile over HTTPS on your local network. |
 | 3 | Apply | The Pi Sense service saves and applies the profile. |
-| 4 | Convert | By default, pressing **Space** on the Pi keyboard generates **×**. |
+| 4 | Convert | By default, pressing **Space** on the Pi keyboard generates **A**. |
 | 5 | Transmit | The Pi sends the signal to the paired phone over Bluetooth Classic HID. |
-| 6 | Play | A compatible Android game receives the **×** button press. |
+| 6 | Play | A compatible Android game receives the **A** button press. |
 
 > [!TIP]
 > **Skip steps 1–3 to use the defaults.** Once you write a profile, you can turn off the PC. The Pi loads it on every boot.
@@ -119,7 +119,7 @@ Check for `connected` set to `true` and two entries in `channels`. Windows shows
 
 *Screenshots use offline test data. “Test phone” is simulated. “Offline” refers to the Windows app’s connection to the Pi.*
 
-In the Android tester, **W** should move the left stick up and **Space** should activate ×. Move the mouse and stop. The right stick should recenter.
+In the Android tester, **W** should move the left stick up and **Space** should activate A. Move the mouse and stop. The right stick should recenter.
 
 The Pi reconnects automatically on boot. After 60 seconds, select **Pi Sense** from Android’s paired devices if needed.
 
@@ -132,12 +132,12 @@ The Pi reconnects automatically on boot. After 60 seconds, select **Pi Sense** f
 | W / A / S / D | Left stick up / left / down / right |
 | Mouse movement or I / J / K / L | Right stick |
 | Arrow keys | D-pad |
-| Space / C / R / E | × / ○ / □ / △ |
-| Left / right click | R2 / L2 |
-| Mouse side buttons `BTN_SIDE` / `BTN_EXTRA` | R1 / L1 |
-| Left Shift / middle click | L3 / R3 |
-| Esc / F2 | Options / Create |
-| Tab / F1 / M | Touchpad click / PS / mute |
+| Space / C / R / E | A / B / X / Y |
+| Left / right click | RT / LT |
+| Mouse side buttons `BTN_SIDE` / `BTN_EXTRA` | RB / LB |
+| Left Shift / middle click | LS / RS |
+| Esc / F2 | Start / Select |
+| Tab / F1 / M | Extra 1 / Home / Extra 2 |
 
 Based on the [default FPS profile](pi/default.json). Special button support varies by phone and game.
 
@@ -188,12 +188,12 @@ In **Button Mapping → Game presets**, select **Zenless Zone Zero**. This loads
 | Zenless Zone Zero action | Keyboard and mouse | Output |
 |---|---|---|
 | Move / camera | WASD / mouse movement | Left / right stick |
-| Basic attack / dodge | Left click / right click or left Shift | □ / × |
-| Special / ultimate / character ability | E / Q / R | △ / R2 / ○ |
-| Next / previous character | Space / C or the two mouse side buttons | R1 / L1 |
-| Lock on / interact | Middle click / F | R3 / × |
+| Basic attack / dodge | Left click / right click or left Shift | X / A |
+| Special / ultimate / character ability | E / Q / R | Y / RT / B |
+| Next / previous character | Space / C or the two mouse side buttons | RB / LB |
+| Lock on / interact | Middle click / F | RS / A |
 
-In-game controller settings affect these actions. F and dodge both send ×. The game interprets it in context.
+In-game controller settings affect these actions. F and dodge both send A. The game interprets it in context.
 
 - **Save** overwrites the selected preset, including the built-in preset. **Revert changes** reloads the last save.
 - A built-in override shows **Modified**. Confirming **Manage → Restore defaults** removes the saved override and current edits.
@@ -203,9 +203,9 @@ In-game controller settings affect these actions. F and dodge both send ×. The 
 
 ### Change button mappings
 
-To add another key for × alongside Space in the FPS profile, follow these steps.
+To add another key for A alongside Space in the FPS profile, follow these steps.
 
-1. Click **×** on the diagram or select **CROSS** in the output list.
+1. Click **A** on the diagram or select **A** in the output list.
 2. Choose a gray key in **Input layout**, or select **Detect** and press the key on the **Pi keyboard**.
 3. Select **Assign**. The key turns green. Hover over it to see the action.
 4. To remove Space, click the green **Space** key and choose **Delete**. Use **Change** to reassign it.
@@ -239,29 +239,11 @@ Reassigning a key replaces its old mapping. Multiple keys can send the same butt
 - **Write to Pi** applies the settings. Once the version increases, you can turn off the PC. Mapping and sensitivity changes require no new pairing.
 - If disconnected during a write, reconnect and **Read from Pi** to verify the version. Use **Restore previous version** to roll back.
 
-## DualSense mode
+## Updating an existing installation
 
-Switch between Generic HID and DualSense under **Bluetooth → Controller mode**. For an existing installation, update the app and run `sudo bash scripts/install.sh --update` once from the latest source directory on the Pi.
+Update the Windows app and run `sudo bash scripts/install.sh --update` from the latest source on the Pi. Bluetooth restarts. Pi Sense now uses only Generic HID. Your profiles, presets, PC credentials and phone registration are kept. Games requiring a specific controller may not accept generic input.
 
-1. Select **DualSense → Change mode**. If paired, verify the phone’s name and address before selecting **Forget and change mode**. This removes the pairing on the Pi.
-2. Bluetooth and Pi Sense restart. The app retries for up to 45 seconds using existing credentials. Mappings and presets stay intact.
-3. Once applied, forget **Pi Sense** on Android. Select **Pair new phone**, then choose **Wireless Controller** on Android within 90 seconds and verify the number.
-4. To return to Generic HID, forget **Wireless Controller** and pair **Pi Sense**. Verify the mode, both HID channels and game input. DualSense compatibility varies by device and game.
-
-If switching fails, the Pi tries to restore the previous mode. Removed pairings stay deleted. See [recovery instructions (Korean)](docs/SETUP_KO.md) if reconnection fails.
-
-**To switch over SSH**
-
-1. Forget the previous gamepad on Android.
-2. Run these on the Pi. Check the address shown by `forget` and confirm with `yes`.
-
-   ```sh
-   sudo pi-sense forget
-   sudo pi-sense mode dualsense
-   sudo pi-sense pair
-   ```
-
-3. Pair **Wireless Controller** and test sticks, triggers and buttons. For the default mode, replace the second command with `sudo pi-sense mode generic`.
+If Android still shows the old controller or inputs are wrong, forget the old device on Android. Run `sudo pi-sense forget` on the Pi, confirm the phone address, then run `sudo pi-sense pair` and select **Pi Sense**. Check both HID channels and test A/B/X/Y. Extra 1 and Extra 2 depend on phone and game support.
 
 ## Commands
 
@@ -284,7 +266,7 @@ Run these on the Pi over SSH.
 <details>
 <summary>Android cannot find Pi Sense</summary>
 
-Check paired devices first. For a new phone, scan within 90 seconds of `sudo pi-sense pair`. DualSense appears as **Wireless Controller**. Only the newly selected phone receives input after replacement.
+Check paired devices first. For a new phone, scan within 90 seconds of `sudo pi-sense pair`. Only the newly selected phone receives input after replacement.
 
 </details>
 
@@ -292,7 +274,7 @@ Check paired devices first. For a new phone, scan within 90 seconds of `sudo pi-
 <summary>Connected but no input in the game</summary>
 
 1. Check both HID channels with `sudo pi-sense status`.
-2. Open a gamepad tester on Android and run `sudo pi-sense demo` on the Pi. After reconnection, watch for × followed by right-stick motion. Press Enter to stop. USB input pauses during the demo.
+2. Open a gamepad tester on Android and run `sudo pi-sense demo` on the Pi. After reconnection, watch for A followed by right-stick motion. Press Enter to stop. USB input pauses during the demo.
 3. If only the demo works, check **Input Devices** and receiver mode. If real input works in the tester, check the game’s controller support and settings.
 
 </details>

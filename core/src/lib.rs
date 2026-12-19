@@ -61,7 +61,7 @@ pub extern "C" fn mouse(dx: i32, dy: i32, sx: f64, sy: f64, d: u8, mode: u8, tic
     }
 }
 
-// bits 0..14 match the 3 DualSense button bytes after the hat nibble.
+// Bits 0..14 follow the stable profile action order.
 // bits 15..18 = U,R,D,L, then two groups of four for left and right stick.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -126,67 +126,26 @@ pub extern "C" fn gamepad(
     }
 }
 
-fn crc32(data: &[u8]) -> u32 {
-    let mut crc = !0u32;
-    for byte in data {
-        crc ^= *byte as u32;
-        for _ in 0..8 {
-            crc = (crc >> 1) ^ (0xedb88320 & 0u32.wrapping_sub(crc & 1));
-        }
-    }
-    !crc
-}
-
 /// # Safety
-/// out points to a writable buffer of at least 79 bytes. Includes the HIDP byte.
+/// out points to a writable buffer of at least 11 bytes including the HIDP header.
 #[no_mangle]
-pub unsafe extern "C" fn report(
-    s: State,
-    mode: u8,
-    seq: u8,
-    timestamp: u32,
-    out: *mut u8,
-) -> usize {
-    let packet = std::slice::from_raw_parts_mut(out, 79);
-    packet.fill(0);
+pub unsafe extern "C" fn report(s: State, out: *mut u8) -> usize {
+    let packet = std::slice::from_raw_parts_mut(out, 11);
     packet[0] = 0xa1;
-    let mut buttons = s.buttons;
-    if mode == 0 {
-        // Linux BTN_SOUTH/EAST/NORTH/WEST, shoulders, triggers, select/start/mode/thumbs.
-        buttons = 0;
-        for (i, dst) in [3, 0, 1, 4, 6, 7, 8, 9, 10, 11, 13, 14, 12, 2, 5]
-            .iter()
-            .enumerate()
-        {
-            buttons |= ((s.buttons >> i) & 1) << dst;
-        }
-    }
-    if mode == 1 {
-        buttons = (buttons & 0x3fff) | ((seq as u32 & 63) << 14);
+    packet[1] = 1;
+    packet[2..6].copy_from_slice(&s.axes);
+    // Map profile buttons to generic HID usages, then pack them after the hat.
+    let mut buttons = 0;
+    for (i, dst) in [3, 0, 1, 4, 6, 7, 8, 9, 10, 11, 13, 14, 12, 2, 5]
+        .iter()
+        .enumerate()
+    {
+        buttons |= ((s.buttons >> i) & 1) << dst;
     }
     let keys = ((buttons << 4) | s.hat as u32).to_le_bytes();
-    if mode != 2 {
-        packet[1] = 1;
-        packet[2..6].copy_from_slice(&s.axes);
-        packet[6..9].copy_from_slice(&keys[..3]);
-        packet[9..11].copy_from_slice(&s.triggers);
-        return 11;
-    }
-    packet[1] = 0x31;
-    packet[2] = seq << 4;
-    let body = &mut packet[3..75];
-    body[..4].copy_from_slice(&s.axes);
-    body[4..6].copy_from_slice(&s.triggers);
-    body[6] = seq;
-    body[7..11].copy_from_slice(&keys);
-    body[25..27].copy_from_slice(&8192i16.to_le_bytes());
-    body[27..31].copy_from_slice(&timestamp.to_le_bytes());
-    body[32] = 0x80;
-    body[36] = 0x80;
-    body[52] = 0x0a;
-    let checksum = crc32(&packet[..75]);
-    packet[75..].copy_from_slice(&checksum.to_le_bytes());
-    79
+    packet[6..9].copy_from_slice(&keys[..3]);
+    packet[9..11].copy_from_slice(&s.triggers);
+    packet.len()
 }
 
 #[cfg(test)]
@@ -245,17 +204,9 @@ mod tests {
     }
     #[test]
     fn packets() {
-        assert_eq!(crc32(b"123456789"), 0xcbf43926);
-        let mut buf = [0; 79];
+        let mut buf = [0xff; 11];
         let s = gamepad(2, Vector::default(), 2, 128, 255, 255);
-        for mode in 0..3 {
-            let size = unsafe { report(s, mode, 3, 12000, buf.as_mut_ptr()) };
-            assert_eq!(size, if mode == 2 { 79 } else { 11 });
-            assert_eq!(buf[0], 0xa1);
-            assert_eq!(
-                buf[if mode == 2 { 10 } else { 6 }],
-                if mode == 0 { 0x18 } else { 0x28 }
-            );
-        }
+        assert_eq!(unsafe { report(s, buf.as_mut_ptr()) }, 11);
+        assert_eq!(buf, [0xa1, 1, 128, 128, 128, 128, 0x18, 0, 0, 0, 0]);
     }
 }
