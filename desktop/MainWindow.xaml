@@ -15,7 +15,7 @@
      <TextBlock Text="컨트롤러" Style="{StaticResource Hint}" Margin="14,0,0,12"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Margin="10,0">
-     <CheckBox Content="다크 모드" Click="DarkClick"/>
+     <CheckBox Name="DarkMode" Content="다크 모드" Click="DarkClick"/>
      <Separator Margin="0,14"/>
      <TextBlock Name="Online" FontWeight="Bold" Text="○  오프라인" Foreground="{DynamicResource Accent}"/>
      <TextBlock Name="Revision" Style="{StaticResource Hint}" Text="로컬 편집 가능"/>
@@ -158,7 +158,7 @@
       <Border Style="{StaticResource Card}"><StackPanel>
        <TextBlock Text="매핑 추가 및 변경" Style="{StaticResource Title}"/>
        <TextBlock Text="입력을 직접 선택하거나 감지를 누른 뒤 Pi에서 키 또는 마우스 버튼을 누르세요." Style="{StaticResource Hint}"/>
-       <WrapPanel>
+       <WrapPanel Name="MappingEditor">
         <ComboBox Name="KeyChoice" Width="192" IsEditable="True" IsTextSearchEnabled="True"/>
         <Button Name="Capture" Click="CaptureClick" Content="감지" IsEnabled="False"/>
         <TextBlock Text=" → " FontSize="18" Margin="6,0"/>
@@ -171,9 +171,95 @@
         </Canvas>
        </Viewbox>
       </StackPanel></Border>
-      <Border Style="{StaticResource Card}"><StackPanel>
-       <TextBlock Text="등록된 입력" Style="{StaticResource Title}"/>
-       <WrapPanel Name="BindingList"/>
+      <Border Name="InputCard" Style="{StaticResource Card}">
+       <Border.Resources>
+        <Style x:Key="InputButton" TargetType="Button">
+         <Setter Property="Cursor" Value="Hand"/>
+         <Setter Property="FontFamily" Value="Segoe UI, Malgun Gothic"/>
+         <Setter Property="FontWeight" Value="SemiBold"/>
+         <Setter Property="FontSize" Value="15"/>
+         <Setter Property="Background" Value="{DynamicResource FreeFill}"/>
+         <Setter Property="Foreground" Value="{DynamicResource FreeText}"/>
+         <Setter Property="BorderBrush" Value="{DynamicResource FreeEdge}"/>
+         <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
+         <Setter Property="Template">
+          <Setter.Value>
+           <ControlTemplate TargetType="Button">
+            <Grid>
+             <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                     BorderThickness="1.5" CornerRadius="6"/>
+             <Border x:Name="Tint" Background="{TemplateBinding BorderBrush}" CornerRadius="6" Opacity="0"/>
+             <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                        HorizontalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="2,0"/>
+             <Border x:Name="Outline" BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="8" Margin="-2" Opacity="0"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+             <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Face" Property="BorderThickness" Value="2"/>
+              <Setter TargetName="Tint" Property="Opacity" Value=".14"/>
+             </Trigger>
+             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Tint" Property="Opacity" Value=".28"/></Trigger>
+             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Outline" Property="Opacity" Value="1"/></Trigger>
+             <Trigger Property="Selector.IsSelected" Value="True"><Setter TargetName="Outline" Property="Opacity" Value="1"/></Trigger>
+            </ControlTemplate.Triggers>
+           </ControlTemplate>
+          </Setter.Value>
+         </Setter>
+         <Style.Triggers>
+          <Trigger Property="Tag" Value="Mapped">
+           <Setter Property="Background" Value="{DynamicResource MappedFill}"/>
+           <Setter Property="BorderBrush" Value="{DynamicResource MappedEdge}"/>
+           <Setter Property="Foreground" Value="{DynamicResource MappedText}"/>
+          </Trigger>
+         </Style.Triggers>
+        </Style>
+       </Border.Resources>
+       <StackPanel>
+       <DockPanel Margin="0,0,0,12">
+        <TextBlock Text="등록된 입력" Style="{StaticResource Title}" Margin="0"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+         <Border Width="14" Height="14" CornerRadius="4" BorderThickness="1.5" Background="{DynamicResource MappedFill}" BorderBrush="{DynamicResource MappedEdge}"/>
+         <TextBlock Text="매핑됨" Margin="6,0,16,0" FontSize="13"/>
+         <Border Width="14" Height="14" CornerRadius="4" BorderThickness="1.5" Background="{DynamicResource FreeFill}" BorderBrush="{DynamicResource FreeEdge}"/>
+         <TextBlock Text="미매핑" Margin="6,0,0,0" FontSize="13"/>
+        </StackPanel>
+       </DockPanel>
+       <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+        <Canvas Name="KeyLayout" Width="920" Height="252" TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="False"/>
+       </Viewbox>
+       <Border Height="1" Background="{DynamicResource Line}" Margin="0,16,0,12"/>
+       <DockPanel>
+        <Canvas Name="MouseLayout" Width="196" Height="154">
+         <Border Canvas.Left="46" Width="134" Height="154" CornerRadius="50,50,62,62"
+                 Background="{DynamicResource Page}" BorderBrush="{DynamicResource Line}" BorderThickness="2"/>
+        </Canvas>
+        <StackPanel VerticalAlignment="Center" Margin="16,0,0,0">
+         <TextBlock Text="휠 기울이기" Style="{StaticResource Hint}"/>
+         <WrapPanel Name="WheelButtons"/>
+         <TextBlock Text="추가 마우스 버튼" Style="{StaticResource Hint}" Margin="0,10,0,6"/>
+         <WrapPanel Name="ExtraMouseButtons"/>
+        </StackPanel>
+       </DockPanel>
+       <StackPanel Name="OtherInputs" Margin="0,12,0,0">
+        <TextBlock Text="기타 입력" Style="{StaticResource Hint}"/>
+        <WrapPanel Name="OtherButtons"/>
+       </StackPanel>
+       <Popup Name="InputMenu" StaysOpen="False" AllowsTransparency="True" Placement="Custom" Closed="InputMenuClosed">
+        <Grid>
+         <Border Background="{DynamicResource Panel}" CornerRadius="12" Padding="10" BorderThickness="1"
+                 BorderBrush="{DynamicResource Line}" Margin="8" PreviewKeyDown="MenuKeyDown" KeyboardNavigation.TabNavigation="Cycle">
+          <Border.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity=".22"/></Border.Effect>
+          <StackPanel>
+           <TextBlock Name="MenuMapping" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" MaxWidth="280"/>
+           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Name="ChangeInput" Content="변경" Click="ChangeMapping" Padding="15,7"/>
+            <Button Name="DeleteInput" Content="삭제" Click="DeleteMapping" Background="#C62828" Foreground="White" Padding="15,7"/>
+            <Button Name="CancelInput" Content="취소" Click="CancelMapping" Padding="15,7"/>
+           </StackPanel>
+          </StackPanel>
+         </Border>
+        </Grid>
+       </Popup>
       </StackPanel></Border>
      </StackPanel>
      <StackPanel>

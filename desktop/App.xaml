@@ -7,6 +7,12 @@
   <SolidColorBrush x:Key="Soft" Color="#E8EFFD"/>
   <SolidColorBrush x:Key="Accent" Color="#125FDB"/>
   <SolidColorBrush x:Key="Line" Color="#E1E5EC"/>
+  <SolidColorBrush x:Key="MappedEdge" Color="#16A34A"/>
+  <SolidColorBrush x:Key="MappedFill" Color="#DCFCE7"/>
+  <SolidColorBrush x:Key="MappedText" Color="#166534"/>
+  <SolidColorBrush x:Key="FreeEdge" Color="#9CA3AF"/>
+  <SolidColorBrush x:Key="FreeFill" Color="#F3F4F6"/>
+  <SolidColorBrush x:Key="FreeText" Color="#4B5563"/>
   <Style TargetType="TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     <Setter Property="VerticalAlignment" Value="Center"/>

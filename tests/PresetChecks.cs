@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json.Nodes;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace PiSense;
 
@@ -14,12 +15,47 @@ public partial class MainWindow
         }
         var builtIn=presets.Items.Single();
         Check(builtIn.BuiltIn && !dirty && !presetDirty,"initial state");
+        Check(KeyLayout.Children.Count==104 && inputButtons.Count==116,"full keyboard and mouse");
+        Check(inputButtons["KEY_1"]!=inputButtons["KEY_KP1"] &&
+            inputButtons["KEY_LEFTSHIFT"]!=inputButtons["KEY_RIGHTSHIFT"],"distinct keys");
+        var keypad=inputButtons["KEY_KP1"];
+        var space=inputButtons["KEY_SPACE"];
+        Check(space.Background==FindResource("MappedFill") && keypad.Background==FindResource("FreeFill"),"mapping colors");
+        static void Click(Button button)=>button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Click(keypad);
+        Check(KeyChoice.Text=="KEY_KP1" && !dirty && !presetDirty,"select unassigned input");
+        ActionChoice.SelectedItem="CROSS";
+        Assign(this,new RoutedEventArgs());
+        Check(keypad.Background==space.Background && dirty && presetDirty,"assign duplicate action");
+        Click(keypad);
+        Check(InputMenu.PlacementTarget==keypad && MenuMapping.Text=="KEY_KP1 → ×","menu target");
+        Click(CancelInput);
+        Check(bindings["KEY_KP1"]=="CROSS" && !InputMenu.IsOpen,"cancel");
+        KeyChoice.Text="KEY_W";ActionChoice.SelectedItem="LS_UP";
+        Click(keypad);
+        Click(ChangeInput);
+        Check(KeyChoice.Text=="KEY_KP1" && (string)ActionChoice.SelectedItem=="CROSS","change");
+        Click(keypad);
+        Click(DeleteInput);
+        Check(!bindings.ContainsKey("KEY_KP1") && bindings["KEY_SPACE"]=="CROSS" &&
+            keypad.Background==FindResource("FreeFill") && !dirty && !presetDirty,"delete only one input");
+        var extended=Config();
+        extended["bindings"]!["KEY_HANGEUL"]="PS";
+        extended["bindings"]!["WHEEL_LEFT"]="R3";
+        LoadConfig(extended);
+        Check(OtherButtons.Children.Count==1 && inputButtons["WHEEL_LEFT"].Background==space.Background,"extended inputs");
+        Click((Button)OtherButtons.Children[0]);
+        Click(DeleteInput);
+        Check(!bindings.ContainsKey("KEY_HANGEUL") && OtherInputs.Visibility==Visibility.Collapsed,"delete other input");
+        LoadConfig(Defaults());
+        KeyChoice.Text="";ActionChoice.SelectedIndex=1;
         RefreshDevices("test-keyboard","test-pointer");
         PresetChoice.SelectedItem=builtIn;
         var profile=Config();
         Check(selectedPreset==builtIn && dirty && !presetDirty && !SavePresetButton.IsEnabled,"select built-in");
         Check(Text(profile["keyboard"])=="test-keyboard" && Text(profile["pointer"])=="test-pointer" &&
             bindings["BTN_LEFT"]=="SQUARE" && bindings["KEY_SPACE"]=="R1","devices and bindings");
+        Check((string)space.ToolTip=="KEY_SPACE → R1" && inputButtons["WHEEL_LEFT"].Background==keypad.Background,"preset layout");
         Check(Defaults().Select(k=>k.Key).ToHashSet().SetEquals(profile.Select(k=>k.Key)),"Pi schema");
         Check(FirstCount.IsChecked==true && ReturnMode.SelectedIndex==0 && !TimerSliders.IsEnabled,"direct mouse defaults");
         Check(!RestorePreset.IsEnabled && !RenamePreset.IsEnabled && !DeletePreset.IsEnabled,"default menu");
