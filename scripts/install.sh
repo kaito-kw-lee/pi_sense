@@ -21,8 +21,10 @@ install -d -m 700 -o pisense -g pisense /var/lib/pi-sense
 systemctl stop pi-sense.service 2>/dev/null || true
 install -m 644 pi/*.py pi/default.json scripts/bluetooth.py core/target/release/libpi_sense.so /opt/pi-sense/
 install -m 644 pi/pi-sense.service /etc/systemd/system/pi-sense.service
+install -m 644 pi/pi-sense-mode.socket pi/pi-sense-mode@.service /etc/systemd/system/
 install -m 755 scripts/pi-sense /usr/local/sbin/pi-sense
 systemctl daemon-reload
+systemctl enable --now pi-sense-mode.socket
 if [[ ! -s /etc/pi-sense/key.pem || ! -s /etc/pi-sense/cert.pem ]]; then
     umask 077
     openssl req -x509 -newkey rsa:3072 -nodes -days 1825 -subj "/CN=Pi Sense" \

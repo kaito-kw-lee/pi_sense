@@ -90,7 +90,7 @@ public partial class MainWindow : Window
             if(i==4 || i==Pages.Children.Count){
                 // Offline UI fixture. No network request or real pairing.
                 var r=new JsonObject{["state"]="connected",["connected"]=true,["bonded"]=true,
-                    ["peer"]="01:23:45:67:89:AB",["name"]="Test phone",["mode"]="generic",
+                    ["peer"]="01:23:45:67:89:AB",["name"]="Test phone",["mode"]="generic",["mode_switch_supported"]=true,
                     ["powered"]=true,["connectable"]=true,["alias"]="Pi Sense",["channels"]=new JsonArray(17,19)};
                 if(i!=4){
                     r["state"]="confirming";r["pairing"]=true;
@@ -301,7 +301,7 @@ public partial class MainWindow : Window
     {
         busy=!active;Connect.IsEnabled=Pages.IsEnabled=active;
         Reload.IsEnabled=Capture.IsEnabled=active&&pi!=null;
-        Write.IsEnabled=Restore.IsEnabled=Reload.IsEnabled&&!uncertain;
+        Write.IsEnabled=Restore.IsEnabled=Reload.IsEnabled&&!uncertain&&!InProgress(Text(bluetooth?["mode_switch"]?["state"]));
     }
 
     void Received(JsonObject data,bool keepPreset=false)
@@ -393,7 +393,7 @@ public partial class MainWindow : Window
                 ? (s["connected"]!.GetValue<bool>()?"연결됨":s["bonded"]!.GetValue<bool>()?"재연결 대기":"페어링 필요")
                 : BtState.Text;
             Channel.Text=Text(s["radio_error"]).Length>0?Text(s["radio_error"]):"HID 채널   "+s["channels"]!.AsArray().Count+" / 2";
-            Mode.Text=Text(s["mode"])=="generic"?"Generic HID":"DualSense";
+            Mode.Text=ModeLabel(Text(s["mode"]));
             Report.Text=s["extended"]!.GetValue<bool>()?"확장 리포트  0x31":"기본 리포트  0x01";
             string json=s["devices"]!.ToJsonString();
             if(json!=devices){

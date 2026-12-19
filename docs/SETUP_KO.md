@@ -11,7 +11,20 @@
 
 ## 2. 설치
 
-PowerShell에서 아래 명령을 실행한다. 첫 줄 이후는 SSH로 접속한 Pi 터미널에서 실행한다.
+새로 설치하거나 기존 Pi를 업데이트할 때는 먼저 Windows 프로젝트 폴더에서 최신 배포 파일을 복사한다. 호스트 이름과 계정은 해당 Pi 환경에 맞게 바꾼다.
+
+```powershell
+scp .\dist\pi-sense.tar.gz lkw@tzspec-pi.local:~/
+ssh lkw@tzspec-pi.local "mkdir -p ~/pi-sense && tar -xzf ~/pi-sense.tar.gz -C ~/pi-sense"
+```
+
+기존 설치는 다음 명령으로 업데이트한다. 프로필, 인증 정보와 스마트폰 등록은 유지된다.
+
+```powershell
+ssh -t lkw@tzspec-pi.local "cd ~/pi-sense && sudo bash scripts/install.sh --update"
+```
+
+처음 설치하는 경우 아래 명령을 실행한다. 첫 줄 이후는 SSH로 접속한 Pi 터미널에서 실행한다.
 
 ```sh
 ssh lkw@tzspec-pi.local
@@ -21,17 +34,11 @@ sudo bash scripts/install.sh
 sudo pi-sense status
 ```
 
-이 Pi에는 프로젝트를 미리 전송했다. 새 Pi에 배포할 때만 PC에서 아래처럼 복사한다.
-
-```powershell
-scp .\dist\pi-sense.tar.gz lkw@tzspec-pi.local:~/
-ssh lkw@tzspec-pi.local "mkdir -p ~/pi-sense && tar -xzf ~/pi-sense.tar.gz -C ~/pi-sense"
-```
-
-설치는 패키지 설치, Rust 빌드와 자체 시험을 거쳐 `/opt/pi-sense`에 실행 파일을 둔다. `pisense` 전용 계정으로 systemd 서비스를 시작한다. 프로필은 `/var/lib/pi-sense`, 인증서와 기기 모드, 스마트폰 주소는 `/etc/pi-sense`에 보관한다.
+설치는 패키지 설치, Rust 빌드와 자체 시험을 거쳐 `/opt/pi-sense`에 실행 파일을 둔다. `pisense` 전용 계정으로 systemd 서비스를 시작한다. 프로필과 스마트폰 주소는 `/var/lib/pi-sense`, 인증서와 기기 모드는 `/etc/pi-sense`에 보관한다.
 
 **설치가 바꾸는 부분**
 
+- 로컬 전용 `pi-sense-mode.socket`을 활성화한다. 모드 변경 요청 시에만 systemd가 관리자 권한의 전환 서비스를 실행한다. 추가 네트워크 포트는 열지 않는다.
 - Bluetooth 소프트웨어 차단을 해제하고 bluetoothd를 재시작한다. 기존 Bluetooth 연결이 중단될 수 있다. 원래 `/etc/bluetooth/main.conf`는 유지하고 별도 설정 사본과 `80-pi-sense.conf` 드롭인을 사용한다. [BlueZ input 서버](https://github.com/bluez/bluez/blob/master/profiles/input/server.c)가 사용하는 채널을 직접 열기 위해 input 플러그인을 비활성화한다.
 - 선택한 USB 입력을 독점하므로 Pi의 로컬 콘솔에서 입력이 안 될 수 있다. SSH로 관리하고, 잠시 반환하려면 `sudo systemctl stop pi-sense`를 사용한다. 이후 `sudo systemctl start pi-sense`로 재개한다.
 - 관리 API는 TCP 8743에서 HTTPS로 수신한다. 공유기 포트 포워딩은 설정하지 않는다. 필요하면 LAN 방화벽에서 설정 PC만 허용한다. 원본 키를 상시 저장하지 않는다. 앱에서 감지를 누른 경우에만 최대 8초 동안 다음 키나 버튼 이름 한 개를 요청한다.
@@ -63,7 +70,20 @@ Android의 게임패드 테스트 화면에서 `sudo pi-sense demo`를 실행하
 
 ## 4. DualSense 모드로 변경
 
-먼저 범용 모드의 입력을 확인한다. 모드 변경으로 Bluetooth 식별 정보와 HID 디스크립터가 달라지므로 스마트폰의 이전 등록을 해제한다. Pi의 등록 해제 확인 창에서도 대상 기기를 확인한다.
+기존 Pi는 2절의 업데이트 절차를 한 번 실행하고 Windows 앱도 함께 업데이트한다. 컨트롤러 모드는 Pi 전체에 적용되고 재부팅 후에도 유지된다. 게임 프리셋을 바꿔도 모드는 바뀌지 않는다.
+
+1. Windows 앱의 **블루투스 → 컨트롤러 모드**에서 DualSense를 선택하고 **모드 변경**을 누른다.
+2. 스마트폰이 등록되어 있다면 기기명과 주소를 확인하고 **등록 해제 및 모드 변경**을 한 번 누른다. Pi에서 이 스마트폰의 등록 정보가 삭제되고 Bluetooth와 Pi Sense 서비스가 재시작된다. 현재 편집 중인 매핑과 감도는 유지된다.
+3. Windows 앱이 Pi에 다시 연결되고 현재 모드가 DualSense로 표시되면 Android Bluetooth 설정에서 기존 **Pi Sense** 등록을 삭제한다.
+4. 준비되면 **새 스마트폰 등록**을 누른다. 자동으로 등록을 시작하지 않는다. 90초 안에 **Wireless Controller**를 선택하고 번호를 확인해 승인한다. Generic HID로 복귀할 때는 **Wireless Controller** 등록을 삭제하고 **Pi Sense**를 선택한다.
+
+**문제가 생긴 경우**
+
+- 전환 버튼이 비활성화되면 Pi 연결과 등록 진행 상태를 확인한다. 업데이트 후에도 지원 안내가 나오면 Pi에서 `sudo systemctl status pi-sense-mode.socket`을 확인한다.
+- 앱은 2초 간격으로 최대 45초 동안 재연결을 시도한다. 시간이 초과되면 **연결 및 상태**에서 다시 연결해 실제 모드를 확인한다. 기존 설정을 편집 중이라면 덮어쓰지 않고 유지한다.
+- 전환 실패 시 이전 모드로 복구를 시도한다. 이미 삭제된 페어링은 다시 등록해야 한다. 앱에 연결할 수 없다면 `sudo pi-sense status`와 `sudo journalctl -u 'pi-sense-mode@*' -n 50 --no-pager`를 확인한다. 작업 종료 후 필요하면 `sudo pi-sense mode generic` 또는 `sudo pi-sense mode dualsense`로 이전 모드를 복구한다.
+
+**SSH로 직접 전환할 경우** Android에서 기존 기기 등록을 삭제한 뒤 아래 명령을 실행한다. Pi의 등록 해제 확인 창에서도 대상 기기를 확인한다.
 
 ```sh
 sudo pi-sense forget
