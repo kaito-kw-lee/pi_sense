@@ -10,6 +10,14 @@ internal sealed record GamePreset(int Version, Guid Id, string Name, JsonObject 
     [JsonIgnore] public bool BuiltIn => Id == Guid.Empty;
     [JsonIgnore] public string Group => BuiltIn ? "기본 제공" : "내 프리셋";
 
+    // Both fields were absent in the original schema 1 profiles and presets.
+    public static void UpgradeMouseSettings(JsonObject settings)
+    {
+        if (settings.ContainsKey("first_count") || settings.ContainsKey("instant_return")) return;
+        settings["first_count"] = false;
+        settings["instant_return"] = false;
+    }
+
     // Only game settings travel between PCs and input devices.
     public static JsonObject SettingsOf(JsonObject profile)
     {
@@ -40,6 +48,7 @@ internal sealed class PresetService(string directory, Action<JsonObject> validat
     {
         if (preset.Version != 1 || preset.Settings == null)
             throw new InvalidDataException("지원하지 않는 프리셋 형식입니다.");
+        GamePreset.UpgradeMouseSettings(preset.Settings);
         if (string.IsNullOrWhiteSpace(preset.Name) || preset.Name.Length > 64 ||
             preset.Name != preset.Name.Trim() || preset.Name.Any(char.IsControl))
             throw new InvalidDataException("프리셋 이름을 1~64자로 입력하세요.");

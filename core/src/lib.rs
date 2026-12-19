@@ -20,8 +20,13 @@ impl Vector {
     }
 }
 
+// High bit of the curve selector. Older callers skip one count at the deadzone.
+const FIRST_COUNT: u8 = 0x80;
+
 #[no_mangle]
 pub extern "C" fn mouse(dx: i32, dy: i32, sx: f64, sy: f64, d: u8, mode: u8, tick: u8) -> Vector {
+    let skip = if mode & FIRST_COUNT != 0 { 0. } else { 1. };
+    let mode = mode & !FIRST_COUNT;
     let (x, y) = (dx as f64, dy as f64);
     let scale = 4. / tick.max(1) as f64;
     let r = x.hypot(y);
@@ -33,7 +38,7 @@ pub extern "C" fn mouse(dx: i32, dy: i32, sx: f64, sy: f64, d: u8, mode: u8, tic
             return 0.;
         }
         let magnitude = if mode == 1 && d > 0 {
-            d as f64 + (a.abs() - 1.) * scale * s.abs()
+            d as f64 + (a.abs() - skip) * scale * s.abs()
         } else {
             a.abs() * scale * s.abs()
         };
@@ -41,7 +46,8 @@ pub extern "C" fn mouse(dx: i32, dy: i32, sx: f64, sy: f64, d: u8, mode: u8, tic
     };
     if mode == 2 && d > 0 {
         let radius = d as f64;
-        let component = |a: f64, s: f64| a / r * (radius + (r - 1.) * s.abs() * scale) * s.signum();
+        let component =
+            |a: f64, s: f64| a / r * (radius + (r - skip) * s.abs() * scale) * s.signum();
         Vector {
             x: component(x, sx),
             y: component(y, sy),
@@ -207,6 +213,27 @@ mod tests {
         assert_eq!(&sample(1, 1, 2).axes[2..], &[143, 143]);
         assert_eq!(&sample(1, 1, 1).axes[2..], &[148, 148]);
         assert_eq!(&sample(99, 99, 0).axes[2..], &[255, 255]);
+    }
+    #[test]
+    fn sensitivity_from_first_count() {
+        for mode in [1, 2] {
+            let direct = |x, tick| mouse(x, 0, 100., 100., 20, mode | FIRST_COUNT, tick).axes();
+            assert_eq!(direct(0, 4), [128, 128]);
+            assert_eq!(direct(1, 4), [248, 128]);
+            assert_eq!(direct(-1, 4), [8, 128]);
+            assert_eq!(direct(1, 2), [255, 128]);
+            assert_eq!(direct(1, 8), [198, 128]);
+            assert_eq!(direct(2, 4), [255, 128]);
+            assert_eq!(direct(-2, 4), [0, 128]);
+        }
+        let radial = mouse(3, 4, 2., -3., 20, 2 | FIRST_COUNT, 4);
+        assert_eq!(radial.axes(), [146, 100]);
+        let axis = mouse(3, 4, 2., -3., 20, 1 | FIRST_COUNT, 4);
+        assert_eq!(axis.axes(), [154, 96]);
+        for (mode, d) in [(0, 20), (1, 0), (2, 0)] {
+            let linear = mouse(1, -1, 2., 3., d, mode | FIRST_COUNT, 4);
+            assert_eq!(linear.axes(), [130, 125]);
+        }
     }
     #[test]
     fn directions() {

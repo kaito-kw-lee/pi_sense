@@ -183,12 +183,23 @@
         <CheckBox Name="InvX" Content="X축 반전" Click="Edited"/><CheckBox Name="InvY" Content="Y축 반전" Click="Edited"/>
        </WrapPanel>
        <StackPanel Name="MouseSliders"/>
+       <CheckBox Name="FirstCount" Content="첫 이동부터 감도 적용" Click="Edited"
+                 ToolTip="데드존 보정 시 첫 1카운트에도 X/Y축 감도를 적용합니다."/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
        <TextBlock Text="전송 및 복귀" Style="{StaticResource Title}"/>
        <DockPanel><TextBlock Width="150" Text="리포트 주기"/><ComboBox Name="Tick" SelectionChanged="Edited"><ComboBoxItem Content="2 ms  ·  500 Hz"/><ComboBoxItem Content="4 ms  ·  250 Hz"/><ComboBoxItem Content="8 ms  ·  125 Hz"/></ComboBox></DockPanel>
-       <StackPanel Name="TimerSliders"/>
-       <TextBlock Text="복귀 시간은 전송 주기보다 길게 설정하세요. 125 Hz 마우스는 10 ms부터 권장합니다." Style="{StaticResource Hint}"/>
+       <DockPanel><TextBlock Width="150" Text="복귀 방식"/><ComboBox Name="ReturnMode" SelectionChanged="Edited">
+        <ComboBoxItem Content="즉시 복귀"/><ComboBoxItem Name="TimedReturn" Content="시간 지정"/>
+       </ComboBox></DockPanel>
+       <StackPanel Name="TimerSliders" IsEnabled="{Binding ElementName=TimedReturn, Path=IsSelected}">
+        <StackPanel.Style>
+         <Style TargetType="StackPanel"><Style.Triggers>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+         </Style.Triggers></Style>
+        </StackPanel.Style>
+       </StackPanel>
+       <TextBlock Text="즉시 복귀는 입력이 없는 첫 주기에 스틱을 중앙으로 돌립니다. 움직임이 끊기면 시간 지정을 선택하고 복귀 시간을 리포트 주기보다 길게 설정하세요. 125 Hz 마우스는 10 ms를 권장합니다." Style="{StaticResource Hint}"/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="키 입력 세기" Style="{StaticResource Title}"/><StackPanel Name="KeySliders"/></StackPanel></Border>
      </StackPanel>

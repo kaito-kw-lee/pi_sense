@@ -21,6 +21,21 @@ public partial class MainWindow
         Check(Text(profile["keyboard"])=="test-keyboard" && Text(profile["pointer"])=="test-pointer" &&
             bindings["BTN_LEFT"]=="SQUARE" && bindings["KEY_SPACE"]=="R1","devices and bindings");
         Check(Defaults().Select(k=>k.Key).ToHashSet().SetEquals(profile.Select(k=>k.Key)),"Pi schema");
+        Check(FirstCount.IsChecked==true && ReturnMode.SelectedIndex==0 && !TimerSliders.IsEnabled,"direct mouse defaults");
+        Tick.SelectedIndex=2;
+        Check(Config()["tick_ms"]!.GetValue<int>()==8,"instant mode ignores timer");
+        ReturnMode.SelectedIndex=1;
+        Check(TimerSliders.IsEnabled && presetDirty,"timed return controls");
+        try{Config();throw new Exception("Timed return accepted short delay");}catch(InvalidDataException){}
+        var legacy=GamePreset.SettingsOf(profile);
+        legacy.Remove("first_count");
+        legacy.Remove("instant_return");
+        var oldPreset=presets.Save("기존 설정",legacy);
+        ApplyPreset(oldPreset);
+        Check(FirstCount.IsChecked==false && ReturnMode.SelectedIndex==1 && !presetDirty,"legacy preset");
+        Check(!Config()["instant_return"]!.GetValue<bool>() && !Config()["first_count"]!.GetValue<bool>(),"legacy roundtrip");
+        ApplyPreset(builtIn);
+        presets.Delete(oldPreset);
         try{presets.Delete(builtIn);throw new InvalidDataException("Deleted built-in");}catch(InvalidOperationException){}
         var copy=presets.Save("복제",builtIn.Settings);
         try{presets.Save(" 복제 ",builtIn.Settings);throw new Exception("Duplicate accepted");}catch(InvalidDataException){}

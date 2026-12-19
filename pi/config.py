@@ -14,8 +14,14 @@ DEFAULT = json.loads(Path(__file__).with_name('default.json').read_text(encoding
 
 
 def validate(cfg, keys):
+    if isinstance(cfg,dict) and not ('instant_return' in cfg or 'first_count' in cfg):
+        # Original schema 1 profiles used timed return and skipped the first count.
+        cfg = dict(cfg, instant_return=False, first_count=False)
     if not isinstance(cfg,dict) or set(cfg) != set(DEFAULT):
         raise ValueError('Unexpected or missing profile fields')
+    for name in ('instant_return','first_count'):
+        if type(cfg[name]) is not bool:
+            raise ValueError(name)
     for name in ('name','keyboard','pointer'):
         if not isinstance(cfg[name],str) or len(cfg[name]) > (64 if name=='name' else 512):
             raise ValueError(name)
@@ -25,7 +31,7 @@ def validate(cfg, keys):
                        ('strength',1,128),('l2',1,255),('r2',1,255),('tick_ms',2,8)]:
         if type(cfg[name]) is not int or not lo <= cfg[name] <= hi:
             raise ValueError(name)
-    if cfg['tick_ms'] not in (2,4,8) or cfg['return_ms'] <= cfg['tick_ms']:
+    if cfg['tick_ms'] not in (2,4,8) or (not cfg['instant_return'] and cfg['return_ms'] <= cfg['tick_ms']):
         raise ValueError('return_ms must exceed tick_ms')
     if cfg['stick'] not in ('left','right','off') or cfg['mode'] not in ('none','axis','radial'):
         raise ValueError('stick or mode')
@@ -98,7 +104,7 @@ class Store:
             raise ValueError('Checksum mismatch')
         if type(data['revision']) is not int or data['revision'] < 0:
             raise ValueError('revision')
-        validate(data['profile'],self.keys)
+        data['profile'] = validate(data['profile'],self.keys)
         return data
 
     @staticmethod

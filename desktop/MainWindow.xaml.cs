@@ -220,10 +220,11 @@ public partial class MainWindow : Window
     }
 
     record ParsedProfile(Dictionary<string,string> Bindings, int Tick, int Stick, int Curve,
-                         Dictionary<string,double> Values, bool InvX, bool InvY);
+                         Dictionary<string,double> Values, bool InvX, bool InvY, bool FirstCount, bool Instant);
     ParsedProfile ParseProfile(JsonObject p)
     {
         var defaults=Defaults();
+        GamePreset.UpgradeMouseSettings(p);
         if(p["schema"]?.GetValue<int>()!=1 || p.Count!=defaults.Count || !defaults.All(k=>p.ContainsKey(k.Key)))
             throw new InvalidDataException("프로필 형식을 확인하세요.");
         var actionMap=p["bindings"]!.Deserialize<Dictionary<string,string>>()!;
@@ -235,20 +236,22 @@ public partial class MainWindow : Window
             throw new InvalidDataException("감도와 스틱 설정에는 숫자만 사용할 수 있습니다.");
         var values=sliders.ToDictionary(x=>x.Key,x=>double.Parse(Text(p[x.Key]),CultureInfo.InvariantCulture));
         bool ix=p["invert_x"]!.GetValue<bool>(),iy=p["invert_y"]!.GetValue<bool>();
-        if(tick<0||stick<0||curve<0||values["return_ms"]<=Ticks[tick]||
+        bool firstCount=p["first_count"]!.GetValue<bool>(),instant=p["instant_return"]!.GetValue<bool>();
+        if(tick<0||stick<0||curve<0||(!instant && values["return_ms"]<=Ticks[tick])||
            values.Any(v=>!double.IsFinite(v.Value)||v.Value<sliders[v.Key].Minimum||v.Value>sliders[v.Key].Maximum||
                 (v.Key is not ("sx" or "sy") && v.Value!=Math.Round(v.Value))))
             throw new InvalidDataException("설정값이 범위를 벗어납니다.");
-        return new(actionMap,tick,stick,curve,values,ix,iy);
+        return new(actionMap,tick,stick,curve,values,ix,iy,firstCount,instant);
     }
 
     void LoadConfig(JsonObject p, bool keepPreset=false)
     {
-        var (actionMap,tick,stick,curve,values,ix,iy)=ParseProfile(p);
+        var (actionMap,tick,stick,curve,values,ix,iy,firstCount,instant)=ParseProfile(p);
         loading=true;
         ProfileName.Text=ProfileLabel.Text=Text(p["name"]);
         Stick.SelectedIndex=stick;Curve.SelectedIndex=curve;Tick.SelectedIndex=tick;
         InvX.IsChecked=ix;InvY.IsChecked=iy;
+        FirstCount.IsChecked=firstCount;ReturnMode.SelectedIndex=instant?0:1;
         foreach(var (key,s) in sliders)s.Value=values[key];
         RefreshDevices(Text(p["keyboard"]),Text(p["pointer"]));
         bindings.Clear();foreach(var pair in actionMap)bindings.Add(pair.Key,pair.Value);
@@ -264,7 +267,7 @@ public partial class MainWindow : Window
     JsonObject Config()
     {
         if(string.IsNullOrWhiteSpace(ProfileName.Text))throw new InvalidDataException("프로필 이름을 입력하세요.");
-        if(sliders["return_ms"].Value<=Ticks[Tick.SelectedIndex])throw new InvalidDataException("복귀 시간을 리포트 주기보다 길게 설정하세요.");
+        if(ReturnMode.SelectedIndex==1 && sliders["return_ms"].Value<=Ticks[Tick.SelectedIndex])throw new InvalidDataException("복귀 시간을 리포트 주기보다 길게 설정하세요.");
         return EditorProfile();
     }
 
@@ -274,6 +277,7 @@ public partial class MainWindow : Window
             ["schema"]=1,["name"]=ProfileName.Text,["bindings"]=JsonSerializer.SerializeToNode(bindings),
             ["stick"]=Sticks[Stick.SelectedIndex],["mode"]=Curves[Curve.SelectedIndex],["tick_ms"]=Ticks[Tick.SelectedIndex],
             ["invert_x"]=InvX.IsChecked==true,["invert_y"]=InvY.IsChecked==true,
+            ["first_count"]=FirstCount.IsChecked==true,["instant_return"]=ReturnMode.SelectedIndex==0,
             ["keyboard"]=(string?)Keyboard.SelectedValue??"",["pointer"]=(string?)Pointer.SelectedValue??""};
         foreach(var (key,s) in sliders)
             if(key=="sx"||key=="sy")p[key]=Math.Round(s.Value,2);else p[key]=(int)Math.Round(s.Value);
@@ -329,6 +333,7 @@ public partial class MainWindow : Window
                 "Pi 연결",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes) Received(data);
             else{
                 var remote=data["profile"]!.AsObject();
+                GamePreset.UpgradeMouseSettings(remote);
                 if(pi==null && Text(piBaseline?["keyboard"])==(string?)Keyboard.SelectedValue &&
                     Text(piBaseline?["pointer"])==(string?)Pointer.SelectedValue)
                     RefreshDevices(Text(remote["keyboard"]),Text(remote["pointer"]));

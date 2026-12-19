@@ -76,6 +76,9 @@ using var client = new Client("127.0.0.1",Environment.GetEnvironmentVariable("TE
 await client.Enroll(Environment.GetEnvironmentVariable("TEST_CODE")!);
 var data = await client.Send("profile");
 data["profile"]!["name"]="WPF test";
+data["profile"]!["first_count"]=false;
+data["profile"]!["instant_return"]=true;
+data["profile"]!["tick_ms"]=8;
 var saved=await client.Send("profile",data);
 if(saved["revision"]!.GetValue<int>()!=1) throw new Exception("Bad revision");
 var before=await client.Send("bluetooth/status");
@@ -94,6 +97,8 @@ await client.Send("bluetooth/pair/confirm",new {id=req["id"]!.ToString(),accept=
         subprocess.run(['dotnet','run','--project',str(t/'Smoke.csproj'),'-p:NuGetAudit=false'],
                        check=True, env=dict(os.environ,TEST_PIN=pin,TEST_CODE=server.access.code.read_text()))
         assert app.engine.cfg['name']=='WPF test'
+        assert app.engine.cfg['first_count'] is False and app.engine.instant
+        assert app.engine.cfg['tick_ms']==8
         assert session.approved=='01:23:45:67:89:AB'
         print('Windows client -> TLS -> Pi profile, simulated mode switch and manual Bluetooth approval OK')
     finally:
