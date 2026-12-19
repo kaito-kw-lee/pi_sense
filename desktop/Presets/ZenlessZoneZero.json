@@ -1,0 +1,20 @@
+{
+  "Version": 1,
+  "Id": "00000000-0000-0000-0000-000000000000",
+  "Name": "젠레스 존 제로",
+  "Settings": {
+    "tick_ms": 4, "return_ms": 8,
+    "stick": "right", "mode": "radial", "deadzone": 20,
+    "sx": 3, "sy": 3, "invert_x": false, "invert_y": false,
+    "strength": 128, "l2": 255, "r2": 255,
+    "bindings": {
+      "KEY_W": "LS_UP", "KEY_A": "LS_LEFT", "KEY_S": "LS_DOWN", "KEY_D": "LS_RIGHT",
+      "BTN_LEFT": "SQUARE", "BTN_RIGHT": "CROSS", "KEY_LEFTSHIFT": "CROSS",
+      "KEY_E": "TRIANGLE", "KEY_Q": "R2", "KEY_R": "CIRCLE",
+      "KEY_SPACE": "R1", "KEY_C": "L1", "BTN_SIDE": "R1", "BTN_EXTRA": "L1",
+      "BTN_MIDDLE": "R3", "KEY_F": "CROSS", "KEY_LEFTALT": "L2", "KEY_LEFTCTRL": "L3",
+      "KEY_ESC": "OPTIONS", "KEY_TAB": "TOUCH",
+      "KEY_UP": "UP", "KEY_DOWN": "DOWN", "KEY_LEFT": "LEFT", "KEY_RIGHT": "RIGHT"
+    }
+  }
+}

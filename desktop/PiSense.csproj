@@ -11,5 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../pi/default.json" LogicalName="DefaultProfile" />
+    <EmbeddedResource Include="Presets/ZenlessZoneZero.json" LogicalName="ZenlessZoneZero" />
+    <Compile Include="../tests/PresetChecks.cs" Link="PresetChecks.cs" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
 </Project>

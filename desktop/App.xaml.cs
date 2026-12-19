@@ -6,9 +6,16 @@ public partial class App : Application
     {
         base.OnStartup(e);
         if(e.Args.Length==2 && e.Args[0]=="--render-test"){
+            System.IO.Directory.CreateDirectory(e.Args[1]);
             try{
-                var test=new MainWindow();
-                test.RenderTest(e.Args[1]);
+                var folder=System.IO.Directory.CreateTempSubdirectory("PiSense-render-");
+                try{
+                    var test=new MainWindow(folder.FullName);
+#if DEBUG
+                    test.CheckPresets(folder.FullName);
+#endif
+                    test.RenderTest(e.Args[1]);
+                }finally{folder.Delete(true);}
                 Shutdown(0);
             }catch(System.Exception ex){
                 System.IO.File.WriteAllText(System.IO.Path.Combine(e.Args[1],"error.txt"),ex.ToString());

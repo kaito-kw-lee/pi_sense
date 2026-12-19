@@ -33,7 +33,8 @@ public partial class MainWindow : Window
     JsonArray available=new();
     record Device(string Id,string Label);
 
-    public MainWindow()
+    public MainWindow() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PiSense", "Presets")) {}
+    internal MainWindow(string presetDirectory)
     {
         InitializeComponent();
         Nav.SelectedIndex=0;
@@ -60,8 +61,15 @@ public partial class MainWindow : Window
         SetupPad(LeftPad); SetupPad(RightPad);
         DrawPad(LeftPad,128,128);DrawPad(RightPad,128,128);
         LeftValue.Text="L   128, 128"; RightValue.Text="R   128, 128"; Trig.Text="L2   0      R2   0";
+        presets=new PresetService(presetDirectory,p=>ParseProfile(p));
+        var loadErrors=presets.Load();
+        RefreshPresetList();
         LoadConfig(Defaults());
-        KeyChoice.ItemsSource=bindings.Keys.Concat(new[]{"WHEEL_UP","WHEEL_DOWN","WHEEL_LEFT","WHEEL_RIGHT"}).Order().ToArray();
+        piBaseline=EditorProfile();
+        if(loadErrors.Count>0){
+            Notice.Text=$"프리셋 {loadErrors.Count}개를 읽지 못했습니다. 원본 파일을 확인하세요.";
+            PresetStatus.ToolTip=string.Join("\n",loadErrors);
+        }
         timer.Tick+=async(_,_)=>await Poll();
         Closed+=(_,_)=>{timer.Stop();pi?.Dispose();};
         Closing+=(_,e)=>{if(!Discard())e.Cancel=true;};
@@ -76,6 +84,8 @@ public partial class MainWindow : Window
         LoadConfig(JsonNode.Parse(p.ToJsonString())!.AsObject());
         if(!JsonNode.DeepEquals(p,Config()))throw new InvalidDataException("Profile roundtrip failed");
         for(int i=0;i<=Pages.Children.Count;i++){
+            if(i==2)PresetChoice.SelectedIndex=0;
+            if(i==3){LoadConfig(p);Notice.Text="시작하려면 Pi를 연결하거나 프로필을 편집하세요.";}
             Nav.SelectedIndex=i==Pages.Children.Count?4:i;
             if(i==4 || i==Pages.Children.Count){
                 // Offline UI fixture. No network request or real pairing.
@@ -154,8 +164,9 @@ public partial class MainWindow : Window
     void Edited(object sender,RoutedEventArgs e)
     {
         if(loading)return;
-        dirty=true;ProfileLabel.Text=ProfileName.Text+"  •";
-        Notice.Text=uncertain?"기록 결과 확인 필요 · Pi에서 다시 읽으세요.":"편집 중 · 아직 Pi에 기록되지 않았습니다.";
+        UpdateChangeState();
+        Notice.Text=uncertain?"기록 결과 확인 필요 · Pi에서 다시 읽으세요.":
+            dirty?"편집 중 · 아직 Pi에 기록되지 않았습니다.":"기존 설정과 일치합니다.";
     }
     void RenderBindings()
     {
@@ -208,16 +219,32 @@ public partial class MainWindow : Window
         loading=old;
     }
 
-    void LoadConfig(JsonObject p)
+    record ParsedProfile(Dictionary<string,string> Bindings, int Tick, int Stick, int Curve,
+                         Dictionary<string,double> Values, bool InvX, bool InvY);
+    ParsedProfile ParseProfile(JsonObject p)
     {
-        if(p["schema"]?.GetValue<int>()!=1 || !Defaults().All(k=>p.ContainsKey(k.Key)))throw new InvalidDataException("프로필 형식을 확인하세요.");
+        var defaults=Defaults();
+        if(p["schema"]?.GetValue<int>()!=1 || p.Count!=defaults.Count || !defaults.All(k=>p.ContainsKey(k.Key)))
+            throw new InvalidDataException("프로필 형식을 확인하세요.");
         var actionMap=p["bindings"]!.Deserialize<Dictionary<string,string>>()!;
-        if(actionMap.Values.Any(a=>!Actions.Contains(a)))throw new InvalidDataException("지원되지 않는 매핑입니다.");
+        if(actionMap.Count>512 || actionMap.Values.Any(a=>!Actions.Contains(a)) ||
+           actionMap.Keys.Any(k=>!(k.StartsWith("KEY_")||k.StartsWith("BTN_")||k.StartsWith("WHEEL_"))))
+            throw new InvalidDataException("지원되지 않는 매핑입니다.");
         int tick=Array.IndexOf(Ticks,p["tick_ms"]!.GetValue<int>()),stick=Array.IndexOf(Sticks,Text(p["stick"])),curve=Array.IndexOf(Curves,Text(p["mode"]));
+        if(sliders.Keys.Any(key=>p[key]?.GetValueKind()!=JsonValueKind.Number))
+            throw new InvalidDataException("감도와 스틱 설정에는 숫자만 사용할 수 있습니다.");
         var values=sliders.ToDictionary(x=>x.Key,x=>double.Parse(Text(p[x.Key]),CultureInfo.InvariantCulture));
         bool ix=p["invert_x"]!.GetValue<bool>(),iy=p["invert_y"]!.GetValue<bool>();
-        if(tick<0||stick<0||curve<0||values.Any(v=>!double.IsFinite(v.Value)||v.Value<sliders[v.Key].Minimum||v.Value>sliders[v.Key].Maximum))
+        if(tick<0||stick<0||curve<0||values["return_ms"]<=Ticks[tick]||
+           values.Any(v=>!double.IsFinite(v.Value)||v.Value<sliders[v.Key].Minimum||v.Value>sliders[v.Key].Maximum||
+                (v.Key is not ("sx" or "sy") && v.Value!=Math.Round(v.Value))))
             throw new InvalidDataException("설정값이 범위를 벗어납니다.");
+        return new(actionMap,tick,stick,curve,values,ix,iy);
+    }
+
+    void LoadConfig(JsonObject p, bool keepPreset=false)
+    {
+        var (actionMap,tick,stick,curve,values,ix,iy)=ParseProfile(p);
         loading=true;
         ProfileName.Text=ProfileLabel.Text=Text(p["name"]);
         Stick.SelectedIndex=stick;Curve.SelectedIndex=curve;Tick.SelectedIndex=tick;
@@ -225,13 +252,24 @@ public partial class MainWindow : Window
         foreach(var (key,s) in sliders)s.Value=values[key];
         RefreshDevices(Text(p["keyboard"]),Text(p["pointer"]));
         bindings.Clear();foreach(var pair in actionMap)bindings.Add(pair.Key,pair.Value);
-        RenderBindings();loading=false;dirty=false;
+        if(pi==null)
+            KeyChoice.ItemsSource=Defaults()["bindings"]!.AsObject().Select(b=>b.Key)
+                .Union(presets.Items.SelectMany(x=>x.Settings["bindings"]!.AsObject().Select(b=>b.Key)))
+                .Union(bindings.Keys).Union(new[]{"WHEEL_UP","WHEEL_DOWN","WHEEL_LEFT","WHEEL_RIGHT"}).Order().ToArray();
+        RenderBindings();loading=false;
+        if(!keepPreset)TrackPreset(presets.Match(EditorProfile()));
+        UpdateChangeState();
     }
 
     JsonObject Config()
     {
         if(string.IsNullOrWhiteSpace(ProfileName.Text))throw new InvalidDataException("프로필 이름을 입력하세요.");
         if(sliders["return_ms"].Value<=Ticks[Tick.SelectedIndex])throw new InvalidDataException("복귀 시간을 리포트 주기보다 길게 설정하세요.");
+        return EditorProfile();
+    }
+
+    JsonObject EditorProfile()
+    {
         var p=new JsonObject{
             ["schema"]=1,["name"]=ProfileName.Text,["bindings"]=JsonSerializer.SerializeToNode(bindings),
             ["stick"]=Sticks[Stick.SelectedIndex],["mode"]=Curves[Curve.SelectedIndex],["tick_ms"]=Ticks[Tick.SelectedIndex],
@@ -241,7 +279,9 @@ public partial class MainWindow : Window
             if(key=="sx"||key=="sy")p[key]=Math.Round(s.Value,2);else p[key]=(int)Math.Round(s.Value);
         return p;
     }
-    bool Discard()=>!dirty || MessageBox.Show(this,"편집한 내용을 버릴까요?","Pi Sense",MessageBoxButton.YesNo)==MessageBoxResult.Yes;
+    bool Discard()=>!(dirty||presetDirty) || MessageBox.Show(this,
+        "PC 프리셋에 저장하지 않았거나 Pi에 기록하지 않은 변경사항이 있습니다. 현재 편집 내용을 버릴까요?",
+        "Pi Sense",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
     void DefaultClick(object sender,RoutedEventArgs e){if(Discard()){LoadConfig(Defaults());Edited(sender,e);}}
     void OpenClick(object sender,RoutedEventArgs e)
     {
@@ -264,9 +304,11 @@ public partial class MainWindow : Window
         Write.IsEnabled=Restore.IsEnabled=Reload.IsEnabled&&!uncertain;
     }
 
-    void Received(JsonObject data)
+    void Received(JsonObject data,bool keepPreset=false)
     {
-        LoadConfig(data["profile"]!.AsObject());
+        LoadConfig(data["profile"]!.AsObject(),keepPreset);
+        piBaseline=EditorProfile();
+        UpdateChangeState();
         revision=data["revision"]!.GetValue<long>();uncertain=false;
         if(data["keys"] is JsonArray keys)KeyChoice.ItemsSource=keys.Select(Text).ToArray();
         Revision.Text="Pi 설정   v"+revision+"    "+Text(data["source"]);
@@ -282,8 +324,16 @@ public partial class MainWindow : Window
             client=await Client.Connect(Host.Text.Trim(),Code.Password.Trim(),this);
             Code.Clear();
             var data=await client.Send("profile");
-            if(!dirty||Discard()) Received(data);
+            if(!(dirty||presetDirty) || MessageBox.Show(this,
+                "현재 편집을 버리고 Pi 설정을 불러올까요? ‘아니요’를 누르면 편집 중인 설정을 유지합니다.",
+                "Pi 연결",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes) Received(data);
             else{
+                var remote=data["profile"]!.AsObject();
+                if(pi==null && Text(piBaseline?["keyboard"])==(string?)Keyboard.SelectedValue &&
+                    Text(piBaseline?["pointer"])==(string?)Pointer.SelectedValue)
+                    RefreshDevices(Text(remote["keyboard"]),Text(remote["pointer"]));
+                piBaseline=remote;
+                UpdateChangeState();
                 revision=data["revision"]!.GetValue<long>();
                 KeyChoice.ItemsSource=data["keys"]!.AsArray().Select(Text).ToArray();
                 Revision.Text="Pi 설정   v"+revision;
@@ -319,7 +369,7 @@ public partial class MainWindow : Window
             var data=new JsonObject{["revision"]=revision};
             if(!restore)data["profile"]=Config();
             Notice.Text="Pi에 기록 중…"; sent=true;
-            Received(await pi.Send(restore?"restore":"profile",data));
+            Received(await pi.Send(restore?"restore":"profile",data),keepPreset:!restore);
             Notice.Text="저장 및 적용 완료 · v"+revision;
         }
         catch(Exception ex){

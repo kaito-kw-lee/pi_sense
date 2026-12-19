@@ -18,6 +18,27 @@ from bluetooth import render
 
 
 class Transforms(unittest.TestCase):
+    @unittest.skipUnless((ROOT/'desktop').is_dir(), 'Pi-only install archive excludes desktop assets')
+    def test_zenless_preset(self):
+        preset = json.loads((ROOT/'desktop/Presets/ZenlessZoneZero.json').read_text(encoding='utf8'),
+                            object_pairs_hook=unique)
+        profile = dict(preset['Settings'], schema=1, name=preset['Name'], keyboard='', pointer='')
+        keys = set(DEFAULT['bindings']) | {'KEY_Q', 'KEY_F', 'KEY_LEFTCTRL', 'KEY_LEFTALT'}
+        validate(profile, keys)
+        for key, action in [('BTN_LEFT','SQUARE'), ('KEY_E','TRIANGLE'), ('KEY_R','CIRCLE'),
+                            ('BTN_RIGHT','CROSS'), ('KEY_LEFTSHIFT','CROSS'), ('KEY_F','CROSS'),
+                            ('KEY_C','L1'), ('KEY_SPACE','R1'), ('BTN_MIDDLE','R3')]:
+            with self.subTest(key=key):
+                engine = Engine(profile,0)
+                engine.key(1,key,True)
+                self.assertEqual(engine.poll(0).snapshot()['buttons'], [action])
+        engine = Engine(profile,0)
+        engine.key(1,'KEY_Q',True)
+        engine.key(1,'KEY_W',True)
+        state = engine.poll(0)
+        self.assertEqual(list(state.triggers), [0,255])
+        self.assertEqual(list(state.axes[:2]), [128,0])
+
     def test_timer_and_key(self):
         e=Engine(DEFAULT,0)
         e.key(1,'KEY_W',True)

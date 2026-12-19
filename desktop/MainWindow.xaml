@@ -118,6 +118,42 @@
      </StackPanel>
      <StackPanel>
       <Border Style="{StaticResource Card}"><StackPanel>
+       <DockPanel Margin="0,0,0,8">
+        <TextBlock Text="게임 프리셋" Style="{StaticResource Title}" Margin="0"/>
+        <TextBlock Name="PresetStatus" HorizontalAlignment="Right" FontSize="13" Foreground="{DynamicResource Accent}"/>
+       </DockPanel>
+       <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+         <Button Click="NewPresetClick" Content="＋ 새로 저장" ToolTip="현재 편집한 설정을 새 프리셋으로 저장"/>
+         <Button Name="SavePresetButton" Click="SavePresetClick" Content="저장"/>
+         <Button Name="UndoPresetButton" Click="UndoPresetClick" Content="변경 취소"/>
+         <Button Name="ManagePreset" Click="ManagePresetClick" Content="관리 ▾">
+          <Button.ContextMenu>
+           <ContextMenu>
+            <MenuItem Header="복제" Click="CopyPresetClick"/>
+            <MenuItem Name="RenamePreset" Header="이름 변경" Click="RenamePresetClick"/>
+            <MenuItem Name="DeletePreset" Header="삭제" Click="DeletePresetClick"/>
+           </ContextMenu>
+          </Button.ContextMenu>
+         </Button>
+        </StackPanel>
+        <Grid>
+         <ComboBox Name="PresetChoice" DisplayMemberPath="Name" SelectionChanged="PresetSelected"
+                   AutomationProperties.Name="게임 프리셋" MaxDropDownHeight="350">
+          <ComboBox.GroupStyle>
+           <GroupStyle>
+            <GroupStyle.HeaderTemplate>
+             <DataTemplate><TextBlock Text="{Binding Name}" Margin="6,5,6,3" FontWeight="SemiBold" Foreground="#125FDB"/></DataTemplate>
+            </GroupStyle.HeaderTemplate>
+           </GroupStyle>
+          </ComboBox.GroupStyle>
+         </ComboBox>
+         <TextBlock Name="CustomLabel" Text="사용자 설정" Foreground="#505763" IsHitTestVisible="False" Margin="10,0,28,0"/>
+        </Grid>
+       </DockPanel>
+       <TextBlock Style="{StaticResource Hint}" Text="버튼 매핑과 스틱·감도 설정을 PC에 저장합니다. 게임에 적용하려면 ‘Pi에 기록’을 누르세요."/>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Card}"><StackPanel>
        <TextBlock Text="매핑 추가 및 변경" Style="{StaticResource Title}"/>
        <TextBlock Text="입력을 직접 선택하거나 감지를 누른 뒤 Pi에서 키 또는 마우스 버튼을 누르세요." Style="{StaticResource Hint}"/>
        <WrapPanel>
