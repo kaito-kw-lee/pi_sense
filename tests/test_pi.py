@@ -40,7 +40,7 @@ class Transforms(unittest.TestCase):
         self.assertEqual(list(state.axes[:2]), [128,0])
 
     def test_timer_and_key(self):
-        e=Engine(DEFAULT,0)
+        e=Engine(dict(DEFAULT,instant_return=False,first_count=False),0)
         e.key(1,'KEY_W',True)
         e.poll(0)
         e.move(1,0,MS)
@@ -52,7 +52,7 @@ class Transforms(unittest.TestCase):
         self.assertEqual(e.deadline(),12*MS)
 
     def test_refresh_and_cancellation(self):
-        e=Engine(DEFAULT,0)
+        e=Engine(dict(DEFAULT,instant_return=False,first_count=False),0)
         e.move(4,-1,0)
         e.poll(0)
         e.move(-1,0,8*MS)
@@ -61,6 +61,54 @@ class Transforms(unittest.TestCase):
         e.move(-1,0,11*MS)
         self.assertEqual(e.poll(12*MS).axes[2],128)
         self.assertIsNone(e.due)
+
+    def test_instant_stop_and_reversal(self):
+        for tick in (2,4,8):
+            period=tick*MS
+            e=Engine(dict(DEFAULT,tick_ms=tick,sx=100),0)
+            e.key(1,'KEY_W',True)
+            e.poll(0)
+            e.move(500,0,MS)
+            self.assertIsNone(e.poll(MS))
+            self.assertEqual(list(e.poll(period).axes),[128,0,255,128])
+            self.assertEqual(e.deadline(),2*period)
+            e.move(-500,0,period+MS)
+            self.assertEqual(e.poll(2*period).axes[2],0)
+            self.assertEqual(list(e.poll(3*period).axes),[128,0,128,128])
+            self.assertIsNone(e.due)
+            e.move(3,0,3*period+MS)
+            e.move(-3,0,3*period+MS)
+            self.assertEqual(e.poll(4*period).axes[2],128)
+            self.assertIsNone(e.due)
+
+    def test_sustained_mouse_matches_full_stick_key(self):
+        for tick in (2,4,8):
+            cfg=dict(DEFAULT,tick_ms=tick,sx=100,bindings={'KEY_F':'RS_RIGHT'})
+            mouse,key=Engine(cfg,0),Engine(cfg,0)
+            key.key(1,'KEY_F',True)
+            for n in range(100):
+                now=n*tick*MS
+                mouse.move(5,0,now)
+                self.assertEqual(list(mouse.poll(now).axes),list(key.poll(now).axes))
+            self.assertEqual(mouse.poll(100*tick*MS).axes[2],128)
+
+    def test_independent_mouse_options(self):
+        for first in (False,True):
+            for instant in (False,True):
+                e=Engine(dict(DEFAULT,first_count=first,instant_return=instant,invert_y=True),0)
+                e.poll(0)
+                e.move(0,1,MS)
+                y=105 if first else 108
+                self.assertEqual(e.poll(4*MS).axes[3],y)
+                self.assertEqual(e.poll(8*MS).axes[3],128 if instant else y)
+
+    def test_125hz_mouse_with_4ms_reports(self):
+        for instant in (True,False):
+            e=Engine(dict(DEFAULT,instant_return=instant,return_ms=10),0)
+            for t in range(0,80,8):
+                e.move(1,0,t*MS)
+                self.assertEqual(e.poll(t*MS).axes[2],151)
+                self.assertEqual(e.poll((t+4)*MS).axes[2],128 if instant else 151)
 
     def test_tap_and_shared_bindings(self):
         e=Engine(dict(DEFAULT,bindings={'KEY_A':'CROSS','WHEEL_UP':'CROSS'}),0)
@@ -151,12 +199,27 @@ class Persistence(unittest.TestCase):
         self.store=Store(self.dir,self.keys)
 
     def test_validation(self):
-        for key,v in [('tick_ms',8),('sx',float('nan')),('l2',0),('schema',True),
+        for key,v in [('tick_ms',3),('sx',float('nan')),('l2',0),('schema',True),
+                      ('first_count',1),('instant_return','false'),
                       ('bindings',{'KEY_A':'OTHER'}),('name','')]:
             with self.assertRaises(ValueError):
                 validate(dict(DEFAULT,**{key:v}),self.keys)
         with self.assertRaises(ValueError):
             json.loads('{"x":1,"x":2}',object_pairs_hook=unique)
+        validate(dict(DEFAULT,tick_ms=8),self.keys)
+        with self.assertRaises(ValueError):
+            validate(dict(DEFAULT,tick_ms=8,instant_return=False),self.keys)
+
+    def test_legacy_mouse_profile(self):
+        old=DEFAULT.copy()
+        del old['instant_return']
+        with self.assertRaises(ValueError):
+            validate(old,self.keys)
+        del old['first_count']
+        self.store.save(self.store.path,dict(revision=7,profile=old))
+        loaded=Store(self.dir,self.keys).current
+        self.assertEqual(loaded['revision'],7)
+        self.assertEqual(loaded['profile'],dict(DEFAULT,instant_return=False,first_count=False))
 
     def test_restore_and_cold_boot(self):
         old=self.store.current

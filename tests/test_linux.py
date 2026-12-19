@@ -23,7 +23,7 @@ class LinuxInput(unittest.TestCase):
                                  (ec.EV_REL,ec.REL_X,1),(ec.EV_REL,ec.REL_Y,0)])
         now=time.monotonic_ns()
         state=app.engine.poll(now)
-        self.assertEqual(list(state.axes),[128,0,148,128])
+        self.assertEqual(list(state.axes),[128,0,151,128])
         self.assertEqual(list(state.triggers),[0,255])
         usb.frame('combo',roles,[(ec.EV_KEY,ec.KEY_W,0),(ec.EV_KEY,ec.BTN_LEFT,0)])
         state=app.engine.poll(now+10*MS)

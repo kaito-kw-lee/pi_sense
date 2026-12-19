@@ -5,6 +5,8 @@
   "pointer": "",
   "tick_ms": 4,
   "return_ms": 8,
+  "instant_return": true,
+  "first_count": true,
   "stick": "right",
   "mode": "radial",
   "deadzone": 20,

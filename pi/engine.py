@@ -13,6 +13,7 @@ if not NATIVE.exists():
 lib = c.CDLL(str(NATIVE))
 U = c.c_ubyte
 MS = 1_000_000
+FIRST_COUNT = 0x80  # Curve flag shared with core/src/lib.rs
 ACTIONS = ('SQUARE CROSS CIRCLE TRIANGLE L1 R1 L2 R2 CREATE OPTIONS L3 R3 PS TOUCH MUTE '
            'UP RIGHT DOWN LEFT LS_UP LS_RIGHT LS_DOWN LS_LEFT RS_UP RS_RIGHT RS_DOWN RS_LEFT').split()
 
@@ -42,6 +43,10 @@ NEUTRAL = lib.gamepad(0, Vector(), 0, 128, 255, 255)
 class Engine:
     def __init__(self, config, now):
         self.cfg = config
+        self.instant = config.get('instant_return', False)
+        self.curve = ['none', 'axis', 'radial'].index(config['mode'])
+        if config.get('first_count', False):
+            self.curve |= FIRST_COUNT
         self.bits = {key: 1 << ACTIONS.index(action) for key, action in config['bindings'].items()}
         self.held = {}
         self.pending = {}
@@ -65,7 +70,8 @@ class Engine:
             self.moved = True
             self.dx += dx
             self.dy += dy
-            self.due = now + self.cfg['return_ms'] * MS
+            # A fresh sample cancels the pending neutral report for this tick.
+            self.due = None if self.instant else now + self.cfg['return_ms'] * MS
 
     def remove(self, device, mouse=False):
         for table in (self.pending, self.held):
@@ -96,11 +102,13 @@ class Engine:
             self.movement = lib.mouse(
                 self.dx, self.dy, cfg['sx'] * (-1 if cfg['invert_x'] else 1),
                 cfg['sy'] * (-1 if cfg['invert_y'] else 1), cfg['deadzone'],
-                ['none', 'axis', 'radial'].index(cfg['mode']), cfg['tick_ms'])
-        elif self.due is not None and self.moved:
+                self.curve, cfg['tick_ms'])
+        elif self.moved:
             self.clear_motion()
         if tick:
             self.next_tick += ((now - self.next_tick)//self.period + 1)*self.period
+            if self.instant and (self.dx or self.dy):
+                self.due = self.next_tick
             self.dx = self.dy = 0
             self.moved = False
         mask = 0
