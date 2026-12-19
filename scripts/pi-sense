@@ -23,32 +23,8 @@ case "${1:-help}" in
     systemctl restart pi-sense
     echo "Mode: $2. Forget the old controller on Android after changing modes."
     ;;
-  pair)
-    # The terminal runs the pairing agent only during this window.
-    close_pairing() {
-      bluetoothctl discoverable off || true
-      bluetoothctl pairable off || true
-    }
-    trap close_pairing EXIT
-    bluetoothctl power on
-    bluetoothctl pairable on
-    bluetoothctl discoverable on
-    echo "In bluetoothctl type default-agent, then pair on Android. Verify the displayed code."
-    echo "Once paired, enter quit. Pairing closes after 90 seconds."
-    timeout 90s bluetoothctl --agent KeyboardDisplay || true
-    close_pairing
-    trap - EXIT
-    bluetoothctl devices Paired || true
-    echo 'Run sudo pi-sense bind AA:BB:CC:DD:EE:FF with the PHONE address.'
-    ;;
-  bind)
-    mac="${2:-}"
-    [[ "$mac" =~ ^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$ ]] || exit 1
-    info=$(LC_ALL=C bluetoothctl info "$mac")
-    grep -q 'Paired: yes' <<<"$info" || { echo 'Phone is not paired'; exit 1; }
-    bluetoothctl trust "$mac"
-    echo "${mac^^}" > "$etc/peer"
-    systemctl restart pi-sense
+  pair|bind|connect|disconnect|forget)
+    exec /usr/bin/python3 -IB /opt/pi-sense/control.py "$@"
     ;;
   enroll)
     umask 077
@@ -68,6 +44,7 @@ case "${1:-help}" in
     read -r
     ;;
   status)
+    /usr/bin/python3 -IB /opt/pi-sense/control.py status || true
     systemctl --no-pager status pi-sense || true
     bluetoothctl show
     journalctl -u pi-sense -n 30 --no-pager
@@ -79,5 +56,5 @@ case "${1:-help}" in
     systemctl restart bluetooth
     echo 'Original bluetoothd configuration restored. Profiles and bonds retained.'
     ;;
-  *) echo 'pi-sense {mode generic|mode dualsense|pair|bind PHONE_MAC|enroll|demo|status|disable}' ;;
+  *) echo 'pi-sense {mode generic|mode dualsense|pair|connect|disconnect|forget|bind PHONE_MAC|enroll|demo|status|disable}' ;;
 esac

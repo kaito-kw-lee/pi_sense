@@ -65,8 +65,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != '/enroll' and not access.authorized(self.headers.get('Authorization','')):
             raise PermissionError()
         if self.command=='GET':
+            if self.path == '/bluetooth/status':
+                return app.bluetooth()
             if self.path == '/status':
-                return app.snapshot
+                return dict(app.snapshot, radio=app.bluetooth())
             if self.path == '/profile':
                 with store.lock:
                     return dict(**store.current,keys=sorted(store.keys),source=store.source)
@@ -81,6 +83,8 @@ class Handler(BaseHTTPRequestHandler):
                 return access.enroll(data.get('code'))
             if self.path in ('/profile','/restore'):
                 return store.commit(data,app.apply,self.path=='/restore')
+            if self.path.startswith('/bluetooth/'):
+                return app.bluetooth(self.path[len('/bluetooth/'):],data)
             if self.path == '/capture':
                 return app.capture()
         raise ValueError('Unknown endpoint')

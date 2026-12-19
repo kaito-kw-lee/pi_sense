@@ -78,9 +78,19 @@ class Integration(unittest.TestCase):
                 return result
             try:
                 call('profile',expect=403)
+                call('bluetooth/status',expect=403)
+                call('bluetooth/pair/start',{},403)
                 code=secrets.token_hex(12)
                 server.access.code.write_text(code)
                 headers['Authorization']='Bearer '+call('enroll',{'code':code})['token']
+                from unittest.mock import Mock
+                app.radio=Mock(snapshot={'peer':None})
+                app.radio.command.return_value={'pairing':True}
+                app.link_status={'connected':False}
+                self.assertEqual(call('bluetooth/status')['state'],'unbound')
+                self.assertEqual(call('bluetooth/pair/start',{})['state'],'pairing')
+                app.radio.command.assert_called_once_with('pair/start',{})
+                call('bluetooth/bind',{},400)
                 p=call('profile')
                 p['profile']['sx']=8.25
                 self.assertEqual(call('profile',p)['revision'],1)

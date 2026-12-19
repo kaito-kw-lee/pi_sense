@@ -22,6 +22,21 @@ with tempfile.TemporaryDirectory() as folder:
                     '-config',str(t/'openssl.cnf'),'-subj','/CN=localhost',
                     '-keyout',str(t/'key.pem'),'-out',str(t/'cert.pem')],capture_output=True,check=True)
     app=App(Store(t,DEFAULT['bindings']),False)
+    from pairing import Pairing
+    from types import SimpleNamespace
+    session=Pairing()
+    def action(name,data):
+        if name=='pair/start':
+            session.start()
+            session.ask('01:23:45:67:89:AB','Test','000123',lambda:None,lambda:None)
+        elif name=='pair/confirm':
+            session.confirm(data,None)
+        else:
+            raise ValueError(name)
+        app.radio.snapshot=session.status()
+        return app.radio.snapshot
+    app.radio=SimpleNamespace(command=action,snapshot=session.status())
+    app.link_status={}
     server=api.Server(('127.0.0.1',8743),api.Handler)
     server.app=app
     server.access=api.Access(t)
@@ -33,23 +48,32 @@ with tempfile.TemporaryDirectory() as folder:
     der=ssl.PEM_cert_to_DER_cert((t/'cert.pem').read_text())
     pin=hashlib.sha256(der).hexdigest().upper()
     try:
-        ps=r"""
-$ErrorActionPreference='Stop'
-[Reflection.Assembly]::LoadFrom("$PWD/dist/windows/PiSense.dll") | Out-Null
-$c = [PiSense.Client]::new('127.0.0.1',$env:TEST_PIN)
-try {
-    $c.Enroll($env:TEST_CODE).GetAwaiter().GetResult() | Out-Null
-    $data = $c.Send('profile',$null).GetAwaiter().GetResult()
-    $data['profile']['name'] = [System.Text.Json.Nodes.JsonValue]::Create([string]'WPF test')
-    $result = $c.Send('profile',$data).GetAwaiter().GetResult()
-    if ($result['revision'].ToString() -ne '1') { throw 'Bad revision' }
-} finally { $c.Dispose() }
-"""
         import os
-        subprocess.run(['pwsh','-NoProfile','-NonInteractive','-Command',ps],check=True,
-                       env=dict(os.environ,TEST_PIN=pin,TEST_CODE=server.access.code.read_text()),cwd=ROOT)
+        # Use the production HTTP client without touching saved Windows credentials.
+        (t/'Smoke.csproj').write_text("""<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net8.0-windows</TargetFramework>
+<UseWPF>true</UseWPF><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+<OutputType>Exe</OutputType></PropertyGroup></Project>""")
+        (t/'Client.cs').write_bytes((ROOT/'desktop'/'Client.cs').read_bytes())
+        (t/'Program.cs').write_text("""
+using PiSense;
+using var client = new Client("127.0.0.1",Environment.GetEnvironmentVariable("TEST_PIN")!);
+await client.Enroll(Environment.GetEnvironmentVariable("TEST_CODE")!);
+var data = await client.Send("profile");
+data["profile"]!["name"]="WPF test";
+var saved=await client.Send("profile",data);
+if(saved["revision"]!.GetValue<int>()!=1) throw new Exception("Bad revision");
+await client.Send("bluetooth/pair/start",new {});
+var status=await client.Send("bluetooth/status");
+var req=status["request"]!;
+if(req["number"]!.ToString()!="000123") throw new Exception("Bad passkey");
+await client.Send("bluetooth/pair/confirm",new {id=req["id"]!.ToString(),accept=true,replace=""});
+""")
+        subprocess.run(['dotnet','run','--project',str(t/'Smoke.csproj'),'-p:NuGetAudit=false'],
+                       check=True, env=dict(os.environ,TEST_PIN=pin,TEST_CODE=server.access.code.read_text()))
         assert app.engine.cfg['name']=='WPF test'
-        print('Windows client -> TLS -> Pi store -> engine OK')
+        assert session.approved=='01:23:45:67:89:AB'
+        print('Windows client -> TLS -> Pi profile and Bluetooth approval OK')
     finally:
         server.shutdown()
         server.server_close()

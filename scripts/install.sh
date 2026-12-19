@@ -6,8 +6,10 @@ if [[ "$(id -u)" != 0 || "$(uname -m)" != aarch64 ]]; then
     exit 1
 fi
 export DEBIAN_FRONTEND=noninteractive
+if [[ "${1:-}" != --update ]]; then
 apt-get update
 apt-get install -y --no-upgrade --no-install-recommends bluez python3 python3-dbus python3-gi gir1.2-glib-2.0 python3-evdev python3-pyudev openssl rustc cargo gcc libc6-dev usbutils rfkill
+fi
 cargo test --offline --locked --manifest-path core/Cargo.toml
 cargo build --offline --locked --release --manifest-path core/Cargo.toml
 python3 -B -m unittest discover -s tests
@@ -32,6 +34,11 @@ chmod 640 /etc/pi-sense/{key,cert}.pem
 mode=generic
 if [[ -s /etc/pi-sense/mode ]]; then mode=$(cat /etc/pi-sense/mode); fi
 systemctl enable bluetooth pi-sense
+if [[ "${1:-}" == --update && -f /etc/pi-sense/mode && -f /etc/systemd/system/bluetooth.service.d/80-pi-sense.conf ]]; then
+    systemctl start pi-sense
+    echo 'Updated Pi Sense. Check sudo pi-sense status.'
+    exit 0
+fi
 /usr/local/sbin/pi-sense mode "$mode"
 /usr/local/sbin/pi-sense enroll
 echo 'Next: sudo pi-sense pair'

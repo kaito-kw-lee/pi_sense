@@ -37,32 +37,41 @@ ssh lkw@tzspec-pi.local "mkdir -p ~/pi-sense && tar -xzf ~/pi-sense.tar.gz -C ~/
 - 관리 API는 TCP 8743에서 HTTPS로 수신한다. 공유기 포트 포워딩은 설정하지 않는다. 필요하면 LAN 방화벽에서 설정 PC만 허용한다. 원본 키를 상시 저장하지 않는다. 앱에서 감지를 누른 경우에만 최대 8초 동안 다음 키나 버튼 이름 한 개를 요청한다.
 - 서비스 상태가 `active (running)`인지, 로그에 `SDP registered`가 보이고 `Cannot listen on PSM`이 반복되지 않는지 확인한다. 스마트폰을 등록하기 전에는 `bonded=False`가 정상이다.
 
-## 3. Android 최초 페어링
+## 3. 스마트폰 등록과 재연결
 
-1. Pi의 SSH 터미널에서 `sudo pi-sense pair`를 실행한다. 90초 동안 검색·등록 창이 열린다.
-2. `[bluetooth]#` 프롬프트에서 `default-agent`를 입력한다. Android의 새 Bluetooth 기기 목록에서 Pi Sense를 선택한다. 이전 별칭이 남으면 tzspec-pi 또는 Wireless Controller로 표시될 수 있다.
-3. 양쪽에서 확인 번호가 표시되면 번호가 일치하는지 확인하고 Pi에서 `yes`, 스마트폰에서 등록을 선택한다. 페어링이 끝나면 터미널에 `quit`을 입력한다. 시간이 지나면 명령을 다시 실행한다.
-4. `bluetoothctl devices Paired`에서 **스마트폰의 주소**를 확인한다. 첫 등록 전에는 HID 입력 연결이 잠시 끊어질 수 있다. 아래 예시 주소를 실제 스마트폰 주소로 바꿔 실행한다.
+**이미 등록한 스마트폰은 다시 페어링할 필요가 없다.** v1.1 첫 실행 시 기존 기기 주소를 `/var/lib/pi-sense/peer`로 이전한다. 등록을 해제하면 이전 주소가 자동 복원되지 않는다.
 
-```sh
-sudo pi-sense bind AA:BB:CC:DD:EE:FF
-sudo pi-sense status
-```
+1. 5절에 따라 인증한 Windows 앱의 **블루투스 → 새 스마트폰 등록**을 누르거나 Pi에서 `sudo pi-sense pair`를 실행한다. 둘 중 하나로 시작하면 된다.
+2. 90초 안에 Android의 Bluetooth 목록에서 **Pi Sense**를 선택한다. DualSense 모드일 때는 **Wireless Controller**로 보인다. Android에 기존 이름이 캐시되어 있으면 tzspec-pi로 보일 수 있다. SSH 주소는 바뀌지 않는다.
+3. 이름과 인증번호가 맞으면 스마트폰과 Windows 승인 창에서 등록한다. 터미널에서도 `yes`로 승인하거나 `no`로 거절할 수 있다. 번호가 없다면 본인이 요청한 기기인지 확인한다. 기존 대상이 있으면 교체 확인을 거친다. 먼저 처리된 응답만 유효하다.
+4. 본딩을 확인하면 Pi가 기기 주소를 저장하고 등록 창을 닫는다. 수동 MAC 입력이나 90초 대기는 필요 없다. 앱이 종료되면 남은 시간 안에 터미널에서 `sudo pi-sense pair`로 대기 중인 요청에 참여할 수 있다. 승인 전 취소·거절·만료 시 기존 대상은 유지된다.
+5. `sudo pi-sense status` 또는 앱에서 HID 채널 2/2를 확인한다. 등록이 끝나면 검색·신규 페어링은 꺼지고 기존 기기의 연결 요청은 허용한다.
 
-5. 양쪽 HID 채널이 연결되면 로그에 `HID channels ready`가 보인다. 필요하면 스마트폰의 등록된 기기에서 다시 연결한다. 앱의 연결 상태 화면에서 HID 2/2를 확인한다.
-6. Android의 게임패드 테스트 화면에서 `sudo pi-sense demo`를 실행하면 재연결 후 중립 → × → 해제 → 오른쪽 스틱 이동 → 중립을 한 번 출력한다. 끝나면 Pi 터미널에서 Enter를 눌러 정상 모드로 돌아간다. 데모 중에는 실제 키보드·마우스 입력을 게임에 전달하지 않는다.
+부팅·신규 등록·통신 단절 시 즉시 자동 재연결을 시작한다. 재시도 간격은 3초, 5초, 이후 10초이며 60초가 지나면 스마트폰에서 등록된 기기를 누를 때까지 대기한다. 폰에서 직접 끊어도 재시도할 수 있다. 자동 재시도를 중지하려면 앱 또는 Pi의 연결 해제 명령을 쓴다.
+
+| Windows 앱 | Pi 명령 | 동작 |
+| --- | --- | --- |
+| 다시 연결 | `sudo pi-sense connect` | 60초 재시도 시작 |
+| 연결 해제 | `sudo pi-sense disconnect` | HID 채널 종료, 등록 유지, 수신 대기 |
+| 등록 해제 | `sudo pi-sense forget` | 확인 후 현재 기기의 Pi 측 본딩과 대상 주소 삭제 |
+| 등록 취소 | `pair` 중 Ctrl+C | 승인 전 요청 취소 |
+| 기기 수동 복구 | `sudo pi-sense bind AA:BB:CC:DD:EE:FF` | 예시 주소를 이미 본딩된 스마트폰 주소로 교체 |
+
+기기 교체 시 이전 대상의 BlueZ 본딩은 유지되며 Pi Sense는 현재 지정한 한 대에만 입력을 보낸다.
+
+Android의 게임패드 테스트 화면에서 `sudo pi-sense demo`를 실행하면 재연결 후 중립 → × → 해제 → 오른쪽 스틱 이동 → 중립을 한 번 출력한다. 끝나면 Pi 터미널에서 Enter를 눌러 정상 모드로 돌아간다. 데모 중에는 실제 키보드·마우스 입력을 게임에 전달하지 않는다.
 
 ## 4. DualSense 모드로 변경
 
-먼저 범용 모드의 입력을 확인한다. 모드 변경으로 Bluetooth 식별 정보와 HID 디스크립터가 달라지므로 스마트폰의 이전 등록을 해제한다. 아래 주소는 스마트폰 주소로 교체한다.
+먼저 범용 모드의 입력을 확인한다. 모드 변경으로 Bluetooth 식별 정보와 HID 디스크립터가 달라지므로 스마트폰의 이전 등록을 해제한다. Pi의 등록 해제 확인 창에서도 대상 기기를 확인한다.
 
 ```sh
-sudo bluetoothctl remove AA:BB:CC:DD:EE:FF
+sudo pi-sense forget
 sudo pi-sense mode dualsense
 sudo pi-sense pair
 ```
 
-3절과 같이 `default-agent`, 번호 확인, `quit`을 진행하고 `sudo pi-sense bind 스마트폰주소`를 다시 실행한다. 이 모드에서는 DualSense 장치 식별 값과 기본·확장 입력을 사용한다. 표시 이름만으로 판정하지 않는다. 앱에서 확장 리포트 0x31 전환 여부, 스틱 두 개, 트리거 두 개, 각 버튼, 게임 동작을 확인한다. Android가 기본 리포트만 사용할 수도 있다.
+3절과 같이 번호를 확인하고 승인한다. 이 모드에서는 DualSense 장치 식별 값과 기본·확장 입력을 사용한다. 표시 이름만으로 판정하지 않는다. 앱에서 확장 리포트 0x31 전환 여부, 스틱 두 개, 트리거 두 개, 각 버튼, 게임 동작을 확인한다. Android가 기본 리포트만 사용할 수도 있다.
 
 돌아가려면 같은 절차에서 `sudo pi-sense mode generic`을 사용한다. **일반 매핑·감도 변경은 재페어링이 필요 없다.**
 
@@ -96,6 +105,6 @@ sudo pi-sense pair
 | PC 연결 실패 | Pi에서 `hostname -I`로 LAN IPv4를 확인하고 게스트 네트워크의 단말 격리와 TCP 8743 차단 여부를 확인한다. 재등록 시 새 지문을 대조한다. |
 | 설정 API 장애 | `sudo journalctl -u pi-sense -f`에서 인증서·포트 오류를 확인한다. 서비스의 입력 루프는 API를 기다리지 않는다. |
 
-정상 업데이트는 `cd ~/pi-sense && sudo bash scripts/install.sh`를 다시 실행한다. 기존 프로필과 등록 정보를 유지한다.
+기존에 설치했다면 최신 소스가 있는 폴더에서 `sudo bash scripts/install.sh --update`로 업데이트한다. 현재 장비의 v1.1 소스 위치는 `~/pi-sense-v11`이다. 기존 프로필과 등록 정보를 유지한다.
 
 기존 Bluetooth 구성으로 돌아가려면 `sudo pi-sense disable`을 실행한다. Pi Sense를 중지하고 자동 실행과 전용 Bluetooth 드롭인을 해제한다. 저장한 프로필, 인증서, 패키지, 폰 본딩은 유지한다. 이 Pi의 초기 Bluetooth 소프트웨어 차단 상태까지 복원하려면 추가로 `sudo rfkill block bluetooth`를 실행한다.

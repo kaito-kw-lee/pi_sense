@@ -75,8 +75,20 @@ public partial class MainWindow : Window
         var p=Config();
         LoadConfig(JsonNode.Parse(p.ToJsonString())!.AsObject());
         if(!JsonNode.DeepEquals(p,Config()))throw new InvalidDataException("Profile roundtrip failed");
-        for(int i=0;i<5;i++){
-            Nav.SelectedIndex=i;
+        for(int i=0;i<=Pages.Children.Count;i++){
+            Nav.SelectedIndex=i==Pages.Children.Count?4:i;
+            if(i==4 || i==Pages.Children.Count){
+                // Offline UI fixture. No network request or real pairing.
+                var r=new JsonObject{["state"]="connected",["connected"]=true,["bonded"]=true,
+                    ["peer"]="01:23:45:67:89:AB",["name"]="Test phone",["mode"]="generic",
+                    ["powered"]=true,["connectable"]=true,["alias"]="Pi Sense",["channels"]=new JsonArray(17,19)};
+                if(i!=4){
+                    r["state"]="confirming";r["pairing"]=true;
+                    r["request"]=new JsonObject{["number"]="000123",["name"]="Test phone",["address"]="01:23:45:67:89:AB"};
+                }
+                RenderRadio(r);
+                if((BtOverlay.Visibility==Visibility.Visible)!=(i!=4))throw new InvalidDataException("Pairing prompt");
+            }
             root.Measure(size);root.Arrange(new Rect(size));root.UpdateLayout();
             var image=new System.Windows.Media.Imaging.RenderTargetBitmap(1140,780,96,96,PixelFormats.Pbgra32);
             image.Render(root);
@@ -277,7 +289,7 @@ public partial class MainWindow : Window
                 Revision.Text="Pi 설정   v"+revision;
                 uncertain=false;
             }
-            pi?.Dispose();pi=client;client=null;
+            RenderRadio(null);pi?.Dispose();pi=client;client=null;
             Online.Text="●  "+pi.Host;
             Notice.Text=dirty?"연결했습니다. 편집 중인 설정을 유지합니다.":"Pi의 설정을 읽었습니다.";
             errors=0;
@@ -326,7 +338,10 @@ public partial class MainWindow : Window
             if(client!=pi||busy)return;
             Online.Text="●  "+pi.Host;
             errors=0;
-            Phone.Text=s["connected"]!.GetValue<bool>()?"연결됨":s["bonded"]!.GetValue<bool>()?"재연결 대기":"페어링 필요";
+            RenderRadio(s["radio"] as JsonObject);
+            Phone.Text=s["radio"]==null
+                ? (s["connected"]!.GetValue<bool>()?"연결됨":s["bonded"]!.GetValue<bool>()?"재연결 대기":"페어링 필요")
+                : BtState.Text;
             Channel.Text=Text(s["radio_error"]).Length>0?Text(s["radio_error"]):"HID 채널   "+s["channels"]!.AsArray().Count+" / 2";
             Mode.Text=Text(s["mode"])=="generic"?"Generic HID":"DualSense";
             Report.Text=s["extended"]!.GetValue<bool>()?"확장 리포트  0x31":"기본 리포트  0x01";
@@ -346,7 +361,7 @@ public partial class MainWindow : Window
             string Times(string k)=>stats[k]!.AsArray().Count==0?"—":string.Join(" / ",stats[k]!.AsArray().Select(Text));
             Stats.Text="중앙값 / P95 / P99  (ms)      전송 간격  "+Times("interval")+"      복귀  "+Times("return")+"\n입력 처리  "+Times("input")+"      누락 틱  "+stats["missed"]+"      전송 대기  "+s["blocked"];
         }
-        catch(Exception){if(++errors>=2)Online.Text="○  연결 확인 중";}
+        catch(Exception){if(++errors>=2){Online.Text="○  연결 확인 중";RenderRadio(null);}}
         finally{polling=false;}
     }
     void DarkClick(object sender,RoutedEventArgs e)

@@ -43,6 +43,7 @@
      <ListBoxItem Tag="&#xE765;" Content="입력 장치"/>
      <ListBoxItem Tag="&#xE7FC;" Content="버튼 매핑"/>
      <ListBoxItem Tag="&#xE9E9;" Content="스틱 및 감도"/>
+     <ListBoxItem Tag="&#xE702;" Content="블루투스"/>
      <ListBoxItem Tag="&#xE8B7;" Content="프로필"/>
     </ListBox>
    </DockPanel>
@@ -157,6 +158,30 @@
      </StackPanel>
      <StackPanel>
       <Border Style="{StaticResource Card}"><StackPanel>
+       <TextBlock Text="Bluetooth 어댑터" Style="{StaticResource Title}"/>
+       <TextBlock Name="BtAdapter" Text="먼저 연결 및 상태에서 Pi에 연결하세요."/>
+       <TextBlock Name="BtFlags" Style="{StaticResource Hint}"/>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Card}"><StackPanel>
+       <TextBlock Text="등록된 스마트폰" Style="{StaticResource Title}"/>
+       <TextBlock Name="BtDevice" FontSize="17" FontWeight="SemiBold" Text="—"/>
+       <TextBlock Name="BtState" Foreground="{DynamicResource Accent}" Margin="0,8"/>
+       <TextBlock Name="BtDetail" Style="{StaticResource Hint}"/>
+       <WrapPanel Margin="0,6,0,0">
+        <Button Name="BtConnect" Tag="connect" Content="다시 연결" Click="BluetoothClick" IsEnabled="False"/>
+        <Button Name="BtDisconnect" Tag="disconnect" Content="연결 해제" Click="BluetoothClick" IsEnabled="False"/>
+        <Button Name="BtForget" Tag="forget" Content="등록 해제" Click="BluetoothClick" IsEnabled="False"/>
+       </WrapPanel>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Card}"><StackPanel>
+       <DockPanel><Button DockPanel.Dock="Right" Name="BtPair" Tag="pair/start" Click="BluetoothClick" Content="새 스마트폰 등록" IsEnabled="False"/>
+        <TextBlock Text="스마트폰 등록" Style="{StaticResource Title}"/></DockPanel>
+       <TextBlock Name="BtHelp" Text="등록을 시작한 뒤 90초 안에 스마트폰의 Bluetooth 목록에서 Pi를 선택하세요." Style="{StaticResource Hint}"/>
+       <TextBlock Text="연결이 끊기면 60초간 다시 시도합니다. 이후에는 스마트폰에서 등록 기기를 선택하세요." Style="{StaticResource Hint}"/>
+      </StackPanel></Border>
+     </StackPanel>
+     <StackPanel>
+      <Border Style="{StaticResource Card}"><StackPanel>
        <TextBlock Text="게임별 프로필" Style="{StaticResource Title}"/>
        <TextBlock Text="프로필 이름"/><TextBox Name="ProfileName" MaxLength="64" TextChanged="Edited"/>
        <WrapPanel Margin="0,12,0,0"><Button Content="파일 열기" Click="OpenClick"/><Button Content="다른 이름으로 저장" Click="SaveClick"/><Button Content="기본값 불러오기" Click="DefaultClick"/></WrapPanel>
@@ -171,5 +196,17 @@
     </Grid>
    </ScrollViewer>
   </DockPanel>
+  <Grid Name="BtOverlay" Grid.ColumnSpan="2" Background="#78000000" Visibility="Collapsed">
+   <Border Style="{StaticResource Card}" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="30">
+    <StackPanel>
+     <TextBlock Text="Bluetooth 연결 요청" Style="{StaticResource Title}"/>
+     <TextBlock Name="BtCandidate" TextAlignment="Center" Margin="0,12"/>
+     <TextBlock Name="BtNumber" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"/>
+     <TextBlock Name="BtPrompt" Style="{StaticResource Hint}" TextAlignment="Center" Margin="0,12,0,18"/>
+     <UniformGrid Columns="2"><Button Tag="reject" Content="거절" Click="BluetoothClick"/>
+      <Button Tag="approve" Background="#125FDB" Foreground="White" Content="등록" Click="BluetoothClick"/></UniformGrid>
+    </StackPanel>
+   </Border>
+  </Grid>
  </Grid>
 </Window>

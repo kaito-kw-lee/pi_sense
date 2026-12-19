@@ -110,15 +110,26 @@ class App:
                              devices=self.inputs.inventory, state=state.snapshot(),
                              radio_error=link.radio.error or link.error, stats=stats, blocked=link.blocked)
 
+    def bluetooth(self, action='status', data=None, local=False):
+        from pairing import combined
+        if action == 'status':
+            return combined(self.radio.snapshot,self.link_status)
+        if action not in ('pair/start','pair/confirm','pair/cancel','connect','disconnect','forget') and not (local and action=='bind'):
+            raise ValueError('Unsupported Bluetooth action')
+        return combined(self.radio.command(action,data),self.link_status)
+
     def run(self):
         from inputs import Inputs
         from blue import Radio
         selector = selectors.SelectSelector()  # sub-ms select timeout for the independent deadline
-        radio = Radio(self.dual)
+        from control import serve_local
+        self.link_status = {}
+        self.radio = radio = Radio(self.dual)
         self.links = Links(selector,self.dual,radio,self.reset)
         self.inputs = Inputs(selector,self)
         for target in (radio.run, self.inputs.watch, self.run_api):
             threading.Thread(target=target,daemon=True).start()
+        threading.Thread(target=serve_local,args=(self,),daemon=True).start()
         next_scan = next_status = next_stats = 0
         stats = {}
         while True:
@@ -129,6 +140,7 @@ class App:
             if now >= next_scan:
                 self.inputs.update()
                 self.links.maintain()
+                self.link_status = self.links.status()
                 next_scan = now+250*MS
             now = time.monotonic_ns()
             if now >= self.engine.next_tick:
