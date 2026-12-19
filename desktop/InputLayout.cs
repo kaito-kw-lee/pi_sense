@@ -1,3 +1,4 @@
+using static PiSense.LocalizationService;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -117,11 +118,12 @@ public partial class MainWindow
         void Extra(Panel panel, string code, string label)
         {
             var button = InputKey(panel, code, label, 88, 34);
+            if (panel == WheelButtons) button.SetBinding(Button.ContentProperty, Current.Bind(label));
             button.Margin = new Thickness(0, 0, 6, 0);
             inputButtons.Add(code, button);
         }
-        Extra(WheelButtons, "WHEEL_LEFT", "← 왼쪽");
-        Extra(WheelButtons, "WHEEL_RIGHT", "오른쪽 →");
+        Extra(WheelButtons, "WHEEL_LEFT", "WheelLeft");
+        Extra(WheelButtons, "WHEEL_RIGHT", "WheelRight");
         Extra(ExtraMouseButtons, "BTN_FORWARD", "Forward");
         Extra(ExtraMouseButtons, "BTN_BACK", "Back");
         Extra(ExtraMouseButtons, "BTN_TASK", "Task");
@@ -148,10 +150,10 @@ public partial class MainWindow
     {
         string target = action switch {
             "CROSS" => "×", "CIRCLE" => "○", "SQUARE" => "□", "TRIANGLE" => "△",
-            "LS_UP" => "왼쪽 스틱 ↑", "LS_DOWN" => "왼쪽 스틱 ↓",
-            "LS_LEFT" => "왼쪽 스틱 ←", "LS_RIGHT" => "왼쪽 스틱 →",
-            "RS_UP" => "오른쪽 스틱 ↑", "RS_DOWN" => "오른쪽 스틱 ↓",
-            "RS_LEFT" => "오른쪽 스틱 ←", "RS_RIGHT" => "오른쪽 스틱 →",
+            "LS_UP" => T("LSUp"), "LS_DOWN" => T("LSDown"),
+            "LS_LEFT" => T("LSLeft"), "LS_RIGHT" => T("LSRight"),
+            "RS_UP" => T("RSUp"), "RS_DOWN" => T("RSDown"),
+            "RS_LEFT" => T("RSLeft"), "RS_RIGHT" => T("RSRight"),
             _ => action
         };
         return $"{code} → {target}";
@@ -164,7 +166,7 @@ public partial class MainWindow
         {
             var action = bindings.GetValueOrDefault(code);
             button.Tag = action == null ? null : "Mapped";
-            string label = action == null ? $"{code} · 미매핑" : MappingLabel(code, action);
+            string label = action == null ? T("Unmapped", code) : MappingLabel(code, action);
             button.ToolTip = label;
             AutomationProperties.SetName(button, label);
         }

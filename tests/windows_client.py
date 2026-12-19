@@ -68,8 +68,11 @@ with tempfile.TemporaryDirectory() as folder:
         (t/'Smoke.csproj').write_text("""<Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework>
 <UseWPF>true</UseWPF><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
-<OutputType>Exe</OutputType></PropertyGroup></Project>""")
+<RootNamespace>PiSense</RootNamespace><OutputType>Exe</OutputType></PropertyGroup></Project>""")
         (t/'Client.cs').write_bytes((ROOT/'desktop'/'Client.cs').read_bytes())
+        (t/'Localization').mkdir()
+        for name in ('LocalizationService.cs', 'Strings.resx'):
+            (t/'Localization'/name).write_bytes((ROOT/'desktop'/'Localization'/name).read_bytes())
         (t/'Program.cs').write_text("""
 using PiSense;
 using var client = new Client("127.0.0.1",Environment.GetEnvironmentVariable("TEST_PIN")!);

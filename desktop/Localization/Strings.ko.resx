@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Controller" xml:space="preserve"><value>컨트롤러</value></data>
+  <data name="Dark" xml:space="preserve"><value>다크 모드</value></data>
+  <data name="Offline" xml:space="preserve"><value>○  오프라인</value></data>
+  <data name="Local" xml:space="preserve"><value>로컬 편집 가능</value></data>
+  <data name="Connection" xml:space="preserve"><value>연결 및 상태</value></data>
+  <data name="Inputs" xml:space="preserve"><value>입력 장치</value></data>
+  <data name="Mapping" xml:space="preserve"><value>버튼 매핑</value></data>
+  <data name="Sticks" xml:space="preserve"><value>스틱 및 감도</value></data>
+  <data name="Bluetooth" xml:space="preserve"><value>블루투스</value></data>
+  <data name="Profile" xml:space="preserve"><value>프로필</value></data>
+  <data name="Read" xml:space="preserve"><value>Pi에서 읽기</value></data>
+  <data name="Write" xml:space="preserve"><value>Pi에 기록</value></data>
+  <data name="Start" xml:space="preserve"><value>시작하려면 Pi를 연결하거나 프로필을 편집하세요.</value></data>
+  <data name="PiConnection" xml:space="preserve"><value>Raspberry Pi 연결</value></data>
+  <data name="EnrollHint" xml:space="preserve"><value>같은 네트워크에 연결하세요. 최초 등록 코드는 Pi에서 sudo pi-sense enroll로 발급합니다.</value></data>
+  <data name="HostLabel" xml:space="preserve"><value>호스트 이름 또는 IPv4</value></data>
+  <data name="CodeLabel" xml:space="preserve"><value>일회용 등록 코드</value></data>
+  <data name="Connect" xml:space="preserve"><value>연결하기</value></data>
+  <data name="Phone" xml:space="preserve"><value>스마트폰</value></data>
+  <data name="Waiting" xml:space="preserve"><value>상태 대기 중</value></data>
+  <data name="ControllerMode" xml:space="preserve"><value>컨트롤러 모드</value></data>
+  <data name="AfterConnect" xml:space="preserve"><value>연결 후 표시</value></data>
+  <data name="ReportWaiting" xml:space="preserve"><value>리포트 대기 중</value></data>
+  <data name="Live" xml:space="preserve"><value>실시간 입력</value></data>
+  <data name="StatsHint" xml:space="preserve"><value>Pi에서 측정한 전송 간격과 복귀 시간을 표시합니다.</value></data>
+  <data name="Keyboard" xml:space="preserve"><value>키보드</value></data>
+  <data name="Mouse" xml:space="preserve"><value>마우스</value></data>
+  <data name="AutoHint" xml:space="preserve"><value>자동 선택은 연결된 장치 중 역할별로 한 대를 사용합니다. 지정한 장치를 분리하면 다시 꽂을 때까지 해당 입력만 중지됩니다.</value></data>
+  <data name="USB" xml:space="preserve"><value>Pi에 연결된 USB 장치</value></data>
+  <data name="NoPi" xml:space="preserve"><value>아직 연결된 Pi가 없습니다.</value></data>
+  <data name="Presets" xml:space="preserve"><value>게임 프리셋</value></data>
+  <data name="SaveNew" xml:space="preserve"><value>＋ 새로 저장</value></data>
+  <data name="SaveNewHint" xml:space="preserve"><value>현재 편집한 설정을 새 프리셋으로 저장</value></data>
+  <data name="Save" xml:space="preserve"><value>저장</value></data>
+  <data name="Undo" xml:space="preserve"><value>변경 취소</value></data>
+  <data name="Manage" xml:space="preserve"><value>관리 ▾</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>복제</value></data>
+  <data name="Rename" xml:space="preserve"><value>이름 변경</value></data>
+  <data name="Delete" xml:space="preserve"><value>삭제</value></data>
+  <data name="Reset" xml:space="preserve"><value>기본값 복원</value></data>
+  <data name="Custom" xml:space="preserve"><value>사용자 설정</value></data>
+  <data name="PresetHint" xml:space="preserve"><value>버튼 매핑과 스틱·감도 설정을 PC에 저장합니다. 게임에 적용하려면 ‘Pi에 기록’을 누르세요.</value></data>
+  <data name="EditMapping" xml:space="preserve"><value>매핑 추가 및 변경</value></data>
+  <data name="CaptureHint" xml:space="preserve"><value>입력을 직접 선택하거나 감지를 누른 뒤 Pi에서 키 또는 마우스 버튼을 누르세요.</value></data>
+  <data name="Detect" xml:space="preserve"><value>감지</value></data>
+  <data name="Assign" xml:space="preserve"><value>지정</value></data>
+  <data name="Layout" xml:space="preserve"><value>등록된 입력</value></data>
+  <data name="Mapped" xml:space="preserve"><value>매핑됨</value></data>
+  <data name="Free" xml:space="preserve"><value>미매핑</value></data>
+  <data name="Wheel" xml:space="preserve"><value>휠 기울이기</value></data>
+  <data name="Extra" xml:space="preserve"><value>추가 마우스 버튼</value></data>
+  <data name="Other" xml:space="preserve"><value>기타 입력</value></data>
+  <data name="Change" xml:space="preserve"><value>변경</value></data>
+  <data name="Cancel" xml:space="preserve"><value>취소</value></data>
+  <data name="Motion" xml:space="preserve"><value>마우스 이동</value></data>
+  <data name="Disabled" xml:space="preserve"><value>사용 안 함</value></data>
+  <data name="Left" xml:space="preserve"><value>왼쪽 스틱</value></data>
+  <data name="Right" xml:space="preserve"><value>오른쪽 스틱</value></data>
+  <data name="NoSkip" xml:space="preserve"><value>데드존 보정 끔</value></data>
+  <data name="Axis" xml:space="preserve"><value>축별 스킵</value></data>
+  <data name="Radial" xml:space="preserve"><value>원형 스킵</value></data>
+  <data name="InvertX" xml:space="preserve"><value>X축 반전</value></data>
+  <data name="InvertY" xml:space="preserve"><value>Y축 반전</value></data>
+  <data name="First" xml:space="preserve"><value>첫 이동부터 감도 적용</value></data>
+  <data name="FirstHint" xml:space="preserve"><value>데드존 보정 시 첫 1카운트에도 X/Y축 감도를 적용합니다.</value></data>
+  <data name="Timing" xml:space="preserve"><value>전송 및 복귀</value></data>
+  <data name="Interval" xml:space="preserve"><value>리포트 주기</value></data>
+  <data name="ReturnMode" xml:space="preserve"><value>복귀 방식</value></data>
+  <data name="Instant" xml:space="preserve"><value>즉시 복귀</value></data>
+  <data name="Timed" xml:space="preserve"><value>시간 지정</value></data>
+  <data name="TimingHint" xml:space="preserve"><value>즉시 복귀는 입력이 없는 첫 주기에 스틱을 중앙으로 돌립니다. 움직임이 끊기면 시간 지정을 선택하고 복귀 시간을 리포트 주기보다 길게 설정하세요. 125 Hz 마우스는 10 ms를 권장합니다.</value></data>
+  <data name="KeyStrength" xml:space="preserve"><value>키 입력 세기</value></data>
+  <data name="Adapter" xml:space="preserve"><value>Bluetooth 어댑터</value></data>
+  <data name="ConnectFirst" xml:space="preserve"><value>먼저 연결 및 상태에서 Pi에 연결하세요.</value></data>
+  <data name="AwaitConnection" xml:space="preserve"><value>연결 대기</value></data>
+  <data name="Generic" xml:space="preserve"><value>범용 게임패드 · Pi Sense</value></data>
+  <data name="Dual" xml:space="preserve"><value>PS5 호환 · Wireless Controller</value></data>
+  <data name="ChangeMode" xml:space="preserve"><value>모드 변경</value></data>
+  <data name="ModeConnect" xml:space="preserve"><value>Pi에 연결하면 모드를 변경할 수 있습니다.</value></data>
+  <data name="PairedPhone" xml:space="preserve"><value>등록된 스마트폰</value></data>
+  <data name="Reconnect" xml:space="preserve"><value>다시 연결</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>연결 해제</value></data>
+  <data name="Forget" xml:space="preserve"><value>등록 해제</value></data>
+  <data name="Pair" xml:space="preserve"><value>새 스마트폰 등록</value></data>
+  <data name="Pairing" xml:space="preserve"><value>스마트폰 등록</value></data>
+  <data name="PairHint" xml:space="preserve"><value>등록을 시작한 뒤 90초 안에 스마트폰의 Bluetooth 목록에서 Pi를 선택하세요.</value></data>
+  <data name="GameProfile" xml:space="preserve"><value>게임별 프로필</value></data>
+  <data name="ProfileName" xml:space="preserve"><value>프로필 이름</value></data>
+  <data name="Open" xml:space="preserve"><value>파일 열기</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>다른 이름으로 저장</value></data>
+  <data name="Defaults" xml:space="preserve"><value>기본값 불러오기</value></data>
+  <data name="FileHint" xml:space="preserve"><value>파일로 복제한 설정은 PC에만 저장됩니다. Pi에 기록을 누르면 다음 부팅에도 적용됩니다.</value></data>
+  <data name="Previous" xml:space="preserve"><value>직전 정상 설정</value></data>
+  <data name="RestoreHint" xml:space="preserve"><value>Pi가 보관 중인 이전 프로필로 즉시 복구합니다. 현재 설정은 다음 복구를 위해 보존됩니다.</value></data>
+  <data name="Restore" xml:space="preserve"><value>이전 버전 복구</value></data>
+  <data name="PairRequest" xml:space="preserve"><value>Bluetooth 연결 요청</value></data>
+  <data name="Reject" xml:space="preserve"><value>거절</value></data>
+  <data name="Accept" xml:space="preserve"><value>등록</value></data>
+  <data name="SensitivityX" xml:space="preserve"><value>X축 감도</value></data>
+  <data name="SensitivityY" xml:space="preserve"><value>Y축 감도</value></data>
+  <data name="Deadzone" xml:space="preserve"><value>데드존 크기</value></data>
+  <data name="ReturnTime" xml:space="preserve"><value>복귀 시간 (ms)</value></data>
+  <data name="Tilt" xml:space="preserve"><value>스틱 기울기</value></data>
+  <data name="LoadErrors" xml:space="preserve"><value>프리셋 {0}개를 읽지 못했습니다. 원본 파일을 확인하세요.</value></data>
+  <data name="UnknownWrite" xml:space="preserve"><value>기록 결과 확인 필요 · Pi에서 다시 읽으세요.</value></data>
+  <data name="Editing" xml:space="preserve"><value>편집 중 · 아직 Pi에 기록되지 않았습니다.</value></data>
+  <data name="Unchanged" xml:space="preserve"><value>기존 설정과 일치합니다.</value></data>
+  <data name="SelectInput" xml:space="preserve"><value>입력 이름을 선택하세요.</value></data>
+  <data name="DetectNow" xml:space="preserve"><value>8초 안에 Pi 키보드나 마우스 버튼을 누르세요.</value></data>
+  <data name="Detected" xml:space="preserve"><value>입력을 감지했습니다. 매핑 대상을 선택하고 지정을 누르세요.</value></data>
+  <data name="Auto" xml:space="preserve"><value>자동 선택</value></data>
+  <data name="InUse" xml:space="preserve"><value>● 사용 중    </value></data>
+  <data name="Idle" xml:space="preserve"><value>○ 대기        </value></data>
+  <data name="Missing" xml:space="preserve"><value>미연결   </value></data>
+  <data name="NoDevices" xml:space="preserve"><value>감지된 USB 키보드와 마우스가 없습니다.</value></data>
+  <data name="BadProfile" xml:space="preserve"><value>프로필 형식을 확인하세요.</value></data>
+  <data name="BadMapping" xml:space="preserve"><value>지원되지 않는 매핑입니다.</value></data>
+  <data name="NumbersOnly" xml:space="preserve"><value>감도와 스틱 설정에는 숫자만 사용할 수 있습니다.</value></data>
+  <data name="Range" xml:space="preserve"><value>설정값이 범위를 벗어납니다.</value></data>
+  <data name="EnterProfile" xml:space="preserve"><value>프로필 이름을 입력하세요.</value></data>
+  <data name="BadTime" xml:space="preserve"><value>복귀 시간을 리포트 주기보다 길게 설정하세요.</value></data>
+  <data name="Discard" xml:space="preserve"><value>PC 프리셋에 저장하지 않았거나 Pi에 기록하지 않은 변경사항이 있습니다. 현재 편집 내용을 버릴까요?</value></data>
+  <data name="SavedFile" xml:space="preserve"><value>PC에 저장했습니다. Pi의 설정은 유지됩니다.</value></data>
+  <data name="Revision" xml:space="preserve"><value>Pi 설정   v</value></data>
+  <data name="Connecting" xml:space="preserve"><value>Pi에 연결하는 중…</value></data>
+  <data name="LoadRemote" xml:space="preserve"><value>현재 편집을 버리고 Pi 설정을 불러올까요? ‘아니요’를 누르면 편집 중인 설정을 유지합니다.</value></data>
+  <data name="ConnectTitle" xml:space="preserve"><value>Pi 연결</value></data>
+  <data name="Kept" xml:space="preserve"><value>연결했습니다. 편집 중인 설정을 유지합니다.</value></data>
+  <data name="ReadDone" xml:space="preserve"><value>Pi의 설정을 읽었습니다.</value></data>
+  <data name="ConnectFailed" xml:space="preserve"><value>연결 실패 · </value></data>
+  <data name="Loaded" xml:space="preserve"><value>활성 설정을 읽었습니다.</value></data>
+  <data name="RestoreQuestion" xml:space="preserve"><value>현재 편집 내용을 버리고 Pi의 직전 설정을 적용할까요?</value></data>
+  <data name="RestoreTitle" xml:space="preserve"><value>설정 복구</value></data>
+  <data name="Writing" xml:space="preserve"><value>Pi에 기록 중…</value></data>
+  <data name="Applied" xml:space="preserve"><value>저장 및 적용 완료 · v</value></data>
+  <data name="Verify" xml:space="preserve"><value>확인 필요 · Pi에서 다시 읽으세요. </value></data>
+  <data name="WriteFailed" xml:space="preserve"><value>기록 실패 · </value></data>
+  <data name="Connected" xml:space="preserve"><value>연결됨</value></data>
+  <data name="Standby" xml:space="preserve"><value>재연결 대기</value></data>
+  <data name="NeedPair" xml:space="preserve"><value>페어링 필요</value></data>
+  <data name="Channels" xml:space="preserve"><value>HID 채널   </value></data>
+  <data name="Extended" xml:space="preserve"><value>확장 리포트  0x31</value></data>
+  <data name="Basic" xml:space="preserve"><value>기본 리포트  0x01</value></data>
+  <data name="Stats" xml:space="preserve"><value>중앙값 / P95 / P99  (ms)      전송 간격  </value></data>
+  <data name="Return" xml:space="preserve"><value>      복귀  </value></data>
+  <data name="InputTime" xml:space="preserve"><value>
+입력 처리  </value></data>
+  <data name="Missed" xml:space="preserve"><value>      누락 틱  </value></data>
+  <data name="Blocked" xml:space="preserve"><value>      전송 대기  </value></data>
+  <data name="Checking" xml:space="preserve"><value>○  연결 확인 중</value></data>
+  <data name="On" xml:space="preserve"><value>켜짐</value></data>
+  <data name="Off" xml:space="preserve"><value>꺼짐</value></data>
+  <data name="CheckVersion" xml:space="preserve"><value>Pi 연결 및 서비스 버전을 확인하세요.</value></data>
+  <data name="Flags" xml:space="preserve"><value>전원 {0}    ·    연결 허용 {1}    ·    검색 허용 {2}</value></data>
+  <data name="NoPhone" xml:space="preserve"><value>등록된 기기 없음</value></data>
+  <data name="Confirming" xml:space="preserve"><value>등록 승인 대기</value></data>
+  <data name="PairWait" xml:space="preserve"><value>등록 대기 중  ·  {0}초</value></data>
+  <data name="ConnectedDot" xml:space="preserve"><value>●  연결됨</value></data>
+  <data name="WaitingPhone" xml:space="preserve"><value>스마트폰 연결 대기</value></data>
+  <data name="PairAgain" xml:space="preserve"><value>스마트폰을 다시 등록하세요.</value></data>
+  <data name="Retry" xml:space="preserve"><value>재연결 중  ·  {0}초</value></data>
+  <data name="BtError" xml:space="preserve"><value>Bluetooth 오류</value></data>
+  <data name="Unpaired" xml:space="preserve"><value>미등록</value></data>
+  <data name="BtChannels" xml:space="preserve"><value>HID 채널  </value></data>
+  <data name="ChoosePhone" xml:space="preserve"><value>스마트폰에서 {0}를 선택한 뒤 등록 요청을 확인하세요.</value></data>
+  <data name="Rejected" xml:space="preserve"><value>등록 요청을 거절했습니다.</value></data>
+  <data name="Timeout" xml:space="preserve"><value>등록 시간이 만료됐습니다.</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>등록을 취소했습니다.</value></data>
+  <data name="PairFailed" xml:space="preserve"><value>등록 실패 · Pi 상태를 확인하세요.</value></data>
+  <data name="Bound" xml:space="preserve"><value>스마트폰 등록을 완료했습니다.</value></data>
+  <data name="RetryHint" xml:space="preserve"><value>연결이 끊기면 60초간 다시 시도합니다. 이후에는 스마트폰에서 등록 기기를 선택하세요.</value></data>
+  <data name="CancelPair" xml:space="preserve"><value>등록 취소</value></data>
+  <data name="NoNumber" xml:space="preserve"><value>인증번호가 없습니다. 기기 정보를 확인하세요.</value></data>
+  <data name="Match" xml:space="preserve"><value>스마트폰에 같은 번호가 표시되는지 확인하세요.</value></data>
+  <data name="ForgetQuestion" xml:space="preserve"><value>{0} 등록과 Bluetooth 본딩을 해제할까요?</value></data>
+  <data name="ReplacePhone" xml:space="preserve"><value>{0} 대신 새 스마트폰으로 입력을 보낼까요?</value></data>
+  <data name="BtDone" xml:space="preserve"><value>Bluetooth 요청을 처리했습니다.</value></data>
+  <data name="CheckingMode" xml:space="preserve"><value>확인 중</value></data>
+  <data name="Removed" xml:space="preserve"><value>스마트폰 등록 해제 완료 · </value></data>
+  <data name="Accepted" xml:space="preserve"><value>모드 변경 요청 접수 · 준비 중</value></data>
+  <data name="Preparing" xml:space="preserve"><value>등록 기기와 Bluetooth 상태 확인 중</value></data>
+  <data name="Restarting" xml:space="preserve"><value>Bluetooth 재시작 및 Pi 재연결 중</value></data>
+  <data name="Rollback" xml:space="preserve"><value>모드 변경 실패 · 이전 설정 복구 중</value></data>
+  <data name="Completed" xml:space="preserve"><value> 적용 완료</value></data>
+  <data name="RolledBack" xml:space="preserve"><value>변경 실패로 이전 모드를 복구했습니다. </value></data>
+  <data name="Recovery" xml:space="preserve"><value>복구 실패 · Pi에서 sudo pi-sense mode </value></data>
+  <data name="CheckAfter" xml:space="preserve"><value> 실행 후 상태를 확인하세요. </value></data>
+  <data name="ModeFailed" xml:space="preserve"><value>모드 변경 실패 · </value></data>
+  <data name="Active" xml:space="preserve"><value>현재 적용 · </value></data>
+  <data name="UpdatePi" xml:space="preserve"><value>Pi 서비스 업데이트 또는 모드 전환 서비스 확인이 필요합니다.</value></data>
+  <data name="FinishPair" xml:space="preserve"><value>스마트폰 등록을 마치거나 취소한 뒤 모드를 변경하세요.</value></data>
+  <data name="CheckRadio" xml:space="preserve"><value>Bluetooth 준비 상태를 확인하세요.</value></data>
+  <data name="ModeWarning" xml:space="preserve"><value>모드를 변경하면 스마트폰을 다시 등록해야 합니다.</value></data>
+  <data name="RemoveOld" xml:space="preserve"><value>Android에서 기존 {0} 등록을 삭제하세요. 준비되면 ‘새 스마트폰 등록’을 누르고 90초 안에 {1}를 선택한 뒤 인증번호를 확인하세요.</value></data>
+  <data name="ModeDone" xml:space="preserve"><value>{0} 적용 완료 · 아래에서 스마트폰을 등록하세요.</value></data>
+  <data name="ForgetChange" xml:space="preserve"><value>등록 해제 및 모드 변경</value></data>
+  <data name="ForgetWarning" xml:space="preserve"><value>등록된 스마트폰
+{0}   {1}
+
+Pi에서 이 기기의 연결을 끊고 등록을 해제합니다. 모드 복구 시에도 등록 정보는 복원되지 않습니다.
+
+</value></data>
+  <data name="RestartWarning" xml:space="preserve"><value>Bluetooth 서비스를 재시작한 뒤 Windows 앱이 Pi에 다시 연결됩니다. 매핑과 프리셋은 유지됩니다.</value></data>
+  <data name="ForgetAndroid" xml:space="preserve"><value>
+
+Android에서도 기존 등록을 삭제한 뒤 스마트폰을 다시 등록하세요.</value></data>
+  <data name="ModeTitle" xml:space="preserve"><value>컨트롤러 모드 변경</value></data>
+  <data name="Requesting" xml:space="preserve"><value>모드 변경 요청 중…</value></data>
+  <data name="Already" xml:space="preserve"><value>이미 적용된 모드입니다.</value></data>
+  <data name="RequestAccepted" xml:space="preserve"><value>변경 요청 접수 · Pi 재연결 및 적용 결과 확인 중</value></data>
+  <data name="NoReply" xml:space="preserve"><value>요청 응답을 받지 못했습니다. Pi의 적용 결과를 확인합니다.</value></data>
+  <data name="Reconnecting" xml:space="preserve"><value>○  Pi 재연결 중</value></data>
+  <data name="CheckResult" xml:space="preserve"><value>전환 결과 확인 필요 · ‘연결 및 상태’에서 다시 연결하세요. 복구가 필요하면 Pi에서 sudo pi-sense status로 확인 후 sudo pi-sense mode {0} 실행</value></data>
+  <data name="ModeError" xml:space="preserve"><value>모드 변경 · </value></data>
+  <data name="WheelLeft" xml:space="preserve"><value>← 왼쪽</value></data>
+  <data name="WheelRight" xml:space="preserve"><value>오른쪽 →</value></data>
+  <data name="LSUp" xml:space="preserve"><value>왼쪽 스틱 ↑</value></data>
+  <data name="LSDown" xml:space="preserve"><value>왼쪽 스틱 ↓</value></data>
+  <data name="LSLeft" xml:space="preserve"><value>왼쪽 스틱 ←</value></data>
+  <data name="LSRight" xml:space="preserve"><value>왼쪽 스틱 →</value></data>
+  <data name="RSUp" xml:space="preserve"><value>오른쪽 스틱 ↑</value></data>
+  <data name="RSDown" xml:space="preserve"><value>오른쪽 스틱 ↓</value></data>
+  <data name="RSLeft" xml:space="preserve"><value>오른쪽 스틱 ←</value></data>
+  <data name="RSRight" xml:space="preserve"><value>오른쪽 스틱 →</value></data>
+  <data name="Unmapped" xml:space="preserve"><value>{0} · 미매핑</value></data>
+  <data name="Override" xml:space="preserve"><value> · 사용자 수정됨</value></data>
+  <data name="Changed" xml:space="preserve"><value> · 변경사항 있음</value></data>
+  <data name="CanSave" xml:space="preserve"><value> · 새로 저장 가능</value></data>
+  <data name="Pending" xml:space="preserve"><value> · Pi 미기록</value></data>
+  <data name="PresetLoaded" xml:space="preserve"><value>프리셋을 불러왔습니다. 적용하려면 ‘Pi에 기록’을 누르세요.</value></data>
+  <data name="SaveQuestion" xml:space="preserve"><value>변경한 매핑과 감도를 PC에 저장할까요?
+예 — 저장 후 전환
+아니요 — 변경을 버리고 전환
+취소 — 계속 편집</value></data>
+  <data name="Switch" xml:space="preserve"><value>게임 프리셋 전환</value></data>
+  <data name="OK" xml:space="preserve"><value>확인</value></data>
+  <data name="PresetName" xml:space="preserve"><value>프리셋 이름</value></data>
+  <data name="EnterName" xml:space="preserve"><value>프리셋 이름을 입력하세요.</value></data>
+  <data name="Taken" xml:space="preserve"><value>이미 사용 중인 이름입니다.</value></data>
+  <data name="SavePreset" xml:space="preserve"><value>새 프리셋 저장</value></data>
+  <data name="SavedPreset" xml:space="preserve"><value>프리셋을 PC에 저장했습니다.</value></data>
+  <data name="NotWritten" xml:space="preserve"><value> Pi에는 아직 기록되지 않았습니다.</value></data>
+  <data name="RevertQuestion" xml:space="preserve"><value>선택한 프리셋의 매핑과 감도로 되돌릴까요?</value></data>
+  <data name="ResetQuestion" xml:space="preserve"><value>‘{0}’ 프리셋을 기본값으로 복원하시겠습니까?
+
+저장한 수정 설정과 현재 편집 중인 변경사항이 삭제되고 최초 제공 설정으로 돌아갑니다.</value></data>
+  <data name="ResetDone" xml:space="preserve"><value>프리셋을 기본값으로 복원했습니다.</value></data>
+  <data name="ApplyHint" xml:space="preserve"><value> 적용하려면 ‘Pi에 기록’을 누르세요.</value></data>
+  <data name="DuplicateTitle" xml:space="preserve"><value>저장된 프리셋 복제</value></data>
+  <data name="Copy" xml:space="preserve"><value> - 복사본</value></data>
+  <data name="RenameTitle" xml:space="preserve"><value>프리셋 이름 변경</value></data>
+  <data name="Renamed" xml:space="preserve"><value>PC 프리셋 이름을 변경했습니다.</value></data>
+  <data name="DeleteQuestion" xml:space="preserve"><value>‘{0}’ 프리셋을 PC에서 삭제할까요? 현재 편집 내용은 유지됩니다.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>프리셋 삭제</value></data>
+  <data name="Deleted" xml:space="preserve"><value>PC에서 프리셋을 삭제했습니다. Pi 설정은 유지됩니다.</value></data>
+  <data name="BuiltIn" xml:space="preserve"><value>기본 제공</value></data>
+  <data name="Mine" xml:space="preserve"><value>내 프리셋</value></data>
+  <data name="BadDefault" xml:space="preserve"><value>기본 프리셋 ID 오류</value></data>
+  <data name="BadPreset" xml:space="preserve"><value>지원하지 않는 프리셋 형식입니다.</value></data>
+  <data name="NameLength" xml:space="preserve"><value>프리셋 이름을 1~64자로 입력하세요.</value></data>
+  <data name="DuplicateName" xml:space="preserve"><value>이미 사용 중인 프리셋 이름입니다.</value></data>
+  <data name="BadId" xml:space="preserve"><value>프리셋 ID 오류</value></data>
+  <data name="BadName" xml:space="preserve"><value>기본 프리셋 이름 오류</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>수정할 수 없는 프리셋입니다.</value></data>
+  <data name="NoDefault" xml:space="preserve"><value>복원할 기본 프리셋이 없습니다.</value></data>
+  <data name="CannotDelete" xml:space="preserve"><value>삭제할 수 없는 프리셋입니다.</value></data>
+  <data name="EnterHost" xml:space="preserve"><value>Pi의 IP 주소 또는 호스트 이름을 입력하세요.</value></data>
+  <data name="Fingerprint" xml:space="preserve"><value>Pi 터미널의 SHA-256 지문이 아래와 정확히 일치하나요?
+
+</value></data>
+  <data name="VerifyCert" xml:space="preserve"><value>Pi 인증서 확인</value></data>
+  <data name="CertCancelled" xml:space="preserve"><value>인증서 확인을 취소했습니다.</value></data>
+  <data name="FirstConnect" xml:space="preserve"><value>처음 연결할 때는 Pi에서 sudo pi-sense enroll을 실행하고 등록 코드를 입력하세요.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>언어 설정을 저장할 수 없습니다.</value></data>
+  <data name="Zenless" xml:space="preserve"><value>젠레스 존 제로</value></data>
+</root>

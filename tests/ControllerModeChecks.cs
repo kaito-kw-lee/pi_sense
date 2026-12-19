@@ -1,3 +1,4 @@
+using static PiSense.LocalizationService;
 using System.IO;
 using System.Text.Json.Nodes;
 using System.Windows;
@@ -41,10 +42,10 @@ public partial class MainWindow
         r["mode"] = "generic";
         job["state"] = "rolled_back";
         RenderRadio(r);
-        Check(GenericOption.IsChecked == true && ModeHint.Text.Contains("복구") && BtPair.IsEnabled, "recovery");
+        Check(GenericOption.IsChecked == true && ModeHint.Text.Contains(T("RolledBack")) && BtPair.IsEnabled, "recovery");
         Check(JsonNode.DeepEquals(edited,Config()) && dirty && presetDirty, "preserve unsaved settings");
         RenderRadio(null);
         LoadConfig(original);
-        Notice.Text = "시작하려면 Pi를 연결하거나 프로필을 편집하세요.";
+        Notice.Text = T("Start");
     }
 }

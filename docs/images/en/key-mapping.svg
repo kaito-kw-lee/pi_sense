@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 510" width="1080" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">Default FPS controls</title>
+  <desc id="desc">WASD controls the left stick and the mouse controls the right stick. Space, C, R and E map to the bottom, right, left and top face buttons. Mouse clicks map to R2 and L2.</desc>
+  <style>
+    text{font-family:'Segoe UI','Malgun Gothic',sans-serif;fill:#162b49;font-weight:600;font-size:24px}
+    .section{font-size:26px;font-weight:700}
+    .key{fill:#fff;stroke:#c7d6ee;stroke-width:2}
+    .accent{fill:#115bda;font-weight:700}
+    .label{font-size:21px;fill:#475e7d}
+    .wire{fill:none;stroke:#89aae0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .symbol{stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <rect width="1080" height="510" rx="26" fill="#f2f6fd"/>
+  <g fill="white">
+    <rect x="24" y="24" width="508" height="220" rx="18"/>
+    <rect x="24" y="260" width="508" height="226" rx="18"/>
+    <rect x="548" y="24" width="508" height="462" rx="18"/>
+  </g>
+  <text class="section" x="52" y="69">Left stick</text>
+  <text class="section" x="52" y="305">Face buttons</text>
+  <text class="section" x="578" y="69">Mouse</text>
+  <g class="wire">
+    <path d="M255 153h52l-9-9m9 9-9 9M241 377h66l-9-9m9 9-9 9"/>
+    <circle cx="409" cy="153" r="50" fill="#f2f6fd"/>
+  </g>
+  <g fill="#1665ff">
+    <circle cx="409" cy="153" r="25"/>
+    <path d="M409 84l-8 10h16zM409 222l-8-10h16zM340 153l10-8v16zM478 153l-10-8v16z"/>
+    <circle cx="409" cy="327" r="23"/><circle cx="409" cy="427" r="23"/>
+    <circle cx="359" cy="377" r="23"/><circle cx="459" cy="377" r="23"/>
+  </g>
+  <g class="symbol">
+    <path d="M409 316l-12 21h24zM400 418l18 18m0-18-18 18"/>
+    <circle cx="459" cy="377" r="11"/><rect x="349" y="367" width="20" height="20"/>
+  </g>
+  <g class="key">
+    <rect x="115" y="89" width="54" height="54" rx="10"/>
+    <rect x="51" y="153" width="54" height="54" rx="10"/>
+    <rect x="115" y="153" width="54" height="54" rx="10"/>
+    <rect x="179" y="153" width="54" height="54" rx="10"/>
+    <rect x="115" y="306" width="54" height="42" rx="9"/>
+    <rect x="51" y="356" width="54" height="42" rx="9"/>
+    <rect x="179" y="356" width="54" height="42" rx="9"/>
+    <rect x="90" y="406" width="104" height="42" rx="9"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="142" y="125">W</text><text x="78" y="189">A</text>
+    <text x="142" y="189">S</text><text x="206" y="189">D</text>
+    <text x="142" y="335">E</text><text x="78" y="385">R</text>
+    <text x="206" y="385">C</text><text x="142" y="435">Space</text>
+  </g>
+  <g class="wire">
+    <rect x="715" y="102" width="174" height="249" rx="85" fill="#f2f6fd"/>
+    <path d="M715 212h174M802 102v110M757 171h-72M847 171h72M802 192v71h117"/>
+  </g>
+  <g fill="#1665ff">
+    <rect x="792" y="133" width="20" height="59" rx="10"/>
+    <circle cx="757" cy="171" r="6"/><circle cx="847" cy="171" r="6"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="632" y="158" class="label">Left click</text><text x="632" y="191" class="accent">R2</text>
+    <text x="972" y="158" class="label">Right click</text><text x="972" y="191" class="accent">L2</text>
+    <text x="972" y="253" class="label">Middle click</text><text x="972" y="286" class="accent">R3</text>
+    <text x="802" y="409" class="accent">Move mouse → Right stick</text>
+    <text x="802" y="449" class="label">Left Shift → Left stick click (L3)</text>
+  </g>
+</svg>

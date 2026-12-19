@@ -1,3 +1,4 @@
+using static PiSense.LocalizationService;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -33,16 +34,20 @@ public partial class MainWindow : Window
     JsonArray available=new();
     record Device(string Id,string Label);
 
-    public MainWindow() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PiSense", "Presets")) {}
-    internal MainWindow(string presetDirectory)
+    public MainWindow() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PiSense", "Presets"), null) {}
+    internal MainWindow(string presetDirectory, string? testLanguage = null)
     {
+        settingsPath = Path.Combine(Path.GetDirectoryName(presetDirectory)!, "settings.json");
+        Current.Select(testLanguage ?? AppSettings.Read(settingsPath));
         InitializeComponent();
+        ApplyFont();
+        LanguageChoice.SelectedValue = Current.Code;
         Nav.SelectedIndex=0;
-        SliderRow(MouseSliders,"sx","X축 감도",0.01,100,0.01);
-        SliderRow(MouseSliders,"sy","Y축 감도",0.01,100,0.01);
-        SliderRow(MouseSliders,"deadzone","데드존 크기",0,127,1);
-        SliderRow(TimerSliders,"return_ms","복귀 시간 (ms)",5,10,1);
-        SliderRow(KeySliders,"strength","스틱 기울기",1,128,1);
+        SliderRow(MouseSliders,"sx","SensitivityX",0.01,100,0.01);
+        SliderRow(MouseSliders,"sy","SensitivityY",0.01,100,0.01);
+        SliderRow(MouseSliders,"deadzone","Deadzone",0,127,1);
+        SliderRow(TimerSliders,"return_ms","ReturnTime",5,10,1);
+        SliderRow(KeySliders,"strength","Tilt",1,128,1);
         SliderRow(KeySliders,"l2","L2",1,255,1);
         SliderRow(KeySliders,"r2","R2",1,255,1);
         ActionChoice.ItemsSource=Actions;
@@ -68,12 +73,12 @@ public partial class MainWindow : Window
         LoadConfig(Defaults());
         piBaseline=EditorProfile();
         if(loadErrors.Count>0){
-            Notice.Text=$"프리셋 {loadErrors.Count}개를 읽지 못했습니다. 원본 파일을 확인하세요.";
+            ShowNotice(() => T("LoadErrors", loadErrors.Count));
             PresetStatus.ToolTip=string.Join("\n",loadErrors);
         }
         timer.Tick+=async(_,_)=>await Poll();
         Closed+=(_,_)=>{timer.Stop();pi?.Dispose();};
-        Closing+=(_,e)=>{if(!Discard())e.Cancel=true;};
+        if (testLanguage == null) Closing+=(_,e)=>{if(!Discard())e.Cancel=true;};
     }
 
     static JsonObject Defaults()=>JsonNode.Parse(Assembly.GetExecutingAssembly().GetManifestResourceStream("DefaultProfile")!)!.AsObject();
@@ -86,7 +91,7 @@ public partial class MainWindow : Window
         if(!JsonNode.DeepEquals(p,Config()))throw new InvalidDataException("Profile roundtrip failed");
         for(int i=0;i<=Pages.Children.Count;i++){
             if(i==2)PresetChoice.SelectedIndex=0;
-            if(i==3){LoadConfig(p);Notice.Text="시작하려면 Pi를 연결하거나 프로필을 편집하세요.";}
+            if(i==3){LoadConfig(p);ShowNotice(() => T("Start"));}
             Nav.SelectedIndex=i==Pages.Children.Count?4:i;
             if(i==4 || i==Pages.Children.Count){
                 // Offline UI fixture. No network request or real pairing.
@@ -101,6 +106,9 @@ public partial class MainWindow : Window
                 if((BtOverlay.Visibility==Visibility.Visible)!=(i!=4))throw new InvalidDataException("Pairing prompt");
             }
             CapturePage($"screen-{i}",size);
+            DarkMode.IsChecked=true; DarkClick(DarkMode,new RoutedEventArgs());
+            CapturePage($"compact-{i}",new Size(960,660));
+            DarkMode.IsChecked=false; DarkClick(DarkMode,new RoutedEventArgs());
             if(i==2){
                 Scroll.ScrollToBottom();
                 CapturePage("inputs",size);
@@ -127,14 +135,16 @@ public partial class MainWindow : Window
         if(Pages==null || Nav.SelectedIndex<0)return;
         InputMenu.IsOpen=false;
         for(int i=0;i<Pages.Children.Count;i++)Pages.Children[i].Visibility=i==Nav.SelectedIndex?Visibility.Visible:Visibility.Collapsed;
-        Heading.Text=((ListBoxItem)Nav.SelectedItem).Content.ToString();
         Scroll.ScrollToTop();
     }
 
     void SliderRow(Panel panel,string field,string title,double min,double max,double step)
     {
         var row=new DockPanel{Margin=new Thickness(0,6,0,0)};
-        row.Children.Add(new TextBlock{Text=title,Width=150});
+        var label = new TextBlock { Width = 150 };
+        if (title is "L2" or "R2") label.Text = title;
+        else label.SetBinding(TextBlock.TextProperty, Current.Bind(title));
+        row.Children.Add(label);
         var box=new TextBox{Width=74,TextAlignment=TextAlignment.Center};
         DockPanel.SetDock(box,Dock.Right);row.Children.Add(box);
         var s=sliders[field]=new Slider{Minimum=min,Maximum=max,IsSnapToTickEnabled=true,TickFrequency=step,
@@ -179,22 +189,22 @@ public partial class MainWindow : Window
     {
         if(loading)return;
         UpdateChangeState();
-        Notice.Text=uncertain?"기록 결과 확인 필요 · Pi에서 다시 읽으세요.":
-            dirty?"편집 중 · 아직 Pi에 기록되지 않았습니다.":"기존 설정과 일치합니다.";
+        ShowNotice(() => uncertain?T("UnknownWrite"):
+            dirty?T("Editing"):T("Unchanged"));
     }
     void Assign(object sender,RoutedEventArgs e)
     {
         string key=KeyChoice.Text.Trim().ToUpperInvariant();
-        if(!(key.StartsWith("KEY_")||key.StartsWith("BTN_")||key.StartsWith("WHEEL_"))){Notice.Text="입력 이름을 선택하세요.";return;}
+        if(!(key.StartsWith("KEY_")||key.StartsWith("BTN_")||key.StartsWith("WHEEL_"))){ShowNotice(() => T("SelectInput"));return;}
         bindings[key]=(string)ActionChoice.SelectedItem;RenderBindings();Edited(sender,e);
     }
     async void CaptureClick(object sender,RoutedEventArgs e)
     {
         if(pi==null)return;
         Capture.IsEnabled=false;
-        Notice.Text="8초 안에 Pi 키보드나 마우스 버튼을 누르세요.";
-        try{KeyChoice.Text=Text((await pi.Send("capture",new{}))["key"]);Notice.Text="입력을 감지했습니다. 매핑 대상을 선택하고 지정을 누르세요.";}
-        catch(Exception ex){Notice.Text=ex.Message;}
+        ShowNotice(() => T("DetectNow"));
+        try{KeyChoice.Text=Text((await pi.Send("capture",new{}))["key"]);ShowNotice(() => T("Detected"));}
+        catch(Exception ex){ShowNotice(() => ex.Message);}
         finally{Capture.IsEnabled=pi!=null;}
     }
 
@@ -204,19 +214,19 @@ public partial class MainWindow : Window
         var lines=new List<string>();
         foreach(var (box,role,selected) in new[]{(Keyboard,"keyboard",keyboard),(Pointer,"pointer",pointer)})
         {
-            var list=new List<Device>{new("","자동 선택")};
+            var list=new List<Device>{new("",T("Auto"))};
             foreach(var d in available)
             {
                 if(!d!["roles"]!.AsArray().Any(r=>Text(r)==role))continue;
                 string id=Text(d["id"]),name=Text(d["name"]);
                 list.Add(new(id,name+"   ·   "+id));
                 bool used=d["active"]!.AsArray().Any(x=>Text(x)==role);
-                lines.Add((used?"● 사용 중    ":"○ 대기        ")+name+"    "+role);
+                lines.Add((used?T("InUse"):T("Idle"))+name+"    "+T(role=="keyboard"?"Keyboard":"Mouse"));
             }
-            if(!list.Any(d=>d.Id==selected))list.Add(new(selected,"미연결   "+selected));
+            if(!list.Any(d=>d.Id==selected))list.Add(new(selected,T("Missing")+selected));
             box.ItemsSource=list;box.SelectedValue=selected;
         }
-        Devices.Text=lines.Count==0?"감지된 USB 키보드와 마우스가 없습니다.":string.Join("\n\n",lines);
+        Devices.Text=lines.Count==0?T("NoDevices"):string.Join("\n\n",lines);
         loading=old;
     }
 
@@ -227,21 +237,21 @@ public partial class MainWindow : Window
         var defaults=Defaults();
         GamePreset.UpgradeMouseSettings(p);
         if(p["schema"]?.GetValue<int>()!=1 || p.Count!=defaults.Count || !defaults.All(k=>p.ContainsKey(k.Key)))
-            throw new InvalidDataException("프로필 형식을 확인하세요.");
+            throw new InvalidDataException(T("BadProfile"));
         var actionMap=p["bindings"]!.Deserialize<Dictionary<string,string>>()!;
         if(actionMap.Count>512 || actionMap.Values.Any(a=>!Actions.Contains(a)) ||
            actionMap.Keys.Any(k=>!(k.StartsWith("KEY_")||k.StartsWith("BTN_")||k.StartsWith("WHEEL_"))))
-            throw new InvalidDataException("지원되지 않는 매핑입니다.");
+            throw new InvalidDataException(T("BadMapping"));
         int tick=Array.IndexOf(Ticks,p["tick_ms"]!.GetValue<int>()),stick=Array.IndexOf(Sticks,Text(p["stick"])),curve=Array.IndexOf(Curves,Text(p["mode"]));
         if(sliders.Keys.Any(key=>p[key]?.GetValueKind()!=JsonValueKind.Number))
-            throw new InvalidDataException("감도와 스틱 설정에는 숫자만 사용할 수 있습니다.");
+            throw new InvalidDataException(T("NumbersOnly"));
         var values=sliders.ToDictionary(x=>x.Key,x=>double.Parse(Text(p[x.Key]),CultureInfo.InvariantCulture));
         bool ix=p["invert_x"]!.GetValue<bool>(),iy=p["invert_y"]!.GetValue<bool>();
         bool firstCount=p["first_count"]!.GetValue<bool>(),instant=p["instant_return"]!.GetValue<bool>();
         if(tick<0||stick<0||curve<0||(!instant && values["return_ms"]<=Ticks[tick])||
            values.Any(v=>!double.IsFinite(v.Value)||v.Value<sliders[v.Key].Minimum||v.Value>sliders[v.Key].Maximum||
                 (v.Key is not ("sx" or "sy") && v.Value!=Math.Round(v.Value))))
-            throw new InvalidDataException("설정값이 범위를 벗어납니다.");
+            throw new InvalidDataException(T("Range"));
         return new(actionMap,tick,stick,curve,values,ix,iy,firstCount,instant);
     }
 
@@ -267,8 +277,8 @@ public partial class MainWindow : Window
 
     JsonObject Config()
     {
-        if(string.IsNullOrWhiteSpace(ProfileName.Text))throw new InvalidDataException("프로필 이름을 입력하세요.");
-        if(ReturnMode.SelectedIndex==1 && sliders["return_ms"].Value<=Ticks[Tick.SelectedIndex])throw new InvalidDataException("복귀 시간을 리포트 주기보다 길게 설정하세요.");
+        if(string.IsNullOrWhiteSpace(ProfileName.Text))throw new InvalidDataException(T("EnterProfile"));
+        if(ReturnMode.SelectedIndex==1 && sliders["return_ms"].Value<=Ticks[Tick.SelectedIndex])throw new InvalidDataException(T("BadTime"));
         return EditorProfile();
     }
 
@@ -285,7 +295,7 @@ public partial class MainWindow : Window
         return p;
     }
     bool Discard()=>!(dirty||presetDirty) || MessageBox.Show(this,
-        "PC 프리셋에 저장하지 않았거나 Pi에 기록하지 않은 변경사항이 있습니다. 현재 편집 내용을 버릴까요?",
+        T("Discard"),
         "Pi Sense",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
     void DefaultClick(object sender,RoutedEventArgs e){if(Discard()){LoadConfig(Defaults());Edited(sender,e);}}
     void OpenClick(object sender,RoutedEventArgs e)
@@ -293,14 +303,14 @@ public partial class MainWindow : Window
         var f=new OpenFileDialog{Filter="Pi Sense (*.json)|*.json"};
         if(!Discard()||f.ShowDialog()!=true)return;
         try{LoadConfig(JsonNode.Parse(File.ReadAllText(f.FileName))!.AsObject());Edited(sender,e);}
-        catch(Exception ex){Notice.Text=ex.Message;}
+        catch(Exception ex){ShowNotice(() => ex.Message);}
     }
     void SaveClick(object sender,RoutedEventArgs e)
     {
         var f=new SaveFileDialog{Filter="Pi Sense (*.json)|*.json",FileName="PiSense.json"};
         if(f.ShowDialog()!=true)return;
-        try{File.WriteAllText(f.FileName,Config().ToJsonString(new JsonSerializerOptions{WriteIndented=true}));Notice.Text="PC에 저장했습니다. Pi의 설정은 유지됩니다.";}
-        catch(Exception ex){Notice.Text=ex.Message;}
+        try{File.WriteAllText(f.FileName,Config().ToJsonString(new JsonSerializerOptions{WriteIndented=true}));ShowNotice(() => T("SavedFile"));}
+        catch(Exception ex){ShowNotice(() => ex.Message);}
     }
     void Enable(bool active)
     {
@@ -316,7 +326,8 @@ public partial class MainWindow : Window
         UpdateChangeState();
         revision=data["revision"]!.GetValue<long>();uncertain=false;
         if(data["keys"] is JsonArray keys)KeyChoice.ItemsSource=keys.Select(Text).ToArray();
-        Revision.Text="Pi 설정   v"+revision+"    "+Text(data["source"]);
+        revisionSource = "    "+Text(data["source"]);
+        Revision.Text=T("Revision")+revision+revisionSource;
     }
 
     async void ConnectClick(object sender,RoutedEventArgs e)
@@ -325,13 +336,13 @@ public partial class MainWindow : Window
         Client? client=null;
         try
         {
-            Notice.Text="Pi에 연결하는 중…";
+            ShowNotice(() => T("Connecting"));
             client=await Client.Connect(Host.Text.Trim(),Code.Password.Trim(),this);
             Code.Clear();
             var data=await client.Send("profile");
             if(!(dirty||presetDirty) || MessageBox.Show(this,
-                "현재 편집을 버리고 Pi 설정을 불러올까요? ‘아니요’를 누르면 편집 중인 설정을 유지합니다.",
-                "Pi 연결",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes) Received(data);
+                T("LoadRemote"),
+                T("ConnectTitle"),MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes) Received(data);
             else{
                 var remote=data["profile"]!.AsObject();
                 GamePreset.UpgradeMouseSettings(remote);
@@ -342,28 +353,30 @@ public partial class MainWindow : Window
                 UpdateChangeState();
                 revision=data["revision"]!.GetValue<long>();
                 KeyChoice.ItemsSource=data["keys"]!.AsArray().Select(Text).ToArray();
-                Revision.Text="Pi 설정   v"+revision;
+                revisionSource = "";
+                Revision.Text=T("Revision")+revision;
                 uncertain=false;
             }
+            lastStatus=null;
             RenderRadio(null);pi?.Dispose();pi=client;client=null;
             Online.Text="●  "+pi.Host;
-            Notice.Text=dirty?"연결했습니다. 편집 중인 설정을 유지합니다.":"Pi의 설정을 읽었습니다.";
+            ShowNotice(() => dirty?T("Kept"):T("ReadDone"));
             errors=0;
         }
-        catch(Exception ex){Notice.Text="연결 실패 · "+ex.Message;}
+        catch(Exception ex){ShowNotice(() => T("ConnectFailed")+ex.Message);}
         finally{client?.Dispose();Enable(true);if(pi!=null)timer.Start();}
     }
     async void ReloadClick(object sender,RoutedEventArgs e)
     {
         if(pi==null||!Discard())return;
         Enable(false);
-        try{Received(await pi.Send("profile"));Notice.Text="활성 설정을 읽었습니다.";}
-        catch(Exception ex){Notice.Text=ex.Message;}
+        try{Received(await pi.Send("profile"));ShowNotice(() => T("Loaded"));}
+        catch(Exception ex){ShowNotice(() => ex.Message);}
         finally{Enable(true);}
     }
     async void RestoreClick(object sender,RoutedEventArgs e)
     {
-        if(MessageBox.Show(this,"현재 편집 내용을 버리고 Pi의 직전 설정을 적용할까요?","설정 복구",MessageBoxButton.YesNo)==MessageBoxResult.Yes)await Commit(true);
+        if(MessageBox.Show(this,T("RestoreQuestion"),T("RestoreTitle"),MessageBoxButton.YesNo)==MessageBoxResult.Yes)await Commit(true);
     }
     async void WriteClick(object sender,RoutedEventArgs e)=>await Commit(false);
     async Task Commit(bool restore)
@@ -374,15 +387,27 @@ public partial class MainWindow : Window
         try{
             var data=new JsonObject{["revision"]=revision};
             if(!restore)data["profile"]=Config();
-            Notice.Text="Pi에 기록 중…"; sent=true;
+            ShowNotice(() => T("Writing")); sent=true;
             Received(await pi.Send(restore?"restore":"profile",data),keepPreset:!restore);
-            Notice.Text="저장 및 적용 완료 · v"+revision;
+            ShowNotice(() => T("Applied")+revision);
         }
         catch(Exception ex){
             uncertain=sent && ex is not InvalidOperationException;
-            Notice.Text=(uncertain?"확인 필요 · Pi에서 다시 읽으세요. ":"기록 실패 · ")+ex.Message;
+            ShowNotice(() => (uncertain?T("Verify"):T("WriteFailed"))+ex.Message);
         }
         finally{Enable(true);}
+    }
+    void ShowStatus(JsonObject s)
+    {
+        Phone.Text=s["radio"]==null
+            ? (s["connected"]!.GetValue<bool>()?T("Connected"):s["bonded"]!.GetValue<bool>()?T("Standby"):T("NeedPair"))
+            : BtState.Text;
+        Channel.Text=Text(s["radio_error"]).Length>0?Text(s["radio_error"]):T("Channels")+s["channels"]!.AsArray().Count+" / 2";
+        Mode.Text=ModeLabel(Text(s["mode"]));
+        Report.Text=s["extended"]!.GetValue<bool>()?T("Extended"):T("Basic");
+        var stats=s["stats"]!;
+        string Times(string k)=>stats[k]!.AsArray().Count==0?"—":string.Join(" / ",stats[k]!.AsArray().Select(Text));
+        Stats.Text=T("Stats")+Times("interval")+T("Return")+Times("return")+T("InputTime")+Times("input")+T("Missed")+stats["missed"]+T("Blocked")+s["blocked"];
     }
     async Task Poll()
     {
@@ -395,12 +420,8 @@ public partial class MainWindow : Window
             Online.Text="●  "+pi.Host;
             errors=0;
             RenderRadio(s["radio"] as JsonObject);
-            Phone.Text=s["radio"]==null
-                ? (s["connected"]!.GetValue<bool>()?"연결됨":s["bonded"]!.GetValue<bool>()?"재연결 대기":"페어링 필요")
-                : BtState.Text;
-            Channel.Text=Text(s["radio_error"]).Length>0?Text(s["radio_error"]):"HID 채널   "+s["channels"]!.AsArray().Count+" / 2";
-            Mode.Text=ModeLabel(Text(s["mode"]));
-            Report.Text=s["extended"]!.GetValue<bool>()?"확장 리포트  0x31":"기본 리포트  0x01";
+            ShowStatus(s);
+            lastStatus=s;
             string json=s["devices"]!.ToJsonString();
             if(json!=devices){
                 devices=json;available=s["devices"]!.AsArray();
@@ -413,11 +434,9 @@ public partial class MainWindow : Window
             var t=state["triggers"]!.AsArray(); Trig.Text=$"L2   {t[0]}      R2   {t[1]}";
             int hat=state["hat"]!.GetValue<int>();
             Pressed.Text=(hat<8?"↑↗→↘↓↙←↖"[hat]+"  ":"")+string.Join(" · ",state["buttons"]!.AsArray().Select(Text));
-            var stats=s["stats"]!;
-            string Times(string k)=>stats[k]!.AsArray().Count==0?"—":string.Join(" / ",stats[k]!.AsArray().Select(Text));
-            Stats.Text="중앙값 / P95 / P99  (ms)      전송 간격  "+Times("interval")+"      복귀  "+Times("return")+"\n입력 처리  "+Times("input")+"      누락 틱  "+stats["missed"]+"      전송 대기  "+s["blocked"];
+
         }
-        catch(Exception){if(++errors>=2){Online.Text="○  연결 확인 중";RenderRadio(null);}}
+        catch(Exception){if(++errors>=2){Online.Text=T("Checking");RenderRadio(null);}}
         finally{polling=false;}
     }
     void DarkClick(object sender,RoutedEventArgs e)

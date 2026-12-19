@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640" role="img" aria-labelledby="title desc">
+  <title id="title">How Pi Sense works</title>
+  <desc id="desc">Dashed lines show settings sent from Windows. Solid lines show USB input converted to Bluetooth gamepad reports for Android.</desc>
+  <style>
+    text{font-family:'Segoe UI','Malgun Gothic',sans-serif;font-size:26px;font-weight:700;fill:#14294b}
+    .sub{font-size:22px;font-weight:500;fill:#415976}
+    .label{font-size:24px;fill:#115bd4}
+    .icon,.flow{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
+    .icon{stroke:#1665ff}
+    .flow{stroke:#1665ff;stroke-width:5}
+    .setup{stroke:#546d90;stroke-dasharray:9 11}
+  </style>
+  <rect width="900" height="640" rx="26" fill="#f2f6fd"/>
+  <g fill="#fff" stroke="#d6e2f6" stroke-width="2">
+    <rect x="24" y="24" width="404" height="120" rx="20"/>
+    <rect x="472" y="24" width="404" height="120" rx="20"/>
+    <rect x="142" y="502" width="616" height="114" rx="20"/>
+  </g>
+  <g class="icon">
+    <rect x="54" y="59" width="60" height="41" rx="5"/>
+    <path d="M84 100v10m-19 0h38M67 73h34M67 86h34M79 69v8M92 82v8"/>
+    <rect x="495" y="63" width="59" height="42" rx="6"/>
+    <path d="M506 75h37M506 84h37" stroke-dasharray="1 11"/>
+    <path d="M513 94h23"/>
+    <rect x="562" y="62" width="24" height="44" rx="12"/>
+    <path d="M574 72v6"/>
+    <rect x="208" y="526" width="44" height="66" rx="8"/>
+    <path d="M225 583h10M225 536h10"/>
+  </g>
+  <text x="142" y="77">Windows app</text>
+  <text x="142" y="114" class="sub">Mappings and sensitivity</text>
+  <text x="607" y="77">Keyboard + mouse</text>
+  <text x="607" y="114" class="sub">Keys and motion</text>
+
+  <rect x="24" y="214" width="852" height="220" rx="24" fill="#e0f5ef" stroke="#7bc6b2" stroke-width="2"/>
+  <text x="450" y="264" text-anchor="middle" style="fill:#096756">Raspberry Pi · Pi Sense</text>
+  <g fill="#fff" stroke="#aadbcf" stroke-width="2">
+    <rect x="46" y="288" width="360" height="122" rx="16"/>
+    <rect x="494" y="288" width="360" height="122" rx="16"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="226" y="340">Saved profile</text>
+    <text x="226" y="379" class="sub">Apply settings</text>
+    <text x="674" y="340">Input conversion</text>
+    <text x="674" y="379" class="sub">Build gamepad reports</text>
+  </g>
+
+  <g class="flow">
+    <path class="setup" d="M226 149v130M411 349h63"/>
+    <path stroke="#546d90" d="M215 269l11 12 11-12M473 338l12 11-12 11"/>
+    <path d="M674 149v132m-11-12 11 12 11-12M674 411v84m-11-12 11 12 11-12"/>
+  </g>
+  <text x="244" y="187" class="label" style="fill:#465d7d">Profile over HTTPS</text>
+  <text x="692" y="187" class="label">USB input</text>
+  <text x="650" y="478" class="label" text-anchor="end">Bluetooth Classic HID</text>
+
+  <text x="286" y="553">Android phone</text>
+  <text x="286" y="590" class="sub">Games receive button and stick input</text>
+</svg>

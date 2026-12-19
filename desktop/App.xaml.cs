@@ -5,14 +5,14 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        if(e.Args.Length==2 && e.Args[0]=="--render-test"){
+        if(e.Args.Length is 2 or 3 && e.Args[0]=="--render-test"){
             System.IO.Directory.CreateDirectory(e.Args[1]);
             try{
                 var folder=System.IO.Directory.CreateTempSubdirectory("PiSense-render-");
                 try{
-                    var test=new MainWindow(folder.FullName);
+                    var test=new MainWindow(System.IO.Path.Combine(folder.FullName,"Presets"), e.Args.Length == 3 ? e.Args[2] : "en");
 #if DEBUG
-                    test.CheckPresets(folder.FullName);
+                    test.CheckPresets(System.IO.Path.Combine(folder.FullName, "Presets"));
                     test.CheckControllerModes();
 #endif
                     test.RenderTest(e.Args[1]);

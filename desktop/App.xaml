@@ -14,7 +14,6 @@
   <SolidColorBrush x:Key="FreeFill" Color="#F3F4F6"/>
   <SolidColorBrush x:Key="FreeText" Color="#4B5563"/>
   <Style TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
   </Style>
@@ -63,6 +62,7 @@
     <Setter Property="Margin" Value="0,4,8,4"/>
   </Style>
   <Style TargetType="ComboBox">
+    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"/>
     <Setter Property="Padding" Value="8,6"/>
     <Setter Property="Margin" Value="0,4,8,4"/>
     <Setter Property="MinHeight" Value="35"/>

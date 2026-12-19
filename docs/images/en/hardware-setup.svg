@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 510" width="1080" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">Raspberry Pi 4B connections</title>
+  <desc id="desc">Use the black ports for USB input and USB-C for power. Android connects over Bluetooth and Windows over the LAN.</desc>
+  <defs>
+    <pattern id="pins" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#183249"/><circle cx="6" cy="6" r="3" fill="#eac279"/>
+    </pattern>
+    <style>
+      text{font-family:'Segoe UI','Malgun Gothic',sans-serif;font-size:25px;font-weight:700;fill:#14294b}
+      .note{font-size:21px;fill:#475e7d;font-weight:500}
+      .blue{fill:#115bd4}
+      .line{stroke-linejoin:round;stroke-linecap:round;fill:none;stroke-width:5}
+    </style>
+  </defs>
+  <rect width="1080" height="510" rx="26" fill="#f2f6fd"/>
+  <g fill="#fff" stroke="#d6e2f6" stroke-width="2">
+    <rect x="32" y="38" width="294" height="152" rx="20"/>
+    <rect x="32" y="310" width="294" height="152" rx="20"/>
+    <rect x="773" y="38" width="275" height="152" rx="20"/>
+    <rect x="773" y="310" width="275" height="152" rx="20"/>
+  </g>
+  <g class="line">
+    <path d="M326 116H424" stroke="#1665ff" stroke-dasharray="5 12"/>
+    <path d="M326 386H360V269H424" stroke="#8194b3" stroke-dasharray="5 12"/>
+    <path d="M710 151H745V102H773 M710 169H756V133H773" stroke="#243851"/>
+    <path d="M482 323V387H773" stroke="#1665ff"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="179" y="88">Android phone</text>
+    <text x="179" y="124" class="blue">Bluetooth HID</text>
+    <text x="179" y="158" class="note">Gamepad input</text>
+    <text x="179" y="360">Windows PC</text>
+    <text x="179" y="397" class="blue">Same LAN</text>
+    <text x="179" y="431" class="note">Setup only</text>
+    <text x="910" y="88">Keyboard + mouse</text>
+    <text x="910" y="125" class="blue">USB 2.0</text>
+    <text x="910" y="159" class="note">Two black ports</text>
+    <text x="910" y="360">Power adapter</text>
+    <text x="910" y="397" class="blue">USB-C</text>
+    <text x="910" y="431" class="note">Connect USB first</text>
+    <text x="554" y="64">Raspberry Pi 4B</text>
+  </g>
+  <!-- Board viewed from above, GPIO header along the top. -->
+  <rect x="402" y="96" width="308" height="226" rx="20" fill="#138574"/>
+  <g fill="#f8cd86" stroke="#206859" stroke-width="5">
+    <circle cx="421" cy="116" r="9"/><circle cx="632" cy="116" r="9"/>
+    <circle cx="421" cy="302" r="9"/><circle cx="632" cy="302" r="9"/>
+  </g>
+  <rect x="444" y="108" width="168" height="24" fill="url(#pins)"/>
+  <g fill="#d4e1ed" stroke="#f6fbff" stroke-width="3">
+    <rect x="659" y="132" width="56" height="54" rx="4"/>
+    <rect x="659" y="199" width="56" height="54" rx="4"/>
+    <rect x="648" y="266" width="67" height="46" rx="4"/>
+    <rect x="460" y="304" width="44" height="23" rx="6"/>
+    <rect x="526" y="307" width="29" height="18"/><rect x="569" y="307" width="29" height="18"/>
+    <rect x="483" y="166" width="69" height="69" rx="6"/>
+  </g>
+  <path fill="#172b43" d="M703 134h12v50h-12zM570 174h49v41h-49zM428 178h31v50h-31zM462 256h90v20h-90z"/>
+  <path fill="#1665ff" d="M703 201h12v50h-12z"/>
+  <g class="line" stroke="#1665ff"><path d="M358 99q-15 17 0 34M372 88q-25 28 0 56" stroke="#f2f6fd" stroke-width="12"/><path d="M358 99q-15 17 0 34M372 88q-25 28 0 56"/></g>
+</svg>

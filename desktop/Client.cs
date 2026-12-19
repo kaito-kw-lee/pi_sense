@@ -1,3 +1,4 @@
+using static PiSense.LocalizationService;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -18,7 +19,7 @@ public sealed class Client : IDisposable
     {
         Host = address.Trim();
         if (Uri.CheckHostName(Host) is not (UriHostNameType.Dns or UriHostNameType.IPv4))
-            throw new ArgumentException("Pi의 IP 주소 또는 호스트 이름을 입력하세요.");
+            throw new ArgumentException(T("EnterHost"));
         var handler = new HttpClientHandler { AllowAutoRedirect=false, UseProxy=false };
         handler.ServerCertificateCustomValidationCallback = (_,cert,_,_) => cert != null &&
             cert.GetCertHashString(HashAlgorithmName.SHA256)==pin && DateTime.Now>=cert.NotBefore && DateTime.Now<=cert.NotAfter;
@@ -42,10 +43,10 @@ public sealed class Client : IDisposable
             using var check = new Client(address,"");
             try { await probe.GetAsync(check.http.BaseAddress); } catch(HttpRequestException) when (pin.Length==64) { }
             if(pin.Length!=64 || MessageBox.Show(owner,
-                "Pi 터미널의 SHA-256 지문이 아래와 정확히 일치하나요?\n\n"+
-                string.Join(":",pin.Chunk(2).Select(a=>new string(a))),"Pi 인증서 확인",
+                T("Fingerprint")+
+                string.Join(":",pin.Chunk(2).Select(a=>new string(a))),T("VerifyCert"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)
-                throw new InvalidOperationException("인증서 확인을 취소했습니다.");
+                throw new InvalidOperationException(T("CertCancelled"));
             using var enroll = new Client(address,pin);
             token = await enroll.Enroll(code);
             var secret = JsonSerializer.SerializeToUtf8Bytes(new[]{pin,token});
@@ -53,7 +54,7 @@ public sealed class Client : IDisposable
         }
         else
         {
-            if (!File.Exists(path)) throw new InvalidOperationException("처음 연결할 때는 Pi에서 sudo pi-sense enroll을 실행하고 등록 코드를 입력하세요.");
+            if (!File.Exists(path)) throw new InvalidOperationException(T("FirstConnect"));
             var saved = JsonSerializer.Deserialize<string[]>(ProtectedData.Unprotect(File.ReadAllBytes(path),null,DataProtectionScope.CurrentUser))!;
             pin=saved[0]; token=saved[1];
         }
