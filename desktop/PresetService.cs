@@ -41,8 +41,16 @@ internal sealed record GamePreset(int Version, Guid Id, string Name, JsonObject 
 internal sealed class PresetService(string directory, Action<JsonObject> validateProfile)
 {
     readonly List<GamePreset> items = new();
+    readonly GamePreset defaultPreset = ReadDefault();
     public IEnumerable<GamePreset> Items => items.OrderByDescending(p => p.BuiltIn).ThenBy(p => p.Name);
     string FilePath(Guid id) => Path.Combine(directory, $"{id:N}.json");
+
+    static GamePreset ReadDefault()
+    {
+        using var resource = typeof(GamePreset).Assembly.GetManifestResourceStream("ZenlessZoneZero")!;
+        var preset = JsonSerializer.Deserialize<GamePreset>(resource);
+        return preset is { BuiltIn: true } ? preset : throw new InvalidDataException("기본 프리셋 ID 오류");
+    }
 
     void Validate(GamePreset preset)
     {
@@ -60,11 +68,8 @@ internal sealed class PresetService(string directory, Action<JsonObject> validat
     public List<string> Load()
     {
         items.Clear();
-        using var resource = typeof(GamePreset).Assembly.GetManifestResourceStream("ZenlessZoneZero")!;
-        var builtIn = JsonSerializer.Deserialize<GamePreset>(resource)!;
-        Validate(builtIn);
-        if (!builtIn.BuiltIn) throw new InvalidDataException("기본 프리셋 ID 오류");
-        items.Add(builtIn);
+        Validate(defaultPreset);
+        items.Add(defaultPreset);
 
         var errors = new List<string>();
         try
@@ -75,9 +80,12 @@ internal sealed class PresetService(string directory, Action<JsonObject> validat
                 try
                 {
                     var preset = JsonSerializer.Deserialize<GamePreset>(File.ReadAllText(path));
-                    if (preset == null || preset.BuiltIn || !StringComparer.OrdinalIgnoreCase.Equals(path, FilePath(preset.Id)))
+                    if (preset == null || !StringComparer.OrdinalIgnoreCase.Equals(path, FilePath(preset.Id)))
                         throw new InvalidDataException("프리셋 ID 오류");
+                    if (preset.BuiltIn && preset.Name != defaultPreset.Name)
+                        throw new InvalidDataException("기본 프리셋 이름 오류");
                     Validate(preset);
+                    if (preset.BuiltIn) items.Remove(defaultPreset);
                     items.Add(preset);
                 }
                 catch (Exception ex) { errors.Add($"{Path.GetFileName(path)} · {ex.Message}"); }
@@ -96,7 +104,8 @@ internal sealed class PresetService(string directory, Action<JsonObject> validat
 
     public GamePreset Save(string name, JsonObject settings, GamePreset? original = null)
     {
-        if (original != null) RequireUserPreset(original);
+        if (original != null && (!items.Contains(original) || (original.BuiltIn && name != original.Name)))
+            throw new InvalidOperationException("수정할 수 없는 프리셋입니다.");
         var preset = new GamePreset(1, original?.Id ?? Guid.NewGuid(), name.Trim(), settings.DeepClone().AsObject());
         Validate(preset);
         Directory.CreateDirectory(directory);
@@ -117,15 +126,23 @@ internal sealed class PresetService(string directory, Action<JsonObject> validat
         return preset;
     }
 
-    void RequireUserPreset(GamePreset preset)
+    public bool HasOverride(GamePreset? preset) =>
+        preset is { BuiltIn: true } && preset != defaultPreset && items.Contains(preset);
+
+    public GamePreset RestoreDefault(GamePreset preset)
     {
-        if (preset.BuiltIn || !items.Contains(preset))
-            throw new InvalidOperationException("수정할 수 없는 프리셋입니다.");
+        if (!HasOverride(preset))
+            throw new InvalidOperationException("복원할 기본 프리셋이 없습니다.");
+        File.Delete(FilePath(preset.Id));
+        items.Remove(preset);
+        items.Add(defaultPreset);
+        return defaultPreset;
     }
 
     public void Delete(GamePreset preset)
     {
-        RequireUserPreset(preset);
+        if (preset.BuiltIn || !items.Contains(preset))
+            throw new InvalidOperationException("삭제할 수 없는 프리셋입니다.");
         File.Delete(FilePath(preset.Id));
         items.Remove(preset);
     }

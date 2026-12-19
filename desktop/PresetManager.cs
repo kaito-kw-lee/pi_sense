@@ -39,13 +39,14 @@ public partial class MainWindow
         presetDirty = !JsonNode.DeepEquals(GamePreset.SettingsOf(profile), presetBaseline);
         ProfileLabel.Text = ProfileName.Text + (dirty ? "  •" : "");
         CustomLabel.Visibility = selectedPreset == null ? Visibility.Visible : Visibility.Collapsed;
-        bool editable = selectedPreset is { BuiltIn: false };
-        SavePresetButton.IsEnabled = editable && presetDirty;
+        bool hasOverride = presets.HasOverride(selectedPreset);
+        SavePresetButton.IsEnabled = UndoPresetButton.IsEnabled = selectedPreset != null && presetDirty;
         ManagePreset.IsEnabled = selectedPreset != null;
-        RenamePreset.IsEnabled = DeletePreset.IsEnabled = editable;
-        UndoPresetButton.IsEnabled = selectedPreset != null && presetDirty;
+        RenamePreset.IsEnabled = DeletePreset.IsEnabled = selectedPreset is { BuiltIn: false };
+        RestorePreset.IsEnabled = hasOverride;
         PresetStatus.Text = (selectedPreset?.Group ?? "사용자 설정") +
-            (presetDirty ? (editable ? " · 변경사항 있음" : " · 새로 저장 가능") : "") +
+            (hasOverride ? " · 사용자 수정됨" : "") +
+            (presetDirty ? (selectedPreset != null ? " · 변경사항 있음" : " · 새로 저장 가능") : "") +
             (dirty ? " · Pi 미기록" : "");
     }
 
@@ -110,7 +111,7 @@ public partial class MainWindow
         try
         {
             var settings = GamePreset.SettingsOf(EditorProfile());
-            var original = !saveAs && selectedPreset is { BuiltIn: false } ? selectedPreset : null;
+            var original = saveAs ? null : selectedPreset;
             var name = original?.Name ?? AskPresetName("새 프리셋 저장", ProfileName.Text);
             if (name == null) return false;
             var saved = presets.Save(name, settings, original);
@@ -137,6 +138,27 @@ public partial class MainWindow
         ManagePreset.ContextMenu.PlacementTarget = ManagePreset;
         ManagePreset.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
         ManagePreset.ContextMenu.IsOpen = true;
+    }
+
+    void RestorePresetClick(object sender, RoutedEventArgs e)
+    {
+        if (selectedPreset is not { } preset || !presets.HasOverride(preset)) return;
+        if (MessageBox.Show(this,
+            $"‘{preset.Name}’ 프리셋을 기본값으로 복원하시겠습니까?\n\n저장한 수정 설정과 현재 편집 중인 변경사항이 삭제되고 최초 제공 설정으로 돌아갑니다.",
+            "기본값 복원", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        RestorePresetDefault(preset);
+    }
+
+    void RestorePresetDefault(GamePreset preset)
+    {
+        try
+        {
+            var restored = presets.RestoreDefault(preset);
+            RefreshPresetList();
+            ApplyPreset(restored);
+            Notice.Text = "프리셋을 기본값으로 복원했습니다." + (dirty ? " 적용하려면 ‘Pi에 기록’을 누르세요." : "");
+        }
+        catch (Exception ex) { Notice.Text = ex.Message; }
     }
 
     void CopyPresetClick(object sender, RoutedEventArgs e)
