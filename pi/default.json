@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "name": "FPS",
+  "keyboard": "",
+  "pointer": "",
+  "tick_ms": 4,
+  "return_ms": 8,
+  "stick": "right",
+  "mode": "radial",
+  "deadzone": 20,
+  "sx": 3.0,
+  "sy": 3.0,
+  "invert_x": false,
+  "invert_y": false,
+  "strength": 128,
+  "l2": 255,
+  "r2": 255,
+  "bindings": {
+    "KEY_W":"LS_UP", "KEY_A":"LS_LEFT", "KEY_S":"LS_DOWN", "KEY_D":"LS_RIGHT",
+    "KEY_UP":"UP", "KEY_DOWN":"DOWN", "KEY_LEFT":"LEFT", "KEY_RIGHT":"RIGHT",
+    "KEY_SPACE":"CROSS", "KEY_C":"CIRCLE", "KEY_R":"SQUARE", "KEY_E":"TRIANGLE",
+    "BTN_LEFT":"R2", "BTN_RIGHT":"L2", "BTN_SIDE":"R1", "BTN_EXTRA":"L1",
+    "KEY_LEFTSHIFT":"L3", "BTN_MIDDLE":"R3", "KEY_ESC":"OPTIONS",
+    "KEY_TAB":"TOUCH", "KEY_F1":"PS", "KEY_F2":"CREATE", "KEY_M":"MUTE",
+    "KEY_I":"RS_UP","KEY_K":"RS_DOWN","KEY_J":"RS_LEFT","KEY_L":"RS_RIGHT"
+  }
+}

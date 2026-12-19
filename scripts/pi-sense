@@ -1,0 +1,83 @@
+#!/bin/bash
+set -euo pipefail
+[[ "$(id -u)" == 0 ]] || { echo 'Run sudo pi-sense ...'; exit 1; }
+etc=/etc/pi-sense
+state=/var/lib/pi-sense
+unit=/etc/systemd/system/bluetooth.service.d
+case "${1:-help}" in
+  mode)
+    case "${2:-}" in generic|dualsense) ;; *) echo 'mode generic|dualsense'; exit 1;; esac
+    bt=''
+    for f in /usr/libexec/bluetooth/bluetoothd /usr/lib/bluetooth/bluetoothd /usr/sbin/bluetoothd; do
+        if [[ -x "$f" ]]; then bt="$f"; break; fi
+    done
+    [[ -n "$bt" ]] || { echo 'bluetoothd not found'; exit 1; }
+    python3 /opt/pi-sense/bluetooth.py "$2" > "$etc/main.conf"
+    echo "$2" > "$etc/mode"
+    install -d "$unit"
+    printf '[Service]\nExecStart=\nExecStart=%s --noplugin=input --configfile=/etc/pi-sense/main.conf\n' "$bt" > "$unit/80-pi-sense.conf"
+    systemctl daemon-reload
+    systemctl stop pi-sense
+    rfkill unblock bluetooth
+    systemctl restart bluetooth
+    systemctl restart pi-sense
+    echo "Mode: $2. Forget the old controller on Android after changing modes."
+    ;;
+  pair)
+    # The terminal runs the pairing agent only during this window.
+    close_pairing() {
+      bluetoothctl discoverable off || true
+      bluetoothctl pairable off || true
+    }
+    trap close_pairing EXIT
+    bluetoothctl power on
+    bluetoothctl pairable on
+    bluetoothctl discoverable on
+    echo "In bluetoothctl type default-agent, then pair on Android. Verify the displayed code."
+    echo "Once paired, enter quit. Pairing closes after 90 seconds."
+    timeout 90s bluetoothctl --agent KeyboardDisplay || true
+    close_pairing
+    trap - EXIT
+    bluetoothctl devices Paired || true
+    echo 'Run sudo pi-sense bind AA:BB:CC:DD:EE:FF with the PHONE address.'
+    ;;
+  bind)
+    mac="${2:-}"
+    [[ "$mac" =~ ^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$ ]] || exit 1
+    info=$(LC_ALL=C bluetoothctl info "$mac")
+    grep -q 'Paired: yes' <<<"$info" || { echo 'Phone is not paired'; exit 1; }
+    bluetoothctl trust "$mac"
+    echo "${mac^^}" > "$etc/peer"
+    systemctl restart pi-sense
+    ;;
+  enroll)
+    umask 077
+    code=$(openssl rand -hex 12)
+    runuser -u pisense -- sh -c 'umask 077; cat > /var/lib/pi-sense/enroll' <<< "$code"
+    openssl x509 -in "$etc/cert.pem" -noout -fingerprint -sha256
+    hostname -I
+    echo "Single-use PC code (5 minutes): $code"
+    ;;
+  demo)
+    install -d /run/systemd/system/pi-sense.service.d
+    printf '[Service]\nExecStart=\nExecStart=/usr/bin/python3 -B -u /opt/pi-sense/main.py --demo\n' > /run/systemd/system/pi-sense.service.d/demo.conf
+    trap 'rm -f /run/systemd/system/pi-sense.service.d/demo.conf; systemctl daemon-reload; systemctl restart pi-sense' EXIT
+    systemctl daemon-reload
+    systemctl restart pi-sense
+    echo 'One test sequence per connection. Press Enter to return to normal.'
+    read -r
+    ;;
+  status)
+    systemctl --no-pager status pi-sense || true
+    bluetoothctl show
+    journalctl -u pi-sense -n 30 --no-pager
+    ;;
+  disable)
+    systemctl disable --now pi-sense
+    rm -f "$unit/80-pi-sense.conf"
+    systemctl daemon-reload
+    systemctl restart bluetooth
+    echo 'Original bluetoothd configuration restored. Profiles and bonds retained.'
+    ;;
+  *) echo 'pi-sense {mode generic|mode dualsense|pair|bind PHONE_MAC|enroll|demo|status|disable}' ;;
+esac

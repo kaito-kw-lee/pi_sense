@@ -1,0 +1,360 @@
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using Path = System.IO.Path;
+
+namespace PiSense;
+
+public partial class MainWindow : Window
+{
+    static readonly string[] Actions = ("SQUARE CROSS CIRCLE TRIANGLE L1 R1 L2 R2 CREATE OPTIONS L3 R3 PS TOUCH MUTE UP RIGHT DOWN LEFT LS_UP LS_RIGHT LS_DOWN LS_LEFT RS_UP RS_RIGHT RS_DOWN RS_LEFT").Split(' ');
+    static readonly string[] Sticks = ["off","left","right"], Curves=["none","axis","radial"];
+    static readonly int[] Ticks=[2,4,8];
+    readonly Dictionary<string,Slider> sliders=new();
+    readonly Dictionary<string,string> bindings=new();
+    readonly Dictionary<Canvas,Ellipse> marks=new();
+    readonly Dictionary<Canvas,Queue<Point>> trails=new();
+    readonly Dictionary<Canvas,Polyline> traces=new();
+    readonly Dictionary<Canvas,Ellipse> zones=new();
+    readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromMilliseconds(60)};
+    Client? pi;
+    long revision;
+    bool loading=true,dirty,busy,polling,uncertain;
+    int errors;
+    string devices="";
+    JsonArray available=new();
+    record Device(string Id,string Label);
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        Nav.SelectedIndex=0;
+        SliderRow(MouseSliders,"sx","X축 감도",0.01,100,0.01);
+        SliderRow(MouseSliders,"sy","Y축 감도",0.01,100,0.01);
+        SliderRow(MouseSliders,"deadzone","데드존 크기",0,127,1);
+        SliderRow(TimerSliders,"return_ms","복귀 시간 (ms)",5,10,1);
+        SliderRow(KeySliders,"strength","스틱 기울기",1,128,1);
+        SliderRow(KeySliders,"l2","L2",1,255,1);
+        SliderRow(KeySliders,"r2","R2",1,255,1);
+        ActionChoice.ItemsSource=Actions;
+        ActionChoice.SelectedIndex=1;
+        foreach(var (name,label,x,y) in new (string,string,int,int)[]{
+            ("UP","▲",95,39),("LEFT","◀",61,73),("DOWN","▼",95,105),("RIGHT","▶",129,73),
+            ("TRIANGLE","△",399,39),("SQUARE","□",365,73),("CROSS","×",399,105),("CIRCLE","○",433,73),
+            ("L1","L1",72,0),("L2","L2",112,0),("R1","R1",382,0),("R2","R2",422,0),
+            ("L3","L3",164,100),("R3","R3",330,100),("CREATE","−",158,34),("OPTIONS","≡",336,34),
+            ("TOUCH","TOUCH",222,40),("PS","PS",246,83),("MUTE","◉",246,120)})
+        {
+            var button=new Button{Content=label,Width=name=="TOUCH"?86:34,Height=31,Padding=new Thickness(0),ToolTip=name};
+            button.Click+=(_,_)=>ActionChoice.SelectedItem=name;
+            Canvas.SetLeft(button,x); Canvas.SetTop(button,y); Pad.Children.Add(button);
+        }
+        SetupPad(LeftPad); SetupPad(RightPad);
+        DrawPad(LeftPad,128,128);DrawPad(RightPad,128,128);
+        LeftValue.Text="L   128, 128"; RightValue.Text="R   128, 128"; Trig.Text="L2   0      R2   0";
+        LoadConfig(Defaults());
+        KeyChoice.ItemsSource=bindings.Keys.Concat(new[]{"WHEEL_UP","WHEEL_DOWN","WHEEL_LEFT","WHEEL_RIGHT"}).Order().ToArray();
+        timer.Tick+=async(_,_)=>await Poll();
+        Closed+=(_,_)=>{timer.Stop();pi?.Dispose();};
+        Closing+=(_,e)=>{if(!Discard())e.Cancel=true;};
+    }
+
+    static JsonObject Defaults()=>JsonNode.Parse(Assembly.GetExecutingAssembly().GetManifestResourceStream("DefaultProfile")!)!.AsObject();
+    internal void RenderTest(string folder)
+    {
+        var root=(Grid)Content;
+        var size=new Size(1140,780);
+        var p=Config();
+        LoadConfig(JsonNode.Parse(p.ToJsonString())!.AsObject());
+        if(!JsonNode.DeepEquals(p,Config()))throw new InvalidDataException("Profile roundtrip failed");
+        for(int i=0;i<5;i++){
+            Nav.SelectedIndex=i;
+            root.Measure(size);root.Arrange(new Rect(size));root.UpdateLayout();
+            var image=new System.Windows.Media.Imaging.RenderTargetBitmap(1140,780,96,96,PixelFormats.Pbgra32);
+            image.Render(root);
+            var png=new System.Windows.Media.Imaging.PngBitmapEncoder();
+            png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
+            using var stream=File.Create(Path.Combine(folder,$"screen-{i}.png"));
+            png.Save(stream);
+        }
+    }
+    static string Text(JsonNode? n)=>n?.ToString()??"";
+    void Navigate(object sender,SelectionChangedEventArgs e)
+    {
+        if(Pages==null || Nav.SelectedIndex<0)return;
+        for(int i=0;i<Pages.Children.Count;i++)Pages.Children[i].Visibility=i==Nav.SelectedIndex?Visibility.Visible:Visibility.Collapsed;
+        Heading.Text=((ListBoxItem)Nav.SelectedItem).Content.ToString();
+        Scroll.ScrollToTop();
+    }
+
+    void SliderRow(Panel panel,string field,string title,double min,double max,double step)
+    {
+        var row=new DockPanel{Margin=new Thickness(0,6,0,0)};
+        row.Children.Add(new TextBlock{Text=title,Width=150});
+        var box=new TextBox{Width=74,TextAlignment=TextAlignment.Center};
+        DockPanel.SetDock(box,Dock.Right);row.Children.Add(box);
+        var s=sliders[field]=new Slider{Minimum=min,Maximum=max,IsSnapToTickEnabled=true,TickFrequency=step,
+            VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,18,0)};
+        string Value()=>s.Value.ToString(step==1?"0":"0.00",CultureInfo.InvariantCulture);
+        s.ValueChanged+=(_,e)=>{box.Text=Value();Edited(s,e);};
+        box.LostFocus+=(_,_)=>{
+            if(double.TryParse(box.Text,NumberStyles.Float,CultureInfo.InvariantCulture,out double v)&&double.IsFinite(v))
+                s.Value=Math.Clamp(Math.Round(v/step)*step,min,max);
+            box.Text=Value();
+        };
+        box.KeyDown+=(_,e)=>{if(e.Key==System.Windows.Input.Key.Enter)s.Focus();};
+        box.Text=Value(); row.Children.Add(s);panel.Children.Add(row);
+    }
+
+    void SetupPad(Canvas pad)
+    {
+        var outer=new Ellipse{Width=146,Height=146,StrokeThickness=1.5};
+        outer.SetResourceReference(Shape.FillProperty,"Page");outer.SetResourceReference(Shape.StrokeProperty,"Line");
+        Canvas.SetTop(outer,2);Canvas.SetLeft(outer,2);pad.Children.Add(outer);
+        var zone=zones[pad]=new Ellipse{StrokeThickness=1,StrokeDashArray=new DoubleCollection{3,3}};
+        zone.SetResourceReference(Shape.StrokeProperty,"Sub");pad.Children.Add(zone);
+        var trace=traces[pad]=new Polyline{StrokeThickness=2,Opacity=.38};
+        trace.SetResourceReference(Shape.StrokeProperty,"Accent");pad.Children.Add(trace);
+        trails[pad]=new Queue<Point>();
+        var dot=marks[pad]=new Ellipse{Width=14,Height=14};
+        dot.SetResourceReference(Shape.FillProperty,"Accent");pad.Children.Add(dot);
+    }
+
+    void DrawPad(Canvas pad,int x,int y)
+    {
+        var p=new Point(75+(x-128)*.52,75+(y-128)*.52);
+        var trail=trails[pad];trail.Enqueue(p);if(trail.Count>15)trail.Dequeue();
+        traces[pad].Points=new PointCollection(trail);
+        Canvas.SetLeft(marks[pad],p.X-7);Canvas.SetTop(marks[pad],p.Y-7);
+        var r=(Stick.SelectedIndex==(pad==LeftPad?1:2)&&Curve.SelectedIndex>0)?sliders["deadzone"].Value*.52:0;
+        zones[pad].Width=zones[pad].Height=2*r;
+        Canvas.SetLeft(zones[pad],75-r);Canvas.SetTop(zones[pad],75-r);
+    }
+
+    void Edited(object sender,RoutedEventArgs e)
+    {
+        if(loading)return;
+        dirty=true;ProfileLabel.Text=ProfileName.Text+"  •";
+        Notice.Text=uncertain?"기록 결과 확인 필요 · Pi에서 다시 읽으세요.":"편집 중 · 아직 Pi에 기록되지 않았습니다.";
+    }
+    void RenderBindings()
+    {
+        BindingList.Children.Clear();
+        foreach(var (k,a) in bindings.OrderBy(b=>Array.IndexOf(Actions,b.Value)))
+        {
+            var edit=new Button{Content=k+"  →  "+a,FontSize=12,Padding=new Thickness(10,8,10,8)};
+            edit.Click+=(_,_)=>{KeyChoice.Text=k;ActionChoice.SelectedItem=a;};
+            var del=new Button{Content="×",ToolTip="매핑 제거",Padding=new Thickness(8,5,8,5)};
+            del.Click+=(_,e)=>{bindings.Remove(k);RenderBindings();Edited(del,e);};
+            var row=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,2,12,2)};
+            row.Children.Add(edit);row.Children.Add(del);BindingList.Children.Add(row);
+        }
+    }
+    void Assign(object sender,RoutedEventArgs e)
+    {
+        string key=KeyChoice.Text.Trim().ToUpperInvariant();
+        if(!(key.StartsWith("KEY_")||key.StartsWith("BTN_")||key.StartsWith("WHEEL_"))){Notice.Text="입력 이름을 선택하세요.";return;}
+        bindings[key]=(string)ActionChoice.SelectedItem;RenderBindings();Edited(sender,e);
+    }
+    async void CaptureClick(object sender,RoutedEventArgs e)
+    {
+        if(pi==null)return;
+        Capture.IsEnabled=false;
+        Notice.Text="8초 안에 Pi 키보드나 마우스 버튼을 누르세요.";
+        try{KeyChoice.Text=Text((await pi.Send("capture",new{}))["key"]);Notice.Text="입력을 감지했습니다. 매핑 대상을 선택하고 지정을 누르세요.";}
+        catch(Exception ex){Notice.Text=ex.Message;}
+        finally{Capture.IsEnabled=pi!=null;}
+    }
+
+    void RefreshDevices(string keyboard,string pointer)
+    {
+        bool old=loading;loading=true;
+        var lines=new List<string>();
+        foreach(var (box,role,selected) in new[]{(Keyboard,"keyboard",keyboard),(Pointer,"pointer",pointer)})
+        {
+            var list=new List<Device>{new("","자동 선택")};
+            foreach(var d in available)
+            {
+                if(!d!["roles"]!.AsArray().Any(r=>Text(r)==role))continue;
+                string id=Text(d["id"]),name=Text(d["name"]);
+                list.Add(new(id,name+"   ·   "+id));
+                bool used=d["active"]!.AsArray().Any(x=>Text(x)==role);
+                lines.Add((used?"● 사용 중    ":"○ 대기        ")+name+"    "+role);
+            }
+            if(!list.Any(d=>d.Id==selected))list.Add(new(selected,"미연결   "+selected));
+            box.ItemsSource=list;box.SelectedValue=selected;
+        }
+        Devices.Text=lines.Count==0?"감지된 USB 키보드와 마우스가 없습니다.":string.Join("\n\n",lines);
+        loading=old;
+    }
+
+    void LoadConfig(JsonObject p)
+    {
+        if(p["schema"]?.GetValue<int>()!=1 || !Defaults().All(k=>p.ContainsKey(k.Key)))throw new InvalidDataException("프로필 형식을 확인하세요.");
+        var actionMap=p["bindings"]!.Deserialize<Dictionary<string,string>>()!;
+        if(actionMap.Values.Any(a=>!Actions.Contains(a)))throw new InvalidDataException("지원되지 않는 매핑입니다.");
+        int tick=Array.IndexOf(Ticks,p["tick_ms"]!.GetValue<int>()),stick=Array.IndexOf(Sticks,Text(p["stick"])),curve=Array.IndexOf(Curves,Text(p["mode"]));
+        var values=sliders.ToDictionary(x=>x.Key,x=>double.Parse(Text(p[x.Key]),CultureInfo.InvariantCulture));
+        bool ix=p["invert_x"]!.GetValue<bool>(),iy=p["invert_y"]!.GetValue<bool>();
+        if(tick<0||stick<0||curve<0||values.Any(v=>!double.IsFinite(v.Value)||v.Value<sliders[v.Key].Minimum||v.Value>sliders[v.Key].Maximum))
+            throw new InvalidDataException("설정값이 범위를 벗어납니다.");
+        loading=true;
+        ProfileName.Text=ProfileLabel.Text=Text(p["name"]);
+        Stick.SelectedIndex=stick;Curve.SelectedIndex=curve;Tick.SelectedIndex=tick;
+        InvX.IsChecked=ix;InvY.IsChecked=iy;
+        foreach(var (key,s) in sliders)s.Value=values[key];
+        RefreshDevices(Text(p["keyboard"]),Text(p["pointer"]));
+        bindings.Clear();foreach(var pair in actionMap)bindings.Add(pair.Key,pair.Value);
+        RenderBindings();loading=false;dirty=false;
+    }
+
+    JsonObject Config()
+    {
+        if(string.IsNullOrWhiteSpace(ProfileName.Text))throw new InvalidDataException("프로필 이름을 입력하세요.");
+        if(sliders["return_ms"].Value<=Ticks[Tick.SelectedIndex])throw new InvalidDataException("복귀 시간을 리포트 주기보다 길게 설정하세요.");
+        var p=new JsonObject{
+            ["schema"]=1,["name"]=ProfileName.Text,["bindings"]=JsonSerializer.SerializeToNode(bindings),
+            ["stick"]=Sticks[Stick.SelectedIndex],["mode"]=Curves[Curve.SelectedIndex],["tick_ms"]=Ticks[Tick.SelectedIndex],
+            ["invert_x"]=InvX.IsChecked==true,["invert_y"]=InvY.IsChecked==true,
+            ["keyboard"]=(string?)Keyboard.SelectedValue??"",["pointer"]=(string?)Pointer.SelectedValue??""};
+        foreach(var (key,s) in sliders)
+            if(key=="sx"||key=="sy")p[key]=Math.Round(s.Value,2);else p[key]=(int)Math.Round(s.Value);
+        return p;
+    }
+    bool Discard()=>!dirty || MessageBox.Show(this,"편집한 내용을 버릴까요?","Pi Sense",MessageBoxButton.YesNo)==MessageBoxResult.Yes;
+    void DefaultClick(object sender,RoutedEventArgs e){if(Discard()){LoadConfig(Defaults());Edited(sender,e);}}
+    void OpenClick(object sender,RoutedEventArgs e)
+    {
+        var f=new OpenFileDialog{Filter="Pi Sense (*.json)|*.json"};
+        if(!Discard()||f.ShowDialog()!=true)return;
+        try{LoadConfig(JsonNode.Parse(File.ReadAllText(f.FileName))!.AsObject());Edited(sender,e);}
+        catch(Exception ex){Notice.Text=ex.Message;}
+    }
+    void SaveClick(object sender,RoutedEventArgs e)
+    {
+        var f=new SaveFileDialog{Filter="Pi Sense (*.json)|*.json",FileName="PiSense.json"};
+        if(f.ShowDialog()!=true)return;
+        try{File.WriteAllText(f.FileName,Config().ToJsonString(new JsonSerializerOptions{WriteIndented=true}));Notice.Text="PC에 저장했습니다. Pi의 설정은 유지됩니다.";}
+        catch(Exception ex){Notice.Text=ex.Message;}
+    }
+    void Enable(bool active)
+    {
+        busy=!active;Connect.IsEnabled=Pages.IsEnabled=active;
+        Reload.IsEnabled=Capture.IsEnabled=active&&pi!=null;
+        Write.IsEnabled=Restore.IsEnabled=Reload.IsEnabled&&!uncertain;
+    }
+
+    void Received(JsonObject data)
+    {
+        LoadConfig(data["profile"]!.AsObject());
+        revision=data["revision"]!.GetValue<long>();uncertain=false;
+        if(data["keys"] is JsonArray keys)KeyChoice.ItemsSource=keys.Select(Text).ToArray();
+        Revision.Text="Pi 설정   v"+revision+"    "+Text(data["source"]);
+    }
+
+    async void ConnectClick(object sender,RoutedEventArgs e)
+    {
+        Enable(false);timer.Stop();
+        Client? client=null;
+        try
+        {
+            Notice.Text="Pi에 연결하는 중…";
+            client=await Client.Connect(Host.Text.Trim(),Code.Password.Trim(),this);
+            Code.Clear();
+            var data=await client.Send("profile");
+            if(!dirty||Discard()) Received(data);
+            else{
+                revision=data["revision"]!.GetValue<long>();
+                KeyChoice.ItemsSource=data["keys"]!.AsArray().Select(Text).ToArray();
+                Revision.Text="Pi 설정   v"+revision;
+                uncertain=false;
+            }
+            pi?.Dispose();pi=client;client=null;
+            Online.Text="●  "+pi.Host;
+            Notice.Text=dirty?"연결했습니다. 편집 중인 설정을 유지합니다.":"Pi의 설정을 읽었습니다.";
+            errors=0;
+        }
+        catch(Exception ex){Notice.Text="연결 실패 · "+ex.Message;}
+        finally{client?.Dispose();Enable(true);if(pi!=null)timer.Start();}
+    }
+    async void ReloadClick(object sender,RoutedEventArgs e)
+    {
+        if(pi==null||!Discard())return;
+        Enable(false);
+        try{Received(await pi.Send("profile"));Notice.Text="활성 설정을 읽었습니다.";}
+        catch(Exception ex){Notice.Text=ex.Message;}
+        finally{Enable(true);}
+    }
+    async void RestoreClick(object sender,RoutedEventArgs e)
+    {
+        if(MessageBox.Show(this,"현재 편집 내용을 버리고 Pi의 직전 설정을 적용할까요?","설정 복구",MessageBoxButton.YesNo)==MessageBoxResult.Yes)await Commit(true);
+    }
+    async void WriteClick(object sender,RoutedEventArgs e)=>await Commit(false);
+    async Task Commit(bool restore)
+    {
+        if(pi==null)return;
+        Enable(false);
+        bool sent=false;
+        try{
+            var data=new JsonObject{["revision"]=revision};
+            if(!restore)data["profile"]=Config();
+            Notice.Text="Pi에 기록 중…"; sent=true;
+            Received(await pi.Send(restore?"restore":"profile",data));
+            Notice.Text="저장 및 적용 완료 · v"+revision;
+        }
+        catch(Exception ex){
+            uncertain=sent && ex is not InvalidOperationException;
+            Notice.Text=(uncertain?"확인 필요 · Pi에서 다시 읽으세요. ":"기록 실패 · ")+ex.Message;
+        }
+        finally{Enable(true);}
+    }
+    async Task Poll()
+    {
+        if(polling||busy||pi==null)return;
+        polling=true;
+        var client=pi;
+        try{
+            var s=await client.Send("status");
+            if(client!=pi||busy)return;
+            Online.Text="●  "+pi.Host;
+            errors=0;
+            Phone.Text=s["connected"]!.GetValue<bool>()?"연결됨":s["bonded"]!.GetValue<bool>()?"재연결 대기":"페어링 필요";
+            Channel.Text=Text(s["radio_error"]).Length>0?Text(s["radio_error"]):"HID 채널   "+s["channels"]!.AsArray().Count+" / 2";
+            Mode.Text=Text(s["mode"])=="generic"?"Generic HID":"DualSense";
+            Report.Text=s["extended"]!.GetValue<bool>()?"확장 리포트  0x31":"기본 리포트  0x01";
+            string json=s["devices"]!.ToJsonString();
+            if(json!=devices){
+                devices=json;available=s["devices"]!.AsArray();
+                RefreshDevices((string?)Keyboard.SelectedValue??"",(string?)Pointer.SelectedValue??"");
+            }
+            var state=s["state"]!;
+            var a=state["axes"]!.Deserialize<int[]>()!;
+            DrawPad(LeftPad,a[0],a[1]);DrawPad(RightPad,a[2],a[3]);
+            LeftValue.Text=$"L   {a[0]}, {a[1]}"; RightValue.Text=$"R   {a[2]}, {a[3]}";
+            var t=state["triggers"]!.AsArray(); Trig.Text=$"L2   {t[0]}      R2   {t[1]}";
+            int hat=state["hat"]!.GetValue<int>();
+            Pressed.Text=(hat<8?"↑↗→↘↓↙←↖"[hat]+"  ":"")+string.Join(" · ",state["buttons"]!.AsArray().Select(Text));
+            var stats=s["stats"]!;
+            string Times(string k)=>stats[k]!.AsArray().Count==0?"—":string.Join(" / ",stats[k]!.AsArray().Select(Text));
+            Stats.Text="중앙값 / P95 / P99  (ms)      전송 간격  "+Times("interval")+"      복귀  "+Times("return")+"\n입력 처리  "+Times("input")+"      누락 틱  "+stats["missed"]+"      전송 대기  "+s["blocked"];
+        }
+        catch(Exception){if(++errors>=2)Online.Text="○  연결 확인 중";}
+        finally{polling=false;}
+    }
+    void DarkClick(object sender,RoutedEventArgs e)
+    {
+        bool dark=((CheckBox)sender).IsChecked==true;
+        var keys=new[]{"Page","Panel","Ink","Sub","Soft","Accent","Line"};
+        string[] colors=dark?["#101217","#1D2027","#F6F7FB","#BBC6D8","#243955","#8DB9FF","#404753"]:
+            ["#F2F3F7","#FFFFFF","#161A22","#596577","#E8EFFD","#125FDB","#E1E5EC"];
+        for(int i=0;i<keys.Length;i++)Application.Current.Resources[keys[i]]=new SolidColorBrush((Color)ColorConverter.ConvertFromString(colors[i]));
+    }
+}

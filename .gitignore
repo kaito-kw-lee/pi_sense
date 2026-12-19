@@ -1,0 +1,7 @@
+/core/target/
+/desktop/bin/
+/desktop/obj/
+/dist/
+__pycache__/
+*.pyc
+.tools/

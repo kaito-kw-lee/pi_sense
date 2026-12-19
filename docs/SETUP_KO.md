@@ -1,0 +1,101 @@
+# Pi 설치와 사용
+
+## 1. 직접 준비할 것
+
+- 현재 장비는 Raspberry Pi 4 Model B Rev 1.5, Debian 13.6 arm64, BlueZ 5.82다. 기존 OS와 SSH를 사용할 수 있다. SD 카드를 다시 쓸 필요가 없다.
+- Pi에 전원을 연결하고, 유선 USB 키보드·마우스 또는 2.4GHz 전용 USB 수신기를 꽂는다. 검은색 USB 2.0 포트 두 개부터 사용해 본다. 무선 장치가 수신기 모드인지 확인한다.
+- Pi의 내장 Bluetooth는 스마트폰 연결에 사용한다. Bluetooth로만 연결되는 키보드와 마우스는 이번 구성에서 지원하지 않는다.
+- Android의 Bluetooth를 켜고 게임패드 입력을 확인할 앱과 실제 대상 게임을 준비한다. [Sony가 안내한 정품 패드 호환 기준](https://www.playstation.com/ko-kr/support/hardware/pair-dualsense-controller-bluetooth/)은 Android 12 이상이다. 실제 앱에서 듀얼센스 전용 버튼이 전달되는지는 별도로 확인한다.
+- 최초 설치 때 Pi는 Debian 패키지를 받을 인터넷 연결이 필요하다. Windows 앱으로 설정할 때는 두 장치가 같은 신뢰할 수 있는 LAN에 있어야 한다.
+- OS 패키지가 설치된 PC에서는 [PiSense.exe](../dist/windows/PiSense.exe)를 실행한다. 다른 PC에는 [배포 ZIP](../dist/PiSense-Windows.zip)을 통째로 풀고 .NET 8 Desktop Runtime x64를 준비한다.
+
+## 2. 설치
+
+PowerShell에서 아래 명령을 실행한다. 첫 줄 이후는 SSH로 접속한 Pi 터미널에서 실행한다.
+
+```sh
+ssh lkw@tzspec-pi.local
+cd ~/pi-sense
+bash scripts/check.sh
+sudo bash scripts/install.sh
+sudo pi-sense status
+```
+
+이 Pi에는 프로젝트를 미리 전송했다. 새 Pi에 배포할 때만 PC에서 아래처럼 복사한다.
+
+```powershell
+scp .\dist\pi-sense.tar.gz lkw@tzspec-pi.local:~/
+ssh lkw@tzspec-pi.local "mkdir -p ~/pi-sense && tar -xzf ~/pi-sense.tar.gz -C ~/pi-sense"
+```
+
+설치는 패키지 설치, Rust 빌드와 자체 시험을 거쳐 `/opt/pi-sense`에 실행 파일을 둔다. `pisense` 전용 계정으로 systemd 서비스를 시작한다. 프로필은 `/var/lib/pi-sense`, 인증서와 기기 모드, 스마트폰 주소는 `/etc/pi-sense`에 보관한다.
+
+**설치가 바꾸는 부분**
+
+- Bluetooth 소프트웨어 차단을 해제하고 bluetoothd를 재시작한다. 기존 Bluetooth 연결이 중단될 수 있다. 원래 `/etc/bluetooth/main.conf`는 유지하고 별도 설정 사본과 `80-pi-sense.conf` 드롭인을 사용한다. [BlueZ input 서버](https://github.com/bluez/bluez/blob/master/profiles/input/server.c)가 사용하는 채널을 직접 열기 위해 input 플러그인을 비활성화한다.
+- 선택한 USB 입력을 독점하므로 Pi의 로컬 콘솔에서 입력이 안 될 수 있다. SSH로 관리하고, 잠시 반환하려면 `sudo systemctl stop pi-sense`를 사용한다. 이후 `sudo systemctl start pi-sense`로 재개한다.
+- 관리 API는 TCP 8743에서 HTTPS로 수신한다. 공유기 포트 포워딩은 설정하지 않는다. 필요하면 LAN 방화벽에서 설정 PC만 허용한다. 원본 키를 상시 저장하지 않는다. 앱에서 감지를 누른 경우에만 최대 8초 동안 다음 키나 버튼 이름 한 개를 요청한다.
+- 서비스 상태가 `active (running)`인지, 로그에 `SDP registered`가 보이고 `Cannot listen on PSM`이 반복되지 않는지 확인한다. 스마트폰을 등록하기 전에는 `bonded=False`가 정상이다.
+
+## 3. Android 최초 페어링
+
+1. Pi의 SSH 터미널에서 `sudo pi-sense pair`를 실행한다. 90초 동안 검색·등록 창이 열린다.
+2. `[bluetooth]#` 프롬프트에서 `default-agent`를 입력한다. Android의 새 Bluetooth 기기 목록에서 Pi Sense를 선택한다. 이전 별칭이 남으면 tzspec-pi 또는 Wireless Controller로 표시될 수 있다.
+3. 양쪽에서 확인 번호가 표시되면 번호가 일치하는지 확인하고 Pi에서 `yes`, 스마트폰에서 등록을 선택한다. 페어링이 끝나면 터미널에 `quit`을 입력한다. 시간이 지나면 명령을 다시 실행한다.
+4. `bluetoothctl devices Paired`에서 **스마트폰의 주소**를 확인한다. 첫 등록 전에는 HID 입력 연결이 잠시 끊어질 수 있다. 아래 예시 주소를 실제 스마트폰 주소로 바꿔 실행한다.
+
+```sh
+sudo pi-sense bind AA:BB:CC:DD:EE:FF
+sudo pi-sense status
+```
+
+5. 양쪽 HID 채널이 연결되면 로그에 `HID channels ready`가 보인다. 필요하면 스마트폰의 등록된 기기에서 다시 연결한다. 앱의 연결 상태 화면에서 HID 2/2를 확인한다.
+6. Android의 게임패드 테스트 화면에서 `sudo pi-sense demo`를 실행하면 재연결 후 중립 → × → 해제 → 오른쪽 스틱 이동 → 중립을 한 번 출력한다. 끝나면 Pi 터미널에서 Enter를 눌러 정상 모드로 돌아간다. 데모 중에는 실제 키보드·마우스 입력을 게임에 전달하지 않는다.
+
+## 4. DualSense 모드로 변경
+
+먼저 범용 모드의 입력을 확인한다. 모드 변경으로 Bluetooth 식별 정보와 HID 디스크립터가 달라지므로 스마트폰의 이전 등록을 해제한다. 아래 주소는 스마트폰 주소로 교체한다.
+
+```sh
+sudo bluetoothctl remove AA:BB:CC:DD:EE:FF
+sudo pi-sense mode dualsense
+sudo pi-sense pair
+```
+
+3절과 같이 `default-agent`, 번호 확인, `quit`을 진행하고 `sudo pi-sense bind 스마트폰주소`를 다시 실행한다. 이 모드에서는 DualSense 장치 식별 값과 기본·확장 입력을 사용한다. 표시 이름만으로 판정하지 않는다. 앱에서 확장 리포트 0x31 전환 여부, 스틱 두 개, 트리거 두 개, 각 버튼, 게임 동작을 확인한다. Android가 기본 리포트만 사용할 수도 있다.
+
+돌아가려면 같은 절차에서 `sudo pi-sense mode generic`을 사용한다. **일반 매핑·감도 변경은 재페어링이 필요 없다.**
+
+## 5. Windows에서 프로필 기록
+
+1. Pi에서 `sudo pi-sense enroll`을 실행한다. 인증서의 SHA-256 지문과 5분간 유효한 일회용 코드가 나온다. 등록 코드는 채팅이나 로그로 공유하지 않는다.
+2. Windows에서 PiSense.exe를 열고 호스트에 `tzspec-pi.local` 또는 Pi의 LAN IPv4를 입력한다. 등록 코드를 넣고 연결하기를 누른다. 창에 표시된 지문이 터미널과 일치할 때만 승인한다. 다음 연결 때는 같은 호스트 이름을 사용하고 코드 칸을 비워 둔다. 다른 PC를 새로 등록하면 이전 토큰은 폐기된다.
+3. **입력 장치**에서 자동 선택 결과를 확인한다. 장치가 여러 대면 개별 지정한다. 일련번호가 없는 동일 제품은 같은 USB 포트에 다시 꽂는다.
+4. **버튼 매핑**에서 패드 도식 또는 목록으로 출력을 선택한다. 입력을 선택하거나 감지 버튼을 누르고 Pi의 키를 누른 뒤 지정을 누른다. 한 키를 다시 지정하면 기존 대상이 교체된다. 같은 출력에는 여러 키를 지정할 수 있다. 매핑 옆 ×로 제거한다.
+5. **스틱 및 감도**의 권장 시작값은 4ms 전송, 8ms 복귀, 원형 스킵 20, 감도 3이다. 125Hz 마우스는 10ms 복귀를 먼저 시험한다. 8ms 전송에서는 9~10ms 복귀를 사용한다.
+6. **프로필**에서 이름을 정하고 필요하면 파일로 복제한다. **Pi에 기록**을 누른 뒤 저장 및 적용 완료와 버전 증가를 확인한다. 이후 설정 앱과 PC를 꺼도 된다. 장치 선택 변경은 USB 재탐색 후 반영된다.
+7. 기록 도중 통신이 끊기면 다시 연결하고 **Pi에서 읽기**로 실제 버전을 확인한다. 직전 정상본으로 돌아갈 때는 **이전 버전 복구**를 누른다.
+
+## 6. PC 없는 최종 시험
+
+- 기본과 다른 키 하나를 기록한 다음 PC와 관리 네트워크를 끈 상태에서 조작한다. SSH로 종료할 경우 네트워크를 끄기 전에 `sudo systemctl poweroff`를 실행한다. 종료가 끝난 뒤 전원을 다시 연결한다.
+- PC 없이 Pi가 부팅되고 스마트폰이 연결되는지 확인한다. Android 설정에서 직접 연결을 눌러야 하는 경우도 구분해 둔다. 새 키가 그대로 작동해야 한다.
+- 장치 없이 부팅해 키보드와 마우스를 하나씩 꽂아 보고, 버튼을 누른 채 USB를 뺐다가 다시 꽂는다. 다른 장치가 계속 동작하고 입력 고착이 없어야 한다. 2.4GHz 수신기를 남기고 장치 전원만 끄는 동작도 별도로 확인한다.
+- 연결 해제·재연결 10회, 30분 연속 조작을 시험한다. Android 앱과 실제 게임에서 각각 확인한다. 테스트 결과 양식은 [검증 기록](VERIFICATION.md)에 있다.
+
+## 7. 진단과 복구
+
+| 증상 | 조치 |
+| --- | --- |
+| Bluetooth가 off-blocked | `sudo rfkill list` 확인 후 `sudo rfkill unblock bluetooth`, `sudo systemctl restart pi-sense`. 하드웨어 차단도 확인한다. |
+| 스마트폰에서 검색되지 않음 | 페어링 창을 다시 열고 `bluetoothctl show`의 Powered, Discoverable, Alias와 HID UUID를 확인한다. |
+| PSM 주소 사용 중 | `systemctl show bluetooth -p ExecStart`에서 input 비활성화를 확인한다. 다른 HID 프로그램과 중복 실행하지 않는다. |
+| 페어링되지만 조작 불가 | `sudo pi-sense status`, 스마트폰 주소, 두 채널 상태, 게임의 패드 지원 여부를 순서대로 확인한다. 모드 변경 후에는 기존 등록을 삭제하고 다시 페어링한다. |
+| 입력 장치가 보이지 않음 | `lsusb`, `ls -l /dev/input/by-id`, `sudo journalctl -u pi-sense -n 50`을 확인한다. 다른 프로그램이 독점한 장치는 먼저 해제한다. |
+| USB 분리 후 눌림 지속 | 무선 수신기까지 분리한다. 필요하면 `sudo systemctl restart pi-sense`를 실행한다. 일부 수신기는 무선 장치의 전원 꺼짐을 알리지 않는다. |
+| PC 연결 실패 | Pi에서 `hostname -I`로 LAN IPv4를 확인하고 게스트 네트워크의 단말 격리와 TCP 8743 차단 여부를 확인한다. 재등록 시 새 지문을 대조한다. |
+| 설정 API 장애 | `sudo journalctl -u pi-sense -f`에서 인증서·포트 오류를 확인한다. 서비스의 입력 루프는 API를 기다리지 않는다. |
+
+정상 업데이트는 `cd ~/pi-sense && sudo bash scripts/install.sh`를 다시 실행한다. 기존 프로필과 등록 정보를 유지한다.
+
+기존 Bluetooth 구성으로 돌아가려면 `sudo pi-sense disable`을 실행한다. Pi Sense를 중지하고 자동 실행과 전용 Bluetooth 드롭인을 해제한다. 저장한 프로필, 인증서, 패키지, 폰 본딩은 유지한다. 이 Pi의 초기 Bluetooth 소프트웨어 차단 상태까지 복원하려면 추가로 `sudo rfkill block bluetooth`를 실행한다.
