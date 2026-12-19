@@ -47,6 +47,7 @@ public partial class MainWindow : Window
         SliderRow(KeySliders,"r2","R2",1,255,1);
         ActionChoice.ItemsSource=Actions;
         ActionChoice.SelectedIndex=1;
+        BuildInputLayout();
         foreach(var (name,label,x,y) in new (string,string,int,int)[]{
             ("UP","▲",95,39),("LEFT","◀",61,73),("DOWN","▼",95,105),("RIGHT","▶",129,73),
             ("TRIANGLE","△",399,39),("SQUARE","□",365,73),("CROSS","×",399,105),("CIRCLE","○",433,73),
@@ -99,12 +100,24 @@ public partial class MainWindow : Window
                 RenderRadio(r);
                 if((BtOverlay.Visibility==Visibility.Visible)!=(i!=4))throw new InvalidDataException("Pairing prompt");
             }
-            root.Measure(size);root.Arrange(new Rect(size));root.UpdateLayout();
-            var image=new System.Windows.Media.Imaging.RenderTargetBitmap(1140,780,96,96,PixelFormats.Pbgra32);
+            CapturePage($"screen-{i}",size);
+            if(i==2){
+                Scroll.ScrollToBottom();
+                CapturePage("inputs",size);
+                DarkMode.IsChecked=true;DarkClick(DarkMode,new RoutedEventArgs());
+                Scroll.ScrollToBottom();
+                CapturePage("inputs-dark",new Size(960,660));
+                DarkMode.IsChecked=false;DarkClick(DarkMode,new RoutedEventArgs());
+            }
+        }
+        void CapturePage(string name,Size dimensions)
+        {
+            root.Measure(dimensions);root.Arrange(new Rect(dimensions));root.UpdateLayout();
+            var image=new System.Windows.Media.Imaging.RenderTargetBitmap((int)dimensions.Width,(int)dimensions.Height,96,96,PixelFormats.Pbgra32);
             image.Render(root);
             var png=new System.Windows.Media.Imaging.PngBitmapEncoder();
             png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
-            using var stream=File.Create(Path.Combine(folder,$"screen-{i}.png"));
+            using var stream=File.Create(Path.Combine(folder,name+".png"));
             png.Save(stream);
         }
     }
@@ -112,6 +125,7 @@ public partial class MainWindow : Window
     void Navigate(object sender,SelectionChangedEventArgs e)
     {
         if(Pages==null || Nav.SelectedIndex<0)return;
+        InputMenu.IsOpen=false;
         for(int i=0;i<Pages.Children.Count;i++)Pages.Children[i].Visibility=i==Nav.SelectedIndex?Visibility.Visible:Visibility.Collapsed;
         Heading.Text=((ListBoxItem)Nav.SelectedItem).Content.ToString();
         Scroll.ScrollToTop();
@@ -167,19 +181,6 @@ public partial class MainWindow : Window
         UpdateChangeState();
         Notice.Text=uncertain?"기록 결과 확인 필요 · Pi에서 다시 읽으세요.":
             dirty?"편집 중 · 아직 Pi에 기록되지 않았습니다.":"기존 설정과 일치합니다.";
-    }
-    void RenderBindings()
-    {
-        BindingList.Children.Clear();
-        foreach(var (k,a) in bindings.OrderBy(b=>Array.IndexOf(Actions,b.Value)))
-        {
-            var edit=new Button{Content=k+"  →  "+a,FontSize=12,Padding=new Thickness(10,8,10,8)};
-            edit.Click+=(_,_)=>{KeyChoice.Text=k;ActionChoice.SelectedItem=a;};
-            var del=new Button{Content="×",ToolTip="매핑 제거",Padding=new Thickness(8,5,8,5)};
-            del.Click+=(_,e)=>{bindings.Remove(k);RenderBindings();Edited(del,e);};
-            var row=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,2,12,2)};
-            row.Children.Add(edit);row.Children.Add(del);BindingList.Children.Add(row);
-        }
     }
     void Assign(object sender,RoutedEventArgs e)
     {
@@ -258,7 +259,7 @@ public partial class MainWindow : Window
         if(pi==null)
             KeyChoice.ItemsSource=Defaults()["bindings"]!.AsObject().Select(b=>b.Key)
                 .Union(presets.Items.SelectMany(x=>x.Settings["bindings"]!.AsObject().Select(b=>b.Key)))
-                .Union(bindings.Keys).Union(new[]{"WHEEL_UP","WHEEL_DOWN","WHEEL_LEFT","WHEEL_RIGHT"}).Order().ToArray();
+                .Union(bindings.Keys).Union(inputButtons.Keys).Order().ToArray();
         RenderBindings();loading=false;
         if(!keepPreset)TrackPreset(presets.Match(EditorProfile()));
         UpdateChangeState();
@@ -422,9 +423,13 @@ public partial class MainWindow : Window
     void DarkClick(object sender,RoutedEventArgs e)
     {
         bool dark=((CheckBox)sender).IsChecked==true;
-        var keys=new[]{"Page","Panel","Ink","Sub","Soft","Accent","Line"};
-        string[] colors=dark?["#101217","#1D2027","#F6F7FB","#BBC6D8","#243955","#8DB9FF","#404753"]:
-            ["#F2F3F7","#FFFFFF","#161A22","#596577","#E8EFFD","#125FDB","#E1E5EC"];
+        string[] keys=["Page","Panel","Ink","Sub","Soft","Accent","Line",
+            "MappedEdge","MappedFill","MappedText","FreeEdge","FreeFill","FreeText"];
+        string[] colors=dark
+            ? ["#101217","#1D2027","#F6F7FB","#BBC6D8","#243955","#8DB9FF","#404753",
+               "#4ADE80","#153D2C","#BBF7D0","#738094","#292F3B","#DEE4ED"]
+            : ["#F2F3F7","#FFFFFF","#161A22","#596577","#E8EFFD","#125FDB","#E1E5EC",
+               "#16A34A","#DCFCE7","#166534","#9CA3AF","#F3F4F6","#4B5563"];
         for(int i=0;i<keys.Length;i++)Application.Current.Resources[keys[i]]=new SolidColorBrush((Color)ColorConverter.ConvertFromString(colors[i]));
     }
 }
