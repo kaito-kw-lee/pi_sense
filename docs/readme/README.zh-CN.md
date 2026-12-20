@@ -1,5 +1,11 @@
 <h1 align="center">Pi Sense</h1>
 
+<p align="center">
+  <a href="https://github.com/kaito-kw-lee/pi_sense/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.0-blue" alt="Release v0.1.0"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20x64-0078D6" alt="Windows x64">
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"></a>
+</p>
+
 <p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <strong>简体中文</strong> · <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
@@ -95,14 +101,7 @@ sudo pi-sense status
 
 默认语言为英语。在首屏 **Connection & Status** 顶部的 **Language** 中选择 **简体中文**，立即生效，无需连接 Pi。电脑会记住此选择。截图使用英文界面。
 
-1. 安装 Git 和 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)。在 PowerShell 中运行以下命令。已有仓库时，在仓库目录从 `dotnet` 开始。
-
-   ```powershell
-   git clone https://github.com/kaito-kw-lee/pi_sense.git
-   cd pi_sense
-   dotnet publish desktop -c Release -o dist/windows
-   .\dist\windows\PiSense.exe
-   ```
+1. 在[最新版本](https://github.com/kaito-kw-lee/pi_sense/releases/latest)的 **Assets** 中下载以 `win-x64.zip` 结尾的文件。完整解压后，运行 `PiSense` 文件夹中的 `PiSense.exe`。无需另行安装 .NET。
 
 2. 查看安装结束时显示的 **电脑注册码** 和证书指纹。注册码仅可用一次，5 分钟后过期。需要新码时在 **Pi** 上运行以下命令。
 
@@ -270,6 +269,20 @@ sudo pi-sense status
 ## 开发者文档
 
 [安装与恢复](../SETUP_KO.md) · [硬件验证](../VERIFICATION.md)（均为韩文）
+
+<details>
+<summary>从源代码构建 Windows 应用</summary>
+
+安装 Git 和 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)。在 PowerShell 中运行以下命令。已有仓库时，在仓库目录从 `dotnet` 开始。
+
+```powershell
+git clone https://github.com/kaito-kw-lee/pi_sense.git
+cd pi_sense
+dotnet publish desktop -c Release -o dist/windows
+.\dist\windows\PiSense.exe
+```
+
+</details>
 
 <details>
 <summary>组件和本地测试</summary>

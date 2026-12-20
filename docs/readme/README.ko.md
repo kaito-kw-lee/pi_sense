@@ -1,5 +1,11 @@
 <h1 align="center">Pi Sense</h1>
 
+<p align="center">
+  <a href="https://github.com/kaito-kw-lee/pi_sense/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.0-blue" alt="Release v0.1.0"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20x64-0078D6" alt="Windows x64">
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"></a>
+</p>
+
 <p align="center"><a href="../../README.md">English</a> · <strong>한국어</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
@@ -95,14 +101,7 @@ sudo pi-sense status
 
 앱은 영어로 시작합니다. 첫 화면 **Connection & Status** 상단의 **Language**에서 **한국어**를 선택하면 Pi 연결 전에도 바로 적용됩니다. 다음 실행부터 이 PC에서 선택한 언어를 사용합니다.
 
-1. Windows에 Git과 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)를 설치합니다. PowerShell에서 다음을 실행합니다. 이미 Windows에 저장소를 받았다면 해당 폴더에서 `dotnet` 명령부터 실행하세요.
-
-   ```powershell
-   git clone https://github.com/kaito-kw-lee/pi_sense.git
-   cd pi_sense
-   dotnet publish desktop -c Release -o dist/windows
-   .\dist\windows\PiSense.exe
-   ```
+1. [최신 릴리스](https://github.com/kaito-kw-lee/pi_sense/releases/latest)의 **Assets**에서 `win-x64.zip`으로 끝나는 파일을 받습니다. 압축을 모두 풀고 `PiSense` 폴더의 `PiSense.exe`를 실행하세요. .NET은 따로 설치할 필요가 없습니다.
 
 2. Pi 설치 마지막에 출력된 **PC 등록 코드**와 인증서 지문을 확인합니다. 코드는 5분간 한 번만 쓸 수 있습니다. 만료됐다면 **Pi 터미널**에서 다시 발급합니다.
 
@@ -270,6 +269,20 @@ Pi Sense 자동 시작을 끄고 기존 Bluetooth 서비스 설정을 복원하�
 ## 개발자 문서
 
 [설치와 복구 상세 가이드](../SETUP_KO.md) · [실기기 검증 기록과 미확인 항목](../VERIFICATION.md)
+
+<details>
+<summary>Windows 앱을 소스에서 빌드하기</summary>
+
+Windows에 Git과 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)를 설치합니다. PowerShell에서 다음을 실행합니다. 이미 Windows에 저장소를 받았다면 해당 폴더에서 `dotnet` 명령부터 실행하세요.
+
+```powershell
+git clone https://github.com/kaito-kw-lee/pi_sense.git
+cd pi_sense
+dotnet publish desktop -c Release -o dist/windows
+.\dist\windows\PiSense.exe
+```
+
+</details>
 
 <details>
 <summary>구성 요소와 로컬 테스트 명령</summary>

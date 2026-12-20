@@ -1,5 +1,11 @@
 <h1 align="center">Pi Sense</h1>
 
+<p align="center">
+  <a href="https://github.com/kaito-kw-lee/pi_sense/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.0-blue" alt="Release v0.1.0"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20x64-0078D6" alt="Windows x64">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"></a>
+</p>
+
 <p align="center"><strong>English</strong> · <a href="docs/readme/README.ko.md">한국어</a> · <a href="docs/readme/README.zh-CN.md">简体中文</a> · <a href="docs/readme/README.ja.md">日本語</a></p>
 
 <p align="center">
@@ -95,14 +101,7 @@ Check for `connected` set to `true` and two entries in `channels`.
 
 **Language** is at the top of **Connection & Status**. The app starts in English and remembers your selection on this PC. You can change languages before connecting.
 
-1. Install Git and [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). Run these commands in PowerShell. If you already cloned the repository, start with `dotnet` in its folder.
-
-   ```powershell
-   git clone https://github.com/kaito-kw-lee/pi_sense.git
-   cd pi_sense
-   dotnet publish desktop -c Release -o dist/windows
-   .\dist\windows\PiSense.exe
-   ```
+1. [Download the latest Windows x64 ZIP](https://github.com/kaito-kw-lee/pi_sense/releases/latest) under **Assets**. Extract the entire ZIP and run `PiSense.exe` in the `PiSense` folder. The .NET runtime is included.
 
 2. Find the **PC enrollment code** and certificate fingerprint printed at the end of installation. The single-use code expires in five minutes. To get another, run this **on the Pi**.
 
@@ -270,6 +269,20 @@ Run `sudo pi-sense disable` to stop automatic startup and restore Bluetooth sett
 ## Developer resources
 
 [Setup and recovery](docs/SETUP_KO.md) · [Hardware verification](docs/VERIFICATION.md) (both in Korean)
+
+<details>
+<summary>Build the Windows app from source</summary>
+
+Install Git and [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). Run these commands in PowerShell. If you already cloned the repository, start with `dotnet` in its folder.
+
+```powershell
+git clone https://github.com/kaito-kw-lee/pi_sense.git
+cd pi_sense
+dotnet publish desktop -c Release -o dist/windows
+.\dist\windows\PiSense.exe
+```
+
+</details>
 
 <details>
 <summary>Components and local tests</summary>

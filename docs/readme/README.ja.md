@@ -1,5 +1,11 @@
 <h1 align="center">Pi Sense</h1>
 
+<p align="center">
+  <a href="https://github.com/kaito-kw-lee/pi_sense/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.0-blue" alt="Release v0.1.0"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20x64-0078D6" alt="Windows x64">
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"></a>
+</p>
+
 <p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>日本語</strong></p>
 
 <p align="center">
@@ -95,14 +101,7 @@ sudo pi-sense status
 
 初期言語は英語です。最初の画面 **Connection & Status** 上部の **Language** で **日本語** を選ぶと、Pi に接続する前でもすぐに切り替わります。選択は PC に保存されます。画面例は英語版です。
 
-1. Git と [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) をインストールし、PowerShell で実行します。取得済みならリポジトリ内で `dotnet` から始めます。
-
-   ```powershell
-   git clone https://github.com/kaito-kw-lee/pi_sense.git
-   cd pi_sense
-   dotnet publish desktop -c Release -o dist/windows
-   .\dist\windows\PiSense.exe
-   ```
+1. [最新リリース](https://github.com/kaito-kw-lee/pi_sense/releases/latest)の **Assets** から末尾が `win-x64.zip` のファイルをダウンロードします。すべて展開して `PiSense` フォルダーの `PiSense.exe` を実行します。.NET は同梱されています。
 
 2. インストール完了時の **PC 登録コード** と証明書のフィンガープリントを確認します。コードは 5 分間、1 回限り有効です。再発行するには **Pi** で次を実行します。
 
@@ -270,6 +269,20 @@ sudo pi-sense status
 ## 開発者向け資料
 
 [インストールと復旧](../SETUP_KO.md) · [実機検証](../VERIFICATION.md)（すべて韓国語）
+
+<details>
+<summary>Windows アプリをソースからビルドする</summary>
+
+Git と [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) をインストールし、PowerShell で実行します。取得済みならリポジトリ内で `dotnet` から始めます。
+
+```powershell
+git clone https://github.com/kaito-kw-lee/pi_sense.git
+cd pi_sense
+dotnet publish desktop -c Release -o dist/windows
+.\dist\windows\PiSense.exe
+```
+
+</details>
 
 <details>
 <summary>構成とローカルテスト</summary>

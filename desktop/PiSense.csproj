@@ -2,6 +2,11 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <Product>Pi Sense</Product>
+    <Authors>kaito-kw-lee</Authors>
     <UseWPF>true</UseWPF>
     <!-- SDK 8's Git metadata reader does not support SHA-256 repositories. -->
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
