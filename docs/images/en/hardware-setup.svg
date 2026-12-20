@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 510" width="1080" height="510" role="img" aria-labelledby="title desc">
-  <title id="title">Raspberry Pi 4B connections</title>
+  <title id="title">Raspberry Pi connections</title>
   <desc id="desc">Use the black ports for USB input and USB-C for power. Android connects over Bluetooth and Windows over the LAN.</desc>
   <defs>
     <pattern id="pins" width="12" height="12" patternUnits="userSpaceOnUse">
@@ -38,7 +38,7 @@
     <text x="910" y="360">Power adapter</text>
     <text x="910" y="397" class="blue">USB-C</text>
     <text x="910" y="431" class="note">Connect USB first</text>
-    <text x="554" y="64">Raspberry Pi 4B</text>
+    <text x="554" y="64">Raspberry Pi</text>
   </g>
   <!-- Board viewed from above, GPIO header along the top. -->
   <rect x="402" y="96" width="308" height="226" rx="20" fill="#138574"/>

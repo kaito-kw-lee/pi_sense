@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 510" width="1080" height="510" role="img" aria-labelledby="title desc">
-  <title id="title">Raspberry Pi 4B 연결 방법</title>
+  <title id="title">Raspberry Pi 연결 방법</title>
   <desc id="desc">검은 USB 단자에 키보드와 마우스를 꽂고 USB-C로 전원을 연결합니다. Android는 Bluetooth, 설정용 Windows PC는 같은 LAN을 사용합니다.</desc>
   <defs>
     <pattern id="pins" width="12" height="12" patternUnits="userSpaceOnUse">
@@ -38,7 +38,7 @@
     <text x="910" y="360">전원 어댑터</text>
     <text x="910" y="397" class="blue">USB-C</text>
     <text x="910" y="431" class="note">입력 장치 연결 후 켜기</text>
-    <text x="554" y="64">Raspberry Pi 4B</text>
+    <text x="554" y="64">Raspberry Pi</text>
   </g>
   <!-- Board viewed from above, GPIO header along the top. -->
   <rect x="402" y="96" width="308" height="226" rx="20" fill="#138574"/>
