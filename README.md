@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <kbd>Raspberry Pi 4B</kbd>  <kbd>Bluetooth Classic HID</kbd>  <kbd>Android</kbd>  <kbd>Windows · .NET 8</kbd>
+  <kbd>Raspberry Pi</kbd>  <kbd>Bluetooth Classic HID</kbd>  <kbd>Android</kbd>  <kbd>Windows · .NET 8</kbd>
 </p>
 
 <p align="center">
@@ -55,11 +55,11 @@
 
 ## Hardware and connections
 
-![Pi 4B USB ports, power, phone and optional PC connections](docs/images/en/hardware-setup.svg)
+![Raspberry Pi USB ports, power, phone and optional PC connections](docs/images/en/hardware-setup.svg)
 
 | Item | Setup |
 | --- | --- |
-| [Raspberry Pi 4 Model B](https://www.raspberrypi.com/products/raspberry-pi-4-model-b/) | Use 64-bit Raspberry Pi OS Lite with SSH and internet access. |
+| [Raspberry Pi](https://www.raspberrypi.com/products/raspberry-pi-4-model-b/) | Use 64-bit Raspberry Pi OS Lite with SSH and internet access. |
 | Keyboard and mouse | Use wired devices or 2.4 GHz receivers in the black USB 2.0 ports. Bluetooth-only inputs are unsupported. |
 | Power | Connect a USB-C power adapter and wait for the Pi to boot. |
 | Android phone | Enable Bluetooth and open a gamepad tester. |
