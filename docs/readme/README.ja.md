@@ -99,7 +99,7 @@ sudo pi-sense status
 
 ### 3. Windows アプリの接続
 
-初期言語は英語です。最初の画面 **Connection & Status** 上部の **Language** で **日本語** を選ぶと、Pi に接続する前でもすぐに切り替わります。選択は PC に保存されます。画面例は英語版です。
+初期言語は英語です。左サイドバー下部の **Language** で **日本語** を選ぶと、Pi に接続する前でもすぐに切り替わります。選択は PC に保存されます。画面例は英語版です。
 
 1. [最新リリース](https://github.com/kaito-kw-lee/pi_sense/releases/latest)の **Assets** から末尾が `win-x64.zip` のファイルをダウンロードします。すべて展開して `PiSense` フォルダーの `PiSense.exe` を実行します。.NET は同梱されています。
 

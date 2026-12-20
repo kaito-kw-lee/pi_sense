@@ -99,7 +99,7 @@ sudo pi-sense status
 
 ### 3. 连接 Windows 应用
 
-默认语言为英语。在首屏 **Connection & Status** 顶部的 **Language** 中选择 **简体中文**，立即生效，无需连接 Pi。电脑会记住此选择。截图使用英文界面。
+默认语言为英语。在左侧栏下方的 **Language** 中选择 **简体中文**，立即生效，无需连接 Pi。电脑会记住此选择。截图使用英文界面。
 
 1. 在[最新版本](https://github.com/kaito-kw-lee/pi_sense/releases/latest)的 **Assets** 中下载以 `win-x64.zip` 结尾的文件。完整解压后，运行 `PiSense` 文件夹中的 `PiSense.exe`。无需另行安装 .NET。
 

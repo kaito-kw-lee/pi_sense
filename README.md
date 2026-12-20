@@ -102,7 +102,7 @@ Check for `connected` set to `true` and two entries in `channels`.
 
 ### 3. Connect the Windows app
 
-**Language** is at the top of **Connection & Status**. The app starts in English and remembers your selection on this PC. You can change languages before connecting.
+Use **Language** near the bottom of the left sidebar to change languages before connecting. The app starts in English and remembers your selection on this PC.
 
 1. [Download the latest Windows x64 ZIP](https://github.com/kaito-kw-lee/pi_sense/releases/latest) under **Assets**. Extract the entire ZIP and run `PiSense.exe` in the `PiSense` folder. The .NET runtime is included.
 
