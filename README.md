@@ -6,7 +6,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"></a>
 </p>
 
-<p align="center"><strong>English</strong> · <a href="docs/readme/README.ko.md">한국어</a> · <a href="docs/readme/README.zh-CN.md">简体中文</a> · <a href="docs/readme/README.ja.md">日本語</a></p>
+<p align="center">
+  <strong>English</strong> · <a href="docs/readme/README.ko.md">한국어</a> · <a href="docs/readme/README.zh-CN.md">简体中文</a> · <a href="docs/readme/README.ja.md">日本語</a><br>
+  <a href="https://github.com/kaito-kw-lee/pi_sense/releases/latest"><strong>Latest Release</strong></a>
+</p>
 
 <p align="center">
   <strong>Play Android games with a USB keyboard and mouse.</strong><br>
