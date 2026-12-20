@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>English</strong> · <a href="docs/readme/README.ko.md">한국어</a> · <a href="docs/readme/README.zh-CN.md">简体中文</a> · <a href="docs/readme/README.ja.md">日本語</a><br>
-  <a href="https://github.com/kaito-kw-lee/pi_sense/releases/latest"><strong>Latest Release</strong></a>
+  <a href="https://github.com/kaito-kw-lee/pi_sense/releases/latest"><strong>↓ Download Pi Sense for Windows (x64)</strong></a>
 </p>
 
 <p align="center">
