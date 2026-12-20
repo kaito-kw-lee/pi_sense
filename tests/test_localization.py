@@ -34,19 +34,26 @@ class LocalizationTests(unittest.TestCase):
                 self.assertIn(key, reference, path)
 
     def test_readmes(self):
-        names = {f"README{suffix}.md" for suffix in LOCALES}
+        readmes = {(ROOT / "docs/readme" if suffix else ROOT) / f"README{suffix}.md"
+                   for suffix in LOCALES}
         reference = (ROOT / "README.md").read_text(encoding="utf-8")
-        for name in names:
-            doc = (ROOT / name).read_text(encoding="utf-8")
+        for path in readmes:
+            doc = path.read_text(encoding="utf-8")
             self.assertEqual(re.findall(r'```.*?```', reference, re.S),
-                             re.findall(r'```.*?```', doc, re.S), name)
+                             re.findall(r'```.*?```', doc, re.S), path)
             # GitHub omits the period after a step number in heading anchors.
             headings = {line.lower().replace(".", "").replace(" ", "-") for line in
                         re.findall(r"^#+ (.+)$", doc, re.M)}
             links = re.findall(r'(?:href="|src="|\]\()([^")]+)', doc)
-            self.assertTrue(names - {name} <= set(links), name)
+            targets = set()
             for link in links:
                 if link.startswith("#"):
-                    self.assertIn(link[1:], headings, name)
+                    self.assertIn(link[1:], headings, path)
                 elif not link.startswith("https://"):
-                    self.assertTrue((ROOT / link).exists(), (name, link))
+                    target = (path.parent / link).resolve()
+                    self.assertTrue(target.exists(), (path, link))
+                    targets.add(target)
+            for other in readmes - {path}:
+                self.assertIn(other, targets, path)
+            self.assertIn(ROOT / "LICENSE", targets, path)
+            self.assertNotIn(ROOT / "IMPLEMENTATION_PLAN.md", targets, path)

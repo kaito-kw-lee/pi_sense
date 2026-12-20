@@ -1,6 +1,6 @@
 <h1 align="center">Pi Sense</h1>
 
-<p align="center"><strong>English</strong> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
+<p align="center"><strong>English</strong> · <a href="docs/readme/README.ko.md">한국어</a> · <a href="docs/readme/README.zh-CN.md">简体中文</a> · <a href="docs/readme/README.ja.md">日本語</a></p>
 
 <p align="center">
   <strong>Play Android games with a USB keyboard and mouse.</strong><br>
@@ -269,7 +269,7 @@ Run `sudo pi-sense disable` to stop automatic startup and restore Bluetooth sett
 
 ## Developer resources
 
-[Setup and recovery](docs/SETUP_KO.md) · [Hardware verification](docs/VERIFICATION.md) · [Implementation plan](IMPLEMENTATION_PLAN.md) (all in Korean)
+[Setup and recovery](docs/SETUP_KO.md) · [Hardware verification](docs/VERIFICATION.md) (both in Korean)
 
 <details>
 <summary>Components and local tests</summary>
@@ -290,3 +290,7 @@ python -B tests/windows_client.py
 The Windows client test briefly uses local TCP 8743. On the Pi, test the pairing agent with `dbus-run-session -- python3 -B tests/agent_bus.py`.
 
 </details>
+
+## License
+
+Pi Sense is licensed under the [MIT License](LICENSE).

@@ -1,6 +1,6 @@
 <h1 align="center">Pi Sense</h1>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <strong>简体中文</strong> · <a href="README.ja.md">日本語</a></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <strong>简体中文</strong> · <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
   <strong>用 USB 键盘和鼠标玩 Android 游戏。</strong><br>
@@ -18,7 +18,7 @@
   <a href="#故障排查">故障排查</a>
 </p>
 
-![Raspberry Pi 将键鼠输入作为手柄信号发送到 Android 手机](docs/images/hero.png)
+![Raspberry Pi 将键鼠输入作为手柄信号发送到 Android 手机](../images/hero.png)
 
 **用 WASD 移动，用鼠标转动视角。** 请选择支持手柄的 Android 游戏或测试应用。请先[在 Pi 上安装 Pi Sense](#快速开始)。
 
@@ -30,7 +30,7 @@
 
 **虚线**表示配置传输路径，**实线**表示游戏输入路径。
 
-![Windows 将配置写入 Pi，Pi 将 USB 输入转换为 Android 蓝牙手柄信号](docs/images/en/architecture.svg)
+![Windows 将配置写入 Pi，Pi 将 USB 输入转换为 Android 蓝牙手柄信号](../images/en/architecture.svg)
 
 | 步骤 | 操作 | 说明 |
 | --- | --- | --- |
@@ -46,7 +46,7 @@
 
 ## 硬件与连接
 
-![Pi 4B 的 USB 接口、电源、手机和可选电脑连接](docs/images/en/hardware-setup.svg)
+![Pi 4B 的 USB 接口、电源、手机和可选电脑连接](../images/en/hardware-setup.svg)
 
 | 设备 | 连接方式 |
 | --- | --- |
@@ -112,7 +112,7 @@ sudo pi-sense status
 
 3. 在 **连接与状态** 输入 Pi 主机名或 IPv4 地址和注册码，点击 **连接**。仅在证书指纹与 Pi 终端完全一致时批准。
 
-![语言、主机名和一次性注册码](docs/images/en/connection.png)
+![语言、主机名和一次性注册码](../images/en/connection.png)
 
 下次使用相同主机名并留空注册码。注册新电脑会撤销旧电脑的授权。手机配对码与电脑注册码不同。
 
@@ -123,7 +123,7 @@ sudo pi-sense status
 <details>
 <summary>查看设备选择界面</summary>
 
-![键鼠选择和 USB 设备列表](docs/images/en/devices.png)
+![键鼠选择和 USB 设备列表](../images/en/devices.png)
 
 </details>
 
@@ -131,7 +131,7 @@ sudo pi-sense status
 
 在 **按键映射 → 游戏预设** 选择 **绝区零**。这会加载映射、灵敏度、摇杆、扳机、报告间隔和回中时间，并保留键鼠设备选择。
 
-![已选择绝区零预设](docs/images/en/mapping.png)
+![已选择绝区零预设](../images/en/mapping.png)
 
 | 绝区零操作 | 键盘和鼠标 | 输出 |
 |---|---|---|
@@ -163,7 +163,7 @@ sudo pi-sense status
 
 ### 7. 调整摇杆与灵敏度
 
-![右摇杆、径向跳过、轴灵敏度和时间设置](docs/images/en/sensitivity.png)
+![右摇杆、径向跳过、轴灵敏度和时间设置](../images/en/sensitivity.png)
 
 | 设置 | 初始值 | 调整方法 |
 | --- | --- | --- |
@@ -181,7 +181,7 @@ sudo pi-sense status
 
 ### 8. 保存与应用配置
 
-![配置文件、恢复和写入 Pi 按钮](docs/images/en/profile.png)
+![配置文件、恢复和写入 Pi 按钮](../images/en/profile.png)
 
 - **另存为** 保存到电脑，**打开文件** 加载其他游戏的设置。
 - **写入 Pi** 应用设置。确认保存成功且版本增加后可关闭电脑。更改映射或灵敏度无需重新配对。
@@ -189,7 +189,7 @@ sudo pi-sense status
 
 ## 默认按键
 
-![默认摇杆、正面按钮和鼠标映射](docs/images/en/key-mapping.svg)
+![默认摇杆、正面按钮和鼠标映射](../images/en/key-mapping.svg)
 
 | 键盘和鼠标 | 手柄 |
 | --- | --- |
@@ -203,7 +203,7 @@ sudo pi-sense status
 | Esc / F2 | Start / Select |
 | Tab / F1 / M | Extra 1 / Home / Extra 2 |
 
-基于[默认 FPS 配置](pi/default.json)。特殊按钮支持因手机和游戏而异。
+基于[默认 FPS 配置](../../pi/default.json)。特殊按钮支持因手机和游戏而异。
 
 ## 更新现有安装
 
@@ -269,12 +269,12 @@ sudo pi-sense status
 
 ## 开发者文档
 
-[安装与恢复](docs/SETUP_KO.md) · [硬件验证](docs/VERIFICATION.md) · [实施计划](IMPLEMENTATION_PLAN.md)（均为韩文）
+[安装与恢复](../SETUP_KO.md) · [硬件验证](../VERIFICATION.md)（均为韩文）
 
 <details>
 <summary>组件和本地测试</summary>
 
-Rust [核心](core/src/lib.rs)计算摇杆值并生成 HID 报告。[Pi 服务](pi)管理 USB、蓝牙、配置和管理 API。[Windows 应用](desktop)使用 .NET 8 WPF。
+Rust [核心](../../core/src/lib.rs)计算摇杆值并生成 HID 报告。[Pi 服务](../../pi)管理 USB、蓝牙、配置和管理 API。[Windows 应用](../../desktop)使用 .NET 8 WPF。
 
 Windows 测试需要 .NET 8 SDK、MSVC 构建工具、Rust、Python 3.11 或更高版本和 OpenSSL CLI。
 
@@ -290,3 +290,7 @@ python -B tests/windows_client.py
 Windows 通信测试临时使用本地 TCP 8743。在 Pi 上运行 `dbus-run-session -- python3 -B tests/agent_bus.py` 测试配对代理。
 
 </details>
+
+## 许可证
+
+Pi Sense 采用 [MIT 许可证](../../LICENSE)。

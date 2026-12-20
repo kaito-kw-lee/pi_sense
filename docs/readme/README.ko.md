@@ -1,6 +1,6 @@
 <h1 align="center">Pi Sense</h1>
 
-<p align="center"><a href="README.md">English</a> · <strong>한국어</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
+<p align="center"><a href="../../README.md">English</a> · <strong>한국어</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
   <strong>USB 키보드와 마우스로 Android 게임을 플레이하세요.</strong><br>
@@ -18,7 +18,7 @@
   <a href="#문제-해결">문제 해결</a>
 </p>
 
-![키보드와 마우스를 연결한 Raspberry Pi가 Android 스마트폰에 게임패드 입력을 보내는 모습](docs/images/hero.png)
+![키보드와 마우스를 연결한 Raspberry Pi가 Android 스마트폰에 게임패드 입력을 보내는 모습](../images/hero.png)
 
 **WASD로 이동하고 마우스로 시점을 돌립니다.** Android에서는 게임패드 입력을 지원하는 게임이나 테스트 앱을 사용하세요. 먼저 [Pi에 Pi Sense를 설치하세요](#빠른-시작).
 
@@ -30,7 +30,7 @@
 
 그림에서 **점선**은 설정을 기록하는 경로이고, **실선**은 게임을 조작할 때 입력이 전달되는 경로입니다.
 
-![Windows 앱에서 Pi에 프로필을 저장하면 Pi가 USB 키보드와 마우스 입력을 게임패드 신호로 바꿔 Bluetooth로 Android에 전송합니다.](docs/images/architecture.svg)
+![Windows 앱에서 Pi에 프로필을 저장하면 Pi가 USB 키보드와 마우스 입력을 게임패드 신호로 바꿔 Bluetooth로 Android에 전송합니다.](../images/architecture.svg)
 
 | 단계 | 동작 | 처리 과정 |
 | --- | --- | --- |
@@ -46,7 +46,7 @@
 
 ## 준비물과 연결
 
-![Pi 4B의 USB 2.0 단자와 USB-C 전원 위치, 스마트폰과 설정용 PC의 연결 방식](docs/images/hardware-setup.svg)
+![Pi 4B의 USB 2.0 단자와 USB-C 전원 위치, 스마트폰과 설정용 PC의 연결 방식](../images/hardware-setup.svg)
 
 | 준비물 | 연결 방법 |
 | --- | --- |
@@ -112,7 +112,7 @@ sudo pi-sense status
 
 3. 앱의 **연결 및 상태**에서 Pi 호스트명 또는 IPv4 주소와 등록 코드를 입력하고 **연결하기**를 누릅니다. 인증서 지문이 Pi 터미널과 일치할 때만 승인하세요.
 
-![Pi 호스트명과 일회용 등록 코드를 입력하는 연결 및 상태 화면](docs/images/connection.png)
+![Pi 호스트명과 일회용 등록 코드를 입력하는 연결 및 상태 화면](../images/connection.png)
 
 다음부터는 같은 호스트명을 사용하고 코드 칸을 비워 둡니다. 다른 PC를 새로 등록하면 이전 PC의 인증이 해제됩니다. PC 등록 코드와 스마트폰 페어링 번호는 서로 다릅니다.
 
@@ -123,7 +123,7 @@ sudo pi-sense status
 <details>
 <summary>키보드와 마우스 선택 화면 보기</summary>
 
-![입력 장치의 두 자동 선택 메뉴와 Pi에 연결된 USB 장치 목록](docs/images/devices.png)
+![입력 장치의 두 자동 선택 메뉴와 Pi에 연결된 USB 장치 목록](../images/devices.png)
 
 </details>
 
@@ -131,7 +131,7 @@ sudo pi-sense status
 
 **버튼 매핑 → 게임 프리셋**에서 **젠레스 존 제로**를 선택하세요. 버튼 매핑, 마우스 감도, 스틱·트리거 설정, 리포트 주기와 복귀 시간이 함께 바뀝니다. 현재 키보드와 마우스 장치 선택은 유지됩니다.
 
-![버튼 매핑 화면에서 젠레스 존 제로를 선택한 모습](docs/images/mapping.png)
+![버튼 매핑 화면에서 젠레스 존 제로를 선택한 모습](../images/mapping.png)
 
 | 젠레스 존 제로 조작 | 키보드·마우스 | 패드 출력 |
 |---|---|---|
@@ -163,7 +163,7 @@ sudo pi-sense status
 
 ### 7. 스틱 및 감도 조절
 
-![오른쪽 스틱과 원형 스킵, X축과 Y축 감도, 리포트 주기와 복귀 시간 설정](docs/images/sensitivity.png)
+![오른쪽 스틱과 원형 스킵, X축과 Y축 감도, 리포트 주기와 복귀 시간 설정](../images/sensitivity.png)
 
 | 설정 | 시작값 | 조절 방법 |
 | --- | --- | --- |
@@ -181,7 +181,7 @@ sudo pi-sense status
 
 ### 8. 프로필 저장과 적용
 
-![게임별 프로필 파일 저장, 이전 버전 복구, 하단의 Pi에 기록 버튼](docs/images/profile.png)
+![게임별 프로필 파일 저장, 이전 버전 복구, 하단의 Pi에 기록 버튼](../images/profile.png)
 
 - **다른 이름으로 저장**은 현재 설정을 PC에 파일로 보관합니다. 다른 게임의 설정은 **파일 열기**로 불러옵니다.
 - **Pi에 기록**은 현재 설정을 Pi에 적용합니다. 저장 완료와 버전 증가를 확인한 뒤 PC를 꺼도 됩니다. 키 매핑과 감도 변경에는 재페어링이 필요 없습니다.
@@ -189,7 +189,7 @@ sudo pi-sense status
 
 ## 기본 키 배치
 
-![WASD와 전면 버튼의 위치, 마우스 좌우 클릭과 휠 클릭에 대응하는 게임패드 조작](docs/images/key-mapping.svg)
+![WASD와 전면 버튼의 위치, 마우스 좌우 클릭과 휠 클릭에 대응하는 게임패드 조작](../images/key-mapping.svg)
 
 | 키보드·마우스 | 게임패드 |
 | --- | --- |
@@ -203,7 +203,7 @@ sudo pi-sense status
 | Esc / F2 | Start / Select |
 | Tab / F1 / M | Extra 1 / Home / Extra 2 |
 
-[기본 FPS 프로필](pi/default.json) 기준입니다. 특수 버튼을 인식하는 범위는 스마트폰과 게임에 따라 달라집니다.
+[기본 FPS 프로필](../../pi/default.json) 기준입니다. 특수 버튼을 인식하는 범위는 스마트폰과 게임에 따라 달라집니다.
 
 ## 기존 설치 업데이트
 
@@ -269,12 +269,12 @@ Pi Sense 자동 시작을 끄고 기존 Bluetooth 서비스 설정을 복원하�
 
 ## 개발자 문서
 
-[설치와 복구 상세 가이드](docs/SETUP_KO.md) · [실기기 검증 기록과 미확인 항목](docs/VERIFICATION.md) · [구현과 인수 계획](IMPLEMENTATION_PLAN.md)
+[설치와 복구 상세 가이드](../SETUP_KO.md) · [실기기 검증 기록과 미확인 항목](../VERIFICATION.md)
 
 <details>
 <summary>구성 요소와 로컬 테스트 명령</summary>
 
-[입력 변환 코어](core/src/lib.rs)는 Rust로 스틱 값을 계산하고 HID 리포트를 만듭니다. [Pi 서비스](pi)는 USB 장치, Bluetooth 연결, 프로필과 관리 API를 담당합니다. [Windows 앱](desktop)은 .NET 8 WPF로 작성했습니다.
+[입력 변환 코어](../../core/src/lib.rs)는 Rust로 스틱 값을 계산하고 HID 리포트를 만듭니다. [Pi 서비스](../../pi)는 USB 장치, Bluetooth 연결, 프로필과 관리 API를 담당합니다. [Windows 앱](../../desktop)은 .NET 8 WPF로 작성했습니다.
 
 Windows에서 전체 테스트를 실행하려면 .NET 8 SDK, MSVC 빌드 도구와 Rust, Python 3.11 이상, OpenSSL CLI가 필요합니다.
 
@@ -290,3 +290,7 @@ python -B tests/windows_client.py
 Windows 통신 테스트는 로컬 TCP 8743을 잠시 사용합니다. Pi에서는 `dbus-run-session -- python3 -B tests/agent_bus.py`로 페어링 에이전트를 확인합니다.
 
 </details>
+
+## 라이선스
+
+Pi Sense는 [MIT 라이선스](../../LICENSE)를 따릅니다.

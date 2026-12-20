@@ -1,6 +1,6 @@
 <h1 align="center">Pi Sense</h1>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>日本語</strong></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>日本語</strong></p>
 
 <p align="center">
   <strong>USB キーボードとマウスで Android ゲームをプレイ。</strong><br>
@@ -18,7 +18,7 @@
   <a href="#トラブルシューティング">トラブルシューティング</a>
 </p>
 
-![キーボードとマウスの入力を Raspberry Pi がゲームパッド信号として Android に送信](docs/images/hero.png)
+![キーボードとマウスの入力を Raspberry Pi がゲームパッド信号として Android に送信](../images/hero.png)
 
 **WASD で移動し、マウスで視点を動かします。** ゲームパッド対応の Android ゲームやテストアプリを使ってください。まずは [Pi に Pi Sense をインストール](#クイックスタート)してください。
 
@@ -30,7 +30,7 @@
 
 **点線**は設定の書き込み経路、**実線**はプレイ中の入力経路です。
 
-![Windows から Pi に設定を保存し、USB 入力を Bluetooth ゲームパッド信号に変換して Android に送信](docs/images/en/architecture.svg)
+![Windows から Pi に設定を保存し、USB 入力を Bluetooth ゲームパッド信号に変換して Android に送信](../images/en/architecture.svg)
 
 | 手順 | 操作 | 処理 |
 | --- | --- | --- |
@@ -46,7 +46,7 @@
 
 ## 必要な機器と接続
 
-![Pi 4B の USB 端子、電源、スマートフォンと設定用 PC の接続](docs/images/en/hardware-setup.svg)
+![Pi 4B の USB 端子、電源、スマートフォンと設定用 PC の接続](../images/en/hardware-setup.svg)
 
 | 機器 | 準備 |
 | --- | --- |
@@ -112,7 +112,7 @@ sudo pi-sense status
 
 3. **接続と状態** に Pi のホスト名または IPv4 と登録コードを入力し、**接続** を押します。端末とフィンガープリントが完全に一致する場合だけ承認してください。
 
-![言語、ホスト名、ワンタイム登録コード](docs/images/en/connection.png)
+![言語、ホスト名、ワンタイム登録コード](../images/en/connection.png)
 
 次回は同じホスト名を使い、コード欄は空にします。別の PC を登録すると以前の認証は解除されます。スマートフォンの確認番号とは別です。
 
@@ -123,7 +123,7 @@ sudo pi-sense status
 <details>
 <summary>デバイス選択画面を表示</summary>
 
-![キーボードとマウスの選択、USB デバイス一覧](docs/images/en/devices.png)
+![キーボードとマウスの選択、USB デバイス一覧](../images/en/devices.png)
 
 </details>
 
@@ -131,7 +131,7 @@ sudo pi-sense status
 
 **ボタン割り当て → ゲームプリセット** で **ゼンレスゾーンゼロ** を選ぶと、割り当て、感度、スティック、トリガー、レポート間隔、復帰時間が変わります。機器の選択は保持されます。
 
-![ゼンレスゾーンゼロを選択した画面](docs/images/en/mapping.png)
+![ゼンレスゾーンゼロを選択した画面](../images/en/mapping.png)
 
 | ゼンレスゾーンゼロの操作 | キーボードとマウス | 出力 |
 |---|---|---|
@@ -163,7 +163,7 @@ FPS 設定で Space 以外のキーにも A を割り当てる例です。
 
 ### 7. スティックと感度の調整
 
-![右スティック、円形スキップ、軸感度と時間設定](docs/images/en/sensitivity.png)
+![右スティック、円形スキップ、軸感度と時間設定](../images/en/sensitivity.png)
 
 | 設定 | 初期値 | 調整方法 |
 | --- | --- | --- |
@@ -181,7 +181,7 @@ FPS 設定で Space 以外のキーにも A を割り当てる例です。
 
 ### 8. プロファイルの保存と適用
 
-![ファイル保存、復元、Pi への書き込み](docs/images/en/profile.png)
+![ファイル保存、復元、Pi への書き込み](../images/en/profile.png)
 
 - **名前を付けて保存** で PC に保存し、**ファイルを開く** で別のゲームの設定を読み込みます。
 - **Pi に書き込む** で適用します。保存完了とバージョン増加を確認後、PC を切れます。割り当てや感度の変更に再登録は不要です。
@@ -189,7 +189,7 @@ FPS 設定で Space 以外のキーにも A を割り当てる例です。
 
 ## 初期キー配置
 
-![スティック、フェイスボタン、マウスの初期割り当て](docs/images/en/key-mapping.svg)
+![スティック、フェイスボタン、マウスの初期割り当て](../images/en/key-mapping.svg)
 
 | キーボードとマウス | ゲームパッド |
 | --- | --- |
@@ -203,7 +203,7 @@ FPS 設定で Space 以外のキーにも A を割り当てる例です。
 | Esc / F2 | Start / Select |
 | Tab / F1 / M | Extra 1 / Home / Extra 2 |
 
-[初期 FPS プロファイル](pi/default.json)の設定です。特殊ボタンの対応状況は機器やゲームによって異なります。
+[初期 FPS プロファイル](../../pi/default.json)の設定です。特殊ボタンの対応状況は機器やゲームによって異なります。
 
 ## 既存環境の更新
 
@@ -269,12 +269,12 @@ sudo pi-sense status
 
 ## 開発者向け資料
 
-[インストールと復旧](docs/SETUP_KO.md) · [実機検証](docs/VERIFICATION.md) · [実装計画](IMPLEMENTATION_PLAN.md)（すべて韓国語）
+[インストールと復旧](../SETUP_KO.md) · [実機検証](../VERIFICATION.md)（すべて韓国語）
 
 <details>
 <summary>構成とローカルテスト</summary>
 
-Rust の[コア](core/src/lib.rs)はスティック値と HID レポートを生成します。[Pi サービス](pi)は USB、Bluetooth、設定と管理 API を担当し、[Windows アプリ](desktop)は .NET 8 WPF 製です。
+Rust の[コア](../../core/src/lib.rs)はスティック値と HID レポートを生成します。[Pi サービス](../../pi)は USB、Bluetooth、設定と管理 API を担当し、[Windows アプリ](../../desktop)は .NET 8 WPF 製です。
 
 Windows のテストには .NET 8 SDK、MSVC ビルドツール、Rust、Python 3.11 以上、OpenSSL CLI が必要です。
 
@@ -290,3 +290,7 @@ python -B tests/windows_client.py
 Windows 通信テストは一時的にローカル TCP 8743 を使います。Pi では `dbus-run-session -- python3 -B tests/agent_bus.py` で登録エージェントを確認します。
 
 </details>
+
+## ライセンス
+
+Pi Sense は [MIT ライセンス](../../LICENSE) のもとで公開されています。
