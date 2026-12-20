@@ -14,18 +14,17 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#default-controls">Default controls</a> ·
-  <a href="#windows-app-setup">Windows app setup</a> ·
   <a href="#commands">Commands</a> ·
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
 ![A Raspberry Pi sends keyboard and mouse input to an Android phone as a gamepad](docs/images/hero.png)
 
-**Move with WASD and look around with the mouse.** Use an Android game or test app with gamepad support. To use the defaults, [install Pi Sense and pair your phone](#quick-start).
+**Move with WASD and look around with the mouse.** Use an Android game or test app with gamepad support. Start by [installing Pi Sense on the Pi](#quick-start).
 
-- **[Button mapping](#change-button-mappings)** — Add a second key for an action or use the mouse side buttons.
-- **[Camera control](#adjust-sticks-and-sensitivity)** — Adjust horizontal and vertical sensitivity separately and set how quickly the stick recenters.
-- **[Game presets](#game-presets)** — Keep mappings and sensitivity on your PC. Pick a preset and select **Write to Pi** when switching games.
+- **[Button mapping](#6-change-button-mappings)** — Add a second key for an action or use the mouse side buttons.
+- **[Camera control](#7-adjust-sticks-and-sensitivity)** — Adjust horizontal and vertical sensitivity separately and set how quickly the stick recenters.
+- **[Game presets](#5-game-presets)** — Keep mappings and sensitivity on your PC. Pick a preset and select **Write to Pi** when switching games.
 
 ## How it works
 
@@ -84,66 +83,15 @@ sudo pi-sense status
 
 Look for `active (running)` and `SDP registered`. Before pairing, `bonded=False` is normal.
 
-### 2. Pair your phone
-
-Run this on the Pi, or use **Bluetooth → Pair new phone** in the [connected Windows app](#connect-the-windows-app).
-
-```sh
-sudo pi-sense pair
-```
-
-1. **Within 90 seconds**, scan for new Bluetooth devices on Android and select **Pi Sense**.
-2. Verify the requesting phone. If a number appears, compare it on both screens.
-3. Accept on the phone. Then type `yes` on the Pi or click **Pair** in Windows. One of those two confirmations is enough.
-
-<details>
-<summary>Show the pairing prompt</summary>
-
-![Example phone, comparison code and pairing buttons](docs/images/en/pairing.png)
-
-The device and number are examples. Select **Reject** if the numbers differ.
-
-</details>
-
-### 3. Test input
+### 2. Test input
 
 ```sh
 sudo pi-sense status
 ```
 
-Check for `connected` set to `true` and two entries in `channels`. Windows shows **Bluetooth → HID channels 2 / 2**.
+Check for `connected` set to `true` and two entries in `channels`.
 
-<p align="center">
-  <img src="docs/images/en/bluetooth.png" width="720" alt="Bluetooth page with two active HID channels">
-</p>
-
-*Screenshots use offline test data. “Test phone” is simulated. “Offline” refers to the Windows app’s connection to the Pi.*
-
-In the Android tester, **W** should move the left stick up and **Space** should activate A. Move the mouse and stop. The right stick should recenter.
-
-The Pi reconnects automatically on boot. After 60 seconds, select **Pi Sense** from Android’s paired devices if needed.
-
-## Default controls
-
-![Default stick, face button and mouse bindings](docs/images/en/key-mapping.svg)
-
-| Keyboard and mouse | Gamepad |
-| --- | --- |
-| W / A / S / D | Left stick up / left / down / right |
-| Mouse movement or I / J / K / L | Right stick |
-| Arrow keys | D-pad |
-| Space / C / R / E | A / B / X / Y |
-| Left / right click | RT / LT |
-| Mouse side buttons `BTN_SIDE` / `BTN_EXTRA` | RB / LB |
-| Left Shift / middle click | LS / RS |
-| Esc / F2 | Start / Select |
-| Tab / F1 / M | Extra 1 / Home / Extra 2 |
-
-Based on the [default FPS profile](pi/default.json). Special button support varies by phone and game.
-
-## Windows app setup
-
-### Connect the Windows app
+### 3. Connect the Windows app
 
 **Language** is at the top of **Connection & Status**. The app starts in English and remembers your selection on this PC. You can change languages before connecting.
 
@@ -168,7 +116,7 @@ Based on the [default FPS profile](pi/default.json). Special button support vari
 
 Next time, reuse the hostname and leave the code blank. Enrolling another PC revokes the previous one. Phone pairing uses a different code.
 
-### Select input devices
+### 4. Select input devices
 
 Leave both on **Auto** for one keyboard and mouse. Otherwise choose each under **Input Devices**. With identical devices, reuse the original USB ports.
 
@@ -179,7 +127,7 @@ Leave both on **Auto** for one keyboard and mouse. Otherwise choose each under *
 
 </details>
 
-### Game presets
+### 5. Game presets
 
 In **Button Mapping → Game presets**, select **Zenless Zone Zero**. This loads mappings, sensitivity, stick and trigger settings, report interval and return time while keeping your device selections.
 
@@ -199,9 +147,9 @@ In-game controller settings affect these actions. F and dodge both send A. The g
 - A built-in override shows **Modified**. Confirming **Manage → Restore defaults** removes the saved override and current edits.
 - **Save as new** creates a preset from your edits. **Manage** duplicates saved presets and lets you rename or delete your own.
 - Presets live in `%LOCALAPPDATA%\PiSense\Presets`. **Write to Pi** applies only the current configuration. Save the preset separately to keep PC edits.
-- **Profile → Load defaults** restores FPS settings. [Full profile files](#save-and-apply-profiles) include device selections.
+- **Profile → Load defaults** restores FPS settings. [Full profile files](#8-save-and-apply-profiles) include device selections.
 
-### Change button mappings
+### 6. Change button mappings
 
 To add another key for A alongside Space in the FPS profile, follow these steps.
 
@@ -213,7 +161,7 @@ To add another key for A alongside Space in the FPS profile, follow these steps.
 
 Reassigning a key replaces its old mapping. Multiple keys can send the same button.
 
-### Adjust sticks and sensitivity
+### 7. Adjust sticks and sensitivity
 
 ![Right stick, radial skip, axis sensitivity and timing](docs/images/en/sensitivity.png)
 
@@ -231,13 +179,31 @@ Reassigning a key replaces its old mapping. Multiple keys can send the same butt
 
 **Still turning slowly?** Map a key to `RS_RIGHT` with stick tilt 128. Compare holding it with a quick swipe right. If both are slow, raise in-game controller sensitivity. At full tilt, higher Pi sensitivity cannot increase turn speed.
 
-### Save and apply profiles
+### 8. Save and apply profiles
 
 ![Profile files, restore and Write to Pi controls](docs/images/en/profile.png)
 
 - **Save as** stores a file on your PC. Use **Open file** to load another game’s settings.
 - **Write to Pi** applies the settings. Once the version increases, you can turn off the PC. Mapping and sensitivity changes require no new pairing.
 - If disconnected during a write, reconnect and **Read from Pi** to verify the version. Use **Restore previous version** to roll back.
+
+## Default controls
+
+![Default stick, face button and mouse bindings](docs/images/en/key-mapping.svg)
+
+| Keyboard and mouse | Gamepad |
+| --- | --- |
+| W / A / S / D | Left stick up / left / down / right |
+| Mouse movement or I / J / K / L | Right stick |
+| Arrow keys | D-pad |
+| Space / C / R / E | A / B / X / Y |
+| Left / right click | RT / LT |
+| Mouse side buttons `BTN_SIDE` / `BTN_EXTRA` | RB / LB |
+| Left Shift / middle click | LS / RS |
+| Esc / F2 | Start / Select |
+| Tab / F1 / M | Extra 1 / Home / Extra 2 |
+
+Based on the [default FPS profile](pi/default.json). Special button support varies by phone and game.
 
 ## Updating an existing installation
 

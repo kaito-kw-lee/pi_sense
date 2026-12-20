@@ -40,7 +40,8 @@ class LocalizationTests(unittest.TestCase):
             doc = (ROOT / name).read_text(encoding="utf-8")
             self.assertEqual(re.findall(r'```.*?```', reference, re.S),
                              re.findall(r'```.*?```', doc, re.S), name)
-            headings = {line.lower().replace(" ", "-") for line in
+            # GitHub omits the period after a step number in heading anchors.
+            headings = {line.lower().replace(".", "").replace(" ", "-") for line in
                         re.findall(r"^#+ (.+)$", doc, re.M)}
             links = re.findall(r'(?:href="|src="|\]\()([^")]+)', doc)
             self.assertTrue(names - {name} <= set(links), name)
