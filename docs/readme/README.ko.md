@@ -304,6 +304,21 @@ Windows 통신 테스트는 로컬 TCP 8743을 잠시 사용합니다. Pi에서�
 
 </details>
 
+## 면책 안내
+
+Pi Sense는 독립 오픈소스 프로젝트입니다. Sony Interactive Entertainment, Raspberry Pi Ltd 또는 게임 퍼블리셔와 제휴 관계가 없으며 이들의 공식 승인이나 후원을 받지 않았습니다.
+
+사용 전에 게임과 플랫폼에서 입력 변환을 허용하는지 확인하세요. 게임별 프리셋이 있어도 해당 게임에서 사용을 허용한다는 뜻은 아닙니다. 관련 규정을 준수할 책임은 사용자에게 있습니다.
+
+관련 법률이 허용하는 범위에서 개발자는 Pi Sense 사용으로 인한 계정 이용 제한이나 정지, 데이터 손실 또는 하드웨어 손상에 대해 책임을 지지 않습니다.
+
+## 상표
+
+- Raspberry Pi is a trademark of Raspberry Pi Ltd.
+- PlayStation과 DualSense는 Sony Interactive Entertainment Inc.의 상표 또는 등록 상표입니다.
+- Bluetooth® 명칭은 Bluetooth SIG, Inc.의 등록 상표입니다.
+- 그 밖의 모든 상표는 각 권리자에게 귀속됩니다.
+
 ## 라이선스
 
 Pi Sense는 [MIT 라이선스](../../LICENSE)를 따릅니다.

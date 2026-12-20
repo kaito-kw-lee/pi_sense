@@ -307,6 +307,21 @@ The Windows client test briefly uses local TCP 8743. On the Pi, test the pairing
 
 </details>
 
+## Disclaimer
+
+Pi Sense is an independent open-source project. It is not affiliated with, endorsed by, or sponsored by Sony Interactive Entertainment, Raspberry Pi Ltd, or any game publisher.
+
+Before using Pi Sense, check whether your game and platform allow input conversion. A preset does not imply permission to use it. You are responsible for following the applicable rules.
+
+To the extent permitted by law, the authors are not liable for account restrictions or suspensions, data loss, or hardware damage resulting from use of Pi Sense.
+
+## Trademarks
+
+- Raspberry Pi is a trademark of Raspberry Pi Ltd.
+- PlayStation and DualSense are trademarks or registered trademarks of Sony Interactive Entertainment Inc.
+- The Bluetooth® word mark is a registered trademark of Bluetooth SIG, Inc.
+- All other trademarks belong to their respective owners.
+
 ## License
 
 Pi Sense is licensed under the [MIT License](LICENSE).

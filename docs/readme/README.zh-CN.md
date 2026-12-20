@@ -304,6 +304,21 @@ Windows 通信测试临时使用本地 TCP 8743。在 Pi 上运行 `dbus-run-ses
 
 </details>
 
+## 免责声明
+
+Pi Sense 是一个独立的开源项目，与 Sony Interactive Entertainment、Raspberry Pi Ltd 及任何游戏发行商均无隶属或合作关系，也未获得这些公司的官方认可或赞助。
+
+使用前，请确认游戏和平台的规则是否允许输入转换。提供某款游戏的预设并不代表该游戏允许使用此功能。用户有责任遵守相关规则。
+
+在适用法律允许的范围内，开发者对使用 Pi Sense 导致的账号受限或封禁、数据丢失或硬件损坏不承担责任。
+
+## 商标
+
+- Raspberry Pi is a trademark of Raspberry Pi Ltd.
+- PlayStation 和 DualSense 是 Sony Interactive Entertainment Inc. 的商标或注册商标。
+- Bluetooth® 文字商标是 Bluetooth SIG, Inc. 的注册商标。
+- 其他商标均归各自的权利人所有。
+
 ## 许可证
 
 Pi Sense 采用 [MIT 许可证](../../LICENSE)。
