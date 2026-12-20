@@ -13,6 +13,7 @@ public partial class MainWindow
     void RenderRadio(JsonObject? data)
     {
         if(sendingBt)return;
+        bool stateChanged = Text(bluetooth?["state"]) != Text(data?["state"]) || data == null;
         bluetooth=data;
         var r=data??new JsonObject();
         bool active=data!=null;
@@ -25,6 +26,9 @@ public partial class MainWindow
         BtAdapter.Text=active?Text(r["alias"]):T("CheckVersion");
         BtFlags.Text=active?T("Flags", Flag("powered"), Flag("connectable"), Flag("discoverable")):"";
         BtDevice.Text=peer==""?T("NoPhone"):Text(r["name"])+"    "+peer;
+        if (stateChanged) BtState.SetResourceReference(TextBlock.ForegroundProperty, Text(r["state"]) switch {
+            "connected" => "Good", "error" => "Error", "pairing" or "confirming" or "retrying" => "Connecting", _ => "Offline"
+        });
         BtState.Text=Text(r["state"]) switch {
             "confirming"=>T("Confirming"),
             "pairing"=>T("PairWait", r["pair_seconds"]),

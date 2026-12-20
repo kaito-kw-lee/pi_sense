@@ -232,6 +232,16 @@
   <data name="VerifyCert" xml:space="preserve"><value>Pi 証明書を確認</value></data>
   <data name="CertCancelled" xml:space="preserve"><value>証明書の確認をキャンセルしました。</value></data>
   <data name="FirstConnect" xml:space="preserve"><value>初回は Pi で sudo pi-sense enroll を実行し、登録コードを入力してください。</value></data>
-  <data name="SaveFailed" xml:space="preserve"><value>言語設定を保存できません。</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>設定を保存できませんでした。</value></data>
   <data name="Zenless" xml:space="preserve"><value>ゼンレスゾーンゼロ</value></data>
+  <data name="Language" xml:space="preserve"><value>言語</value></data>
+  <data name="InputCode" xml:space="preserve"><value>入力コード</value></data>
+  <data name="SearchCode" xml:space="preserve"><value>入力コードを検索</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>該当する入力がありません</value></data>
+  <data name="Target" xml:space="preserve"><value>対象</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>●  Pi に未書き込み</value></data>
+  <data name="WindowMinimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="WindowMaximize" xml:space="preserve"><value>最大化</value></data>
+  <data name="WindowRestore" xml:space="preserve"><value>元のサイズに戻す</value></data>
+  <data name="WindowClose" xml:space="preserve"><value>閉じる</value></data>
 </root>

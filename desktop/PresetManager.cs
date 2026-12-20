@@ -38,6 +38,9 @@ public partial class MainWindow
         var profile = EditorProfile();
         dirty = piBaseline != null && !JsonNode.DeepEquals(profile, piBaseline);
         presetDirty = !JsonNode.DeepEquals(GamePreset.SettingsOf(profile), presetBaseline);
+        Unsaved.Visibility = dirty ? Visibility.Visible : Visibility.Collapsed;
+        ProfileLabel.SetResourceReference(TextBlock.ForegroundProperty, dirty ? "Pending" : "Accent");
+        PresetStatus.SetResourceReference(TextBlock.ForegroundProperty, dirty || presetDirty ? "Pending" : "Accent");
         ProfileLabel.Text = (selectedPreset is { BuiltIn: true } && ProfileName.Text == selectedPreset.Name ? selectedPreset.DisplayName : ProfileName.Text) + (dirty ? "  •" : "");
         CustomLabel.Visibility = selectedPreset == null ? Visibility.Visible : Visibility.Collapsed;
         bool hasOverride = presets.HasOverride(selectedPreset);

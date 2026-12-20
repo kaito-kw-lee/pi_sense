@@ -35,6 +35,11 @@ public partial class MainWindow
         Check(AppSettings.Read(settingsPath) == null, "fresh settings");
         File.WriteAllText(settingsPath, "{");
         Check(AppSettings.Read(settingsPath) == null, "invalid settings");
+        File.WriteAllText(settingsPath, """{"language":"ko"}""");
+        Check(AppSettings.Read(settingsPath) == "ko" && !AppSettings.IsDark(settingsPath), "legacy settings");
+        DarkMode.IsChecked = true;
+        DarkClick(DarkMode, new RoutedEventArgs());
+        Check(AppSettings.IsDark(settingsPath) && AppSettings.Read(settingsPath) == originalLanguage, "dark theme saved");
         Current.Select("unsupported");
         Check(Current.Code == "en" && T("Profile") == "Profile", "English fallback");
         Current.Select(originalLanguage);
@@ -42,11 +47,30 @@ public partial class MainWindow
         {
             if (language == Current.Code) continue;
             LanguageChoice.SelectedValue = language;
+            Check(AppSettings.IsDark(settingsPath), "language preserves dark mode");
             Check(Current.Code == language && AppSettings.Read(settingsPath) == language, "language persistence");
             Check(((ListBoxItem)Nav.Items[0]).Content.ToString() == T("Connection") &&
                 Write.Content.ToString() == T("Write"), "live translation");
             Check(JsonNode.DeepEquals(editedLayout, Config()) && dirty && presetDirty, "language preserves edits");
         }
+        DarkMode.IsChecked = false;
+        DarkClick(DarkMode, new RoutedEventArgs());
+        Check(!AppSettings.IsDark(settingsPath) && AppSettings.Read(settingsPath) == originalLanguage, "theme preserves language");
+        Query.Text = "kp1";
+        Check(Matches.Items.Cast<InputOption>().Any(x => x.Code == "KEY_KP1" && x.Mark != ""), "search selected code");
+        Query.Text = "btn_";
+        Check(Matches.Items.Count > 0 && Matches.Items.Cast<InputOption>().All(x => x.Group == T("Mouse")), "mouse group");
+        Query.Text = "wheel_";
+        Check(Matches.Items.Cast<InputOption>().Any(x => x.Code == "WHEEL_LEFT" && x.Group == T("Mouse")), "wheel group");
+        Query.Text = "this-input-does-not-exist";
+        Check(Matches.Items.Count == 0 && EmptySearch.Visibility == Visibility.Visible, "empty filter");
+        Query.Clear();
+        Check(KeyChoice.Text == "KEY_KP1" && JsonNode.DeepEquals(editedLayout, Config()), "filter preserves edits");
+        AcceptCode(Matches.Items.Cast<InputOption>().Single(x => x.Code == "KEY_SPACE"));
+        Check(KeyChoice.Text == "KEY_SPACE" && JsonNode.DeepEquals(editedLayout, Config()), "choose without assigning");
+        int previousTick = Tick.SelectedIndex;
+        Tick.SelectedIndex = -1;
+        Check(Tick.SelectedIndex == previousTick && JsonNode.DeepEquals(editedLayout, Config()), "required segment");
         Click(keypad);
         Check(InputMenu.PlacementTarget==keypad && MenuMapping.Text=="KEY_KP1 → A","menu target");
         Click(CancelInput);
@@ -69,7 +93,15 @@ public partial class MainWindow
         Check(!bindings.ContainsKey("KEY_HANGEUL") && OtherInputs.Visibility==Visibility.Collapsed,"delete other input");
         LoadConfig(Defaults());
         KeyChoice.Text="";ActionChoice.SelectedIndex=1;
+        available = new JsonArray(new JsonObject {
+            ["id"]="test-keyboard", ["name"]=new string('K', 200),
+            ["roles"]=new JsonArray("keyboard"), ["active"]=new JsonArray("keyboard")
+        });
         RefreshDevices("test-keyboard","test-pointer");
+        Check(KeyboardStatus.Text == T("InUse").Trim() && PointerStatus.Text == T("Missing").Trim(), "USB states");
+        available = new JsonArray();
+        RefreshDevices("test-keyboard","test-pointer");
+        Check(KeyboardStatus.Text == T("Missing").Trim() && (string)Keyboard.SelectedValue=="test-keyboard", "unplug keeps ID");
         PresetChoice.SelectedItem=builtIn;
         var profile=Config();
         LanguageChoice.SelectedValue = originalLanguage == "en" ? "ko" : "en";
@@ -178,7 +210,7 @@ public partial class MainWindow
         LoadConfig(Defaults());
         piBaseline=EditorProfile();
         UpdateChangeState();
-        Revision.Text=T("AwaitConnection");Notice.Text=T("Start");
+        Revision.Text=T("Local");Notice.Text=T("Start");
         KeyChoice.Text="";ActionChoice.SelectedIndex=1;
     }
 }

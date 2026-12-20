@@ -232,6 +232,16 @@
   <data name="VerifyCert" xml:space="preserve"><value>Pi 인증서 확인</value></data>
   <data name="CertCancelled" xml:space="preserve"><value>인증서 확인을 취소했습니다.</value></data>
   <data name="FirstConnect" xml:space="preserve"><value>처음 연결할 때는 Pi에서 sudo pi-sense enroll을 실행하고 등록 코드를 입력하세요.</value></data>
-  <data name="SaveFailed" xml:space="preserve"><value>언어 설정을 저장할 수 없습니다.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>환경 설정을 저장할 수 없습니다.</value></data>
   <data name="Zenless" xml:space="preserve"><value>젠레스 존 제로</value></data>
+  <data name="Language" xml:space="preserve"><value>언어</value></data>
+  <data name="InputCode" xml:space="preserve"><value>입력 코드</value></data>
+  <data name="SearchCode" xml:space="preserve"><value>입력 코드 검색</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>검색 결과 없음</value></data>
+  <data name="Target" xml:space="preserve"><value>대상</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>●  Pi에 기록되지 않음</value></data>
+  <data name="WindowMinimize" xml:space="preserve"><value>최소화</value></data>
+  <data name="WindowMaximize" xml:space="preserve"><value>최대화</value></data>
+  <data name="WindowRestore" xml:space="preserve"><value>이전 크기로 복원</value></data>
+  <data name="WindowClose" xml:space="preserve"><value>닫기</value></data>
 </root>
