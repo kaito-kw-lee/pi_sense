@@ -240,4 +240,8 @@ Saved overrides and current edits will be lost.</value></data>
   <data name="NoMatches" xml:space="preserve"><value>No matching inputs</value></data>
   <data name="Target" xml:space="preserve"><value>Target</value></data>
   <data name="Unsaved" xml:space="preserve"><value>●  Not written to Pi</value></data>
+  <data name="WindowMinimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="WindowMaximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="WindowRestore" xml:space="preserve"><value>Restore</value></data>
+  <data name="WindowClose" xml:space="preserve"><value>Close</value></data>
 </root>

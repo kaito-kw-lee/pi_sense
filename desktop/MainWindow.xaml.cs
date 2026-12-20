@@ -146,9 +146,26 @@ public partial class MainWindow : Window
         void CapturePage(string name,Size dimensions)
         {
             root.Measure(dimensions);root.Arrange(new Rect(dimensions));root.UpdateLayout();
+            CheckCaption(dimensions);
             SaveImage(root, name, dimensions);
             if(name=="compact-3")
                 foreach(int dpi in new[] {120,144,192}) SaveImage(root, $"sticks-{dpi}dpi", dimensions, dpi);
+        }
+        void CheckCaption(Size dimensions)
+        {
+            double x = dimensions.Width - 12 - 124;
+            if (ProfileLabel.TranslatePoint(new Point(ProfileLabel.ActualWidth, 0), root).X > x - 12)
+                throw new InvalidDataException("Profile label overlaps caption controls");
+            foreach (var (button, title) in new[] {
+                (MinimizeButton, T("WindowMinimize")), (MaximizeButton, T("WindowMaximize")), (CloseButton, T("WindowClose"))
+            }) {
+                var pos = button.TranslatePoint(new Point(), root);
+                if (Math.Abs(pos.X - x) > 1 || Math.Abs(pos.Y - 12) > 1 ||
+                    button.RenderSize != new Size(36,36) ||
+                    System.Windows.Automation.AutomationProperties.GetName(button) != title)
+                    throw new InvalidDataException($"Invalid caption button: {button.Name} at {pos}");
+                x += 44;
+            }
         }
         void SaveImage(Visual visual, string name, Size dimensions, int dpi=96)
         {

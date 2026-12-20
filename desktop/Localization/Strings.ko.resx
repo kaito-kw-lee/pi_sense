@@ -240,4 +240,8 @@
   <data name="NoMatches" xml:space="preserve"><value>검색 결과 없음</value></data>
   <data name="Target" xml:space="preserve"><value>대상</value></data>
   <data name="Unsaved" xml:space="preserve"><value>●  Pi에 기록되지 않음</value></data>
+  <data name="WindowMinimize" xml:space="preserve"><value>최소화</value></data>
+  <data name="WindowMaximize" xml:space="preserve"><value>최대화</value></data>
+  <data name="WindowRestore" xml:space="preserve"><value>이전 크기로 복원</value></data>
+  <data name="WindowClose" xml:space="preserve"><value>닫기</value></data>
 </root>

@@ -20,4 +20,14 @@
   <SolidColorBrush x:Key="FreeEdge" Color="#A7B1B9"/>
   <SolidColorBrush x:Key="FreeFill" Color="#F7F8FA"/>
   <SolidColorBrush x:Key="FreeText" Color="#53616C"/>
+  <SolidColorBrush x:Key="ChromeFocus" Color="#107C79"/>
+  <SolidColorBrush x:Key="ChromeNeutralNormal" Color="#E1E7E9"/>
+  <SolidColorBrush x:Key="ChromeNeutralIcon" Color="#34474C"/>
+  <SolidColorBrush x:Key="ChromeNeutralHover" Color="#CCD8DB"/>
+  <SolidColorBrush x:Key="ChromeNeutralPressed" Color="#B7C6CA"/>
+  <SolidColorBrush x:Key="ChromeCloseNormal" Color="#F5E1E1"/>
+  <SolidColorBrush x:Key="ChromeCloseIcon" Color="#B84747"/>
+  <SolidColorBrush x:Key="ChromeCloseHover" Color="#D33C43"/>
+  <SolidColorBrush x:Key="ChromeClosePressed" Color="#A32630"/>
+  <SolidColorBrush x:Key="ChromeCloseActiveIcon" Color="#FFFFFF"/>
 </ResourceDictionary>

@@ -240,4 +240,8 @@
   <data name="NoMatches" xml:space="preserve"><value>該当する入力がありません</value></data>
   <data name="Target" xml:space="preserve"><value>対象</value></data>
   <data name="Unsaved" xml:space="preserve"><value>●  Pi に未書き込み</value></data>
+  <data name="WindowMinimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="WindowMaximize" xml:space="preserve"><value>最大化</value></data>
+  <data name="WindowRestore" xml:space="preserve"><value>元のサイズに戻す</value></data>
+  <data name="WindowClose" xml:space="preserve"><value>閉じる</value></data>
 </root>

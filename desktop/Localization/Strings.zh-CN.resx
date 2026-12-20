@@ -240,4 +240,8 @@
   <data name="NoMatches" xml:space="preserve"><value>没有匹配的输入</value></data>
   <data name="Target" xml:space="preserve"><value>目标</value></data>
   <data name="Unsaved" xml:space="preserve"><value>●  尚未写入 Pi</value></data>
+  <data name="WindowMinimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="WindowMaximize" xml:space="preserve"><value>最大化</value></data>
+  <data name="WindowRestore" xml:space="preserve"><value>还原</value></data>
+  <data name="WindowClose" xml:space="preserve"><value>关闭</value></data>
 </root>
