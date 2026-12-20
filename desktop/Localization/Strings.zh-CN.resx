@@ -232,6 +232,12 @@
   <data name="VerifyCert" xml:space="preserve"><value>验证 Pi 证书</value></data>
   <data name="CertCancelled" xml:space="preserve"><value>已取消证书验证。</value></data>
   <data name="FirstConnect" xml:space="preserve"><value>首次连接时，请在 Pi 上运行 sudo pi-sense enroll 并输入注册码。</value></data>
-  <data name="SaveFailed" xml:space="preserve"><value>无法保存语言设置。</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>无法保存设置。</value></data>
   <data name="Zenless" xml:space="preserve"><value>绝区零</value></data>
+  <data name="Language" xml:space="preserve"><value>语言</value></data>
+  <data name="InputCode" xml:space="preserve"><value>输入代码</value></data>
+  <data name="SearchCode" xml:space="preserve"><value>搜索输入代码</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>没有匹配的输入</value></data>
+  <data name="Target" xml:space="preserve"><value>目标</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>●  尚未写入 Pi</value></data>
 </root>

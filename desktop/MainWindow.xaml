@@ -1,41 +1,57 @@
 <Window xmlns:local="clr-namespace:PiSense" x:Class="PiSense.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="Pi Sense" Height="815" Width="1140" MinWidth="960" MinHeight="660" WindowStartupLocation="CenterScreen"
  Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <DataTemplate x:Key="DeviceName">
+   <TextBlock Text="{Binding Label}" ToolTip="{Binding Label}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+  </DataTemplate>
+  <DataTemplate x:Key="PresetName">
+   <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding DisplayName}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+  </DataTemplate>
+ </Window.Resources>
  <Grid Background="{DynamicResource Page}">
-  <Grid.ColumnDefinitions><ColumnDefinition Width="242"/><ColumnDefinition/></Grid.ColumnDefinitions>
-  <Border Background="{DynamicResource Panel}" Padding="18,30">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Border Background="{DynamicResource Sidebar}" Padding="12,24">
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
-     <StackPanel Orientation="Horizontal" Margin="10,0,0,40">
-      <Border Background="#1468EA" CornerRadius="13" Width="41" Height="41">
-       <Path Data="M1,12 L7,12 11,3 16,21 20,12 26,12" Stroke="White" StrokeThickness="3.2" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     <StackPanel Orientation="Horizontal" Margin="10,0,0,28">
+      <Border Background="{DynamicResource Accent}" CornerRadius="10" Width="41" Height="41">
+       <Path Data="M1,12 L7,12 11,3 16,21 20,12 26,12" Stroke="{DynamicResource OnAccent}" StrokeThickness="3.2" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
       <TextBlock Text="Pi Sense" FontFamily="Segoe UI" FontWeight="Bold" FontSize="24" Margin="11,0"/>
      </StackPanel>
      <TextBlock Text="{local:Translate Controller}" Style="{StaticResource Hint}" Margin="14,0,0,12"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Margin="10,0">
-     <CheckBox Name="DarkMode" Content="{local:Translate Dark}" Click="DarkClick"/>
-     <Separator Margin="0,14"/>
-     <TextBlock Name="Online" FontWeight="Bold" Text="{local:Translate Offline}" Foreground="{DynamicResource Accent}"/>
+     <TextBlock Text="{local:Translate Language}" Style="{StaticResource Hint}" Margin="0"/>
+     <ComboBox Name="LanguageChoice" IsEnabled="{Binding IsEnabled, ElementName=Pages}" Margin="0,4,0,6" SelectedValuePath="Tag"
+                  AutomationProperties.Name="{local:Translate Language}" SelectionChanged="LanguageChanged">
+         <ComboBoxItem Tag="en" FontFamily="Segoe UI" Content="English"/>
+         <ComboBoxItem Tag="ko" FontFamily="Malgun Gothic" Content="한국어"/>
+         <ComboBoxItem Tag="zh-CN" FontFamily="Microsoft YaHei UI" Content="简体中文"/>
+         <ComboBoxItem Tag="ja" FontFamily="Yu Gothic UI" Content="日本語"/>
+        </ComboBox>
+     <CheckBox Name="DarkMode" Margin="0,8" IsEnabled="{Binding IsEnabled, ElementName=Pages}" Content="{local:Translate Dark}" Click="DarkClick"/>
+     <Border Height="1" Background="{DynamicResource Line}" Margin="0,10,0,16"/>
+     <TextBlock Name="Online" FontWeight="Bold" Text="{local:Translate Offline}" Foreground="{DynamicResource Offline}"/>
      <TextBlock Name="Revision" Style="{StaticResource Hint}" Text="{local:Translate Local}"/>
     </StackPanel>
-    <ListBox Name="Nav" Background="Transparent" BorderThickness="0" SelectionChanged="Navigate" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+    <ListBox Name="Nav" FontSize="13" Background="Transparent" BorderThickness="0" SelectionChanged="Navigate" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
      <ListBox.ItemContainerStyle>
       <Style TargetType="ListBoxItem">
        <Setter Property="Cursor" Value="Hand"/>
        <Setter Property="Foreground" Value="{DynamicResource Sub}"/>
        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-        <Border CornerRadius="23" Background="{TemplateBinding Background}" Margin="0,3" Padding="17,13">
+        <Border CornerRadius="5" Background="{TemplateBinding Background}" Margin="0,3" Padding="12,11" BorderThickness="3,0,0,0" BorderBrush="{TemplateBinding BorderBrush}">
          <StackPanel Orientation="Horizontal">
-          <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Width="35" Text="{TemplateBinding Tag}" Foreground="{TemplateBinding Foreground}"/>
+          <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Width="27" Text="{TemplateBinding Tag}" Foreground="{TemplateBinding Foreground}"/>
           <ContentPresenter/>
          </StackPanel>
         </Border>
        </ControlTemplate></Setter.Value></Setter>
        <Style.Triggers>
         <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Page}"/></Trigger>
-        <Trigger Property="IsSelected" Value="True"><Setter Property="FontWeight" Value="Bold"/><Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger>
+        <Trigger Property="IsSelected" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger>
        </Style.Triggers>
       </Style>
      </ListBox.ItemContainerStyle>
@@ -48,48 +64,36 @@
     </ListBox>
    </DockPanel>
   </Border>
-  <DockPanel Grid.Column="1" Margin="32,28,24,20">
-   <Grid DockPanel.Dock="Top" Margin="4,0,14,22">
+  <DockPanel Grid.Column="1" Margin="24,24,12,12">
+   <Grid DockPanel.Dock="Top" Margin="0,0,26,20">
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <TextBlock Name="Heading" FontSize="30" Text="{Binding SelectedItem.Content, ElementName=Nav}" FontWeight="Bold"/>
-    <TextBlock Name="ProfileLabel" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" MaxWidth="290" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+    <TextBlock Name="Heading" FontSize="28" Text="{Binding SelectedItem.Content, ElementName=Nav}" FontWeight="SemiBold"/>
+    <TextBlock Name="ProfileLabel" Margin="8,0,0,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" MaxWidth="290" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
    </Grid>
-   <Border DockPanel.Dock="Bottom" Margin="0,10,12,0" Padding="6,4">
+   <Border DockPanel.Dock="Bottom" Margin="0,8,24,0" Padding="0,8,0,0" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
     <DockPanel>
      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
       <Button Name="Reload" Content="{local:Translate Read}" Click="ReloadClick" IsEnabled="False"/>
-      <Button Name="Write" Content="{local:Translate Write}" Click="WriteClick" Padding="26,12" Foreground="White" Background="#125FDB" IsEnabled="False"/>
+      <Button Name="Write" Content="{local:Translate Write}" Click="WriteClick" Style="{StaticResource Primary}" Padding="20,7" IsEnabled="False"/>
      </StackPanel>
-     <TextBlock Name="Notice" TextWrapping="Wrap" Margin="0,0,12,0" FontSize="13" Text="{local:Translate Start}"/>
+     <StackPanel VerticalAlignment="Center">
+      <TextBlock Name="Unsaved" Text="{local:Translate Unsaved}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Pending}" Visibility="Collapsed"/>
+      <TextBlock Name="Notice" TextWrapping="Wrap" Margin="0,0,12,0" FontSize="13" Text="{local:Translate Start}"/>
+     </StackPanel>
     </DockPanel>
    </Border>
    <ScrollViewer Name="Scroll" VerticalScrollBarVisibility="Auto">
     <Grid Name="Pages" Margin="0,0,12,0">
      <StackPanel>
-      <Border Style="{StaticResource Card}" Padding="18,8">
-       <DockPanel>
-        <ComboBox DockPanel.Dock="Right" Name="LanguageChoice" Width="200" SelectedValuePath="Tag"
-                  AutomationProperties.Name="Language" SelectionChanged="LanguageChanged">
-         <ComboBoxItem Tag="en" FontFamily="Segoe UI" Content="English"/>
-         <ComboBoxItem Tag="ko" FontFamily="Malgun Gothic" Content="한국어"/>
-         <ComboBoxItem Tag="zh-CN" FontFamily="Microsoft YaHei UI" Content="简体中文"/>
-         <ComboBoxItem Tag="ja" FontFamily="Yu Gothic UI" Content="日本語"/>
-        </ComboBox>
-        <StackPanel Orientation="Horizontal">
-         <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE774;" Margin="0,0,10,0"/>
-         <TextBlock Text="Language" FontWeight="SemiBold"/>
-        </StackPanel>
-       </DockPanel>
-      </Border>
       <Border Style="{StaticResource Card}">
        <StackPanel>
         <TextBlock Text="{local:Translate PiConnection}" Style="{StaticResource Title}"/>
         <TextBlock Text="{local:Translate EnrollHint}" Style="{StaticResource Hint}"/>
         <Grid Margin="0,8,0,0">
          <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-         <StackPanel><TextBlock Text="{local:Translate HostLabel}"/><TextBox Name="Host" Text="tzspec-pi.local"/></StackPanel>
-         <StackPanel Grid.Column="1"><TextBlock Text="{local:Translate CodeLabel}"/><PasswordBox Name="Code" Padding="8,7" Margin="0,4,8,4" BorderBrush="{DynamicResource Line}"/></StackPanel>
-         <Button Grid.Column="2" Name="Connect" Content="{local:Translate Connect}" VerticalAlignment="Bottom" Click="ConnectClick"/>
+         <StackPanel><TextBlock Text="{local:Translate HostLabel}"/><TextBox Name="Host" AutomationProperties.Name="{local:Translate HostLabel}" Text="tzspec-pi.local"/></StackPanel>
+         <StackPanel Grid.Column="1"><TextBlock Text="{local:Translate CodeLabel}"/><PasswordBox Name="Code" AutomationProperties.Name="{local:Translate CodeLabel}"/></StackPanel>
+         <Button Grid.Column="2" Name="Connect" Style="{StaticResource Primary}" Content="{local:Translate Connect}" VerticalAlignment="Bottom" Click="ConnectClick"/>
         </Grid>
        </StackPanel>
       </Border>
@@ -123,10 +127,20 @@
      </StackPanel>
      <StackPanel>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <TextBlock Text="{local:Translate Keyboard}" Style="{StaticResource Title}"/><ComboBox Name="Keyboard" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Edited"/>
-       <TextBlock Text="{local:Translate Mouse}" Style="{StaticResource Title}" Margin="0,24,0,0"/><ComboBox Name="Pointer" DisplayMemberPath="Label" SelectedValuePath="Id" SelectionChanged="Edited"/>
-       <TextBlock Text="{local:Translate AutoHint}" Style="{StaticResource Hint}"/>
+       <DockPanel>
+        <TextBlock Text="{local:Translate Keyboard}" Style="{StaticResource Title}"/>
+        <TextBlock Name="KeyboardStatus" HorizontalAlignment="Right" Style="{StaticResource Hint}" Margin="12,0,0,8"/>
+       </DockPanel>
+       <ComboBox Name="Keyboard" AutomationProperties.Name="{local:Translate Keyboard}" ItemTemplate="{StaticResource DeviceName}" TextSearch.TextPath="Label" ToolTip="{Binding SelectedItem.Label, RelativeSource={RelativeSource Self}}" SelectedValuePath="Id" SelectionChanged="Edited"/>
       </StackPanel></Border>
+      <Border Style="{StaticResource Card}"><StackPanel>
+       <DockPanel>
+        <TextBlock Text="{local:Translate Mouse}" Style="{StaticResource Title}"/>
+        <TextBlock Name="PointerStatus" HorizontalAlignment="Right" Style="{StaticResource Hint}" Margin="12,0,0,8"/>
+       </DockPanel>
+       <ComboBox Name="Pointer" AutomationProperties.Name="{local:Translate Mouse}" ItemTemplate="{StaticResource DeviceName}" TextSearch.TextPath="Label" ToolTip="{Binding SelectedItem.Label, RelativeSource={RelativeSource Self}}" SelectedValuePath="Id" SelectionChanged="Edited"/>
+      </StackPanel></Border>
+      <TextBlock Text="{local:Translate AutoHint}" Style="{StaticResource Hint}" Margin="4,0,4,16"/>
       <Border Style="{StaticResource Card}"><StackPanel>
        <TextBlock Text="{local:Translate USB}" Style="{StaticResource Title}"/>
        <TextBlock Name="Devices" Text="{local:Translate NoPi}"/>
@@ -148,7 +162,7 @@
            <ContextMenu>
             <MenuItem Header="{local:Translate Duplicate}" Click="CopyPresetClick"/>
             <MenuItem Name="RenamePreset" Header="{local:Translate Rename}" Click="RenamePresetClick"/>
-            <MenuItem Name="DeletePreset" Header="{local:Translate Delete}" Click="DeletePresetClick"/>
+            <MenuItem Name="DeletePreset" Foreground="{DynamicResource Error}" Header="{local:Translate Delete}" Click="DeletePresetClick"/>
             <Separator/>
             <MenuItem Name="RestorePreset" Header="{local:Translate Reset}" Click="RestorePresetClick"/>
            </ContextMenu>
@@ -156,17 +170,17 @@
          </Button>
         </StackPanel>
         <Grid>
-         <ComboBox Name="PresetChoice" DisplayMemberPath="DisplayName" SelectionChanged="PresetSelected"
-                   AutomationProperties.Name="{local:Translate Presets}" MaxDropDownHeight="350">
+         <ComboBox Name="PresetChoice" ItemTemplate="{StaticResource PresetName}" TextSearch.TextPath="DisplayName" ToolTip="{Binding SelectedItem.DisplayName, RelativeSource={RelativeSource Self}}" SelectionChanged="PresetSelected"
+                   AutomationProperties.Name="{local:Translate Presets}" MinWidth="124">
           <ComboBox.GroupStyle>
            <GroupStyle>
             <GroupStyle.HeaderTemplate>
-             <DataTemplate><TextBlock Text="{Binding Name}" Margin="6,5,6,3" FontWeight="SemiBold" Foreground="#125FDB"/></DataTemplate>
+             <DataTemplate><TextBlock Text="{Binding Name}" Margin="6,5,6,3" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/></DataTemplate>
             </GroupStyle.HeaderTemplate>
            </GroupStyle>
           </ComboBox.GroupStyle>
          </ComboBox>
-         <TextBlock Name="CustomLabel" Text="{local:Translate Custom}" Foreground="#505763" IsHitTestVisible="False" Margin="10,0,28,0"/>
+         <TextBlock Name="CustomLabel" Text="{local:Translate Custom}" Foreground="{DynamicResource Sub}" IsHitTestVisible="False" Margin="10,0,28,0"/>
         </Grid>
        </DockPanel>
        <TextBlock Style="{StaticResource Hint}" Text="{local:Translate PresetHint}"/>
@@ -175,11 +189,58 @@
        <TextBlock Text="{local:Translate EditMapping}" Style="{StaticResource Title}"/>
        <TextBlock Text="{local:Translate CaptureHint}" Style="{StaticResource Hint}"/>
        <WrapPanel Name="MappingEditor">
-        <ComboBox Name="KeyChoice" Width="192" IsEditable="True" IsTextSearchEnabled="True"/>
+        <Grid Width="192" Margin="0,4,8,4" Name="SourceField">
+         <TextBox Name="KeyChoice" Margin="0" Padding="9,6,30,6" AutomationProperties.Name="{local:Translate InputCode}"
+                  TextChanged="SourceChanged" PreviewKeyDown="SourceKeyDown"/>
+         <TextBlock Text="{local:Translate InputCode}" IsHitTestVisible="False" Margin="10,0,30,0" Foreground="{DynamicResource Sub}">
+          <TextBlock.Style><Style TargetType="TextBlock">
+           <Setter Property="VerticalAlignment" Value="Center"/>
+           <Setter Property="Visibility" Value="Collapsed"/>
+           <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=KeyChoice}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+          </Style></TextBlock.Style>
+         </TextBlock>
+         <ToggleButton Name="SearchToggle" HorizontalAlignment="Right" Width="34" AutomationProperties.Name="{local:Translate SearchCode}" ToolTip="{local:Translate SearchCode}">
+          <ToggleButton.Style><Style TargetType="ToggleButton" BasedOn="{StaticResource Arrow}">
+           <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="IsHitTestVisible" Value="False"/></Trigger></Style.Triggers>
+          </Style></ToggleButton.Style>
+         </ToggleButton>
+         <Popup Name="SearchPopup" PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}" StaysOpen="False" AllowsTransparency="True" PlacementTarget="{Binding ElementName=SourceField}"
+                Placement="Bottom" HorizontalOffset="-5" Opened="OpenSearch" Closed="CloseSearch"
+                IsOpen="{Binding IsChecked, ElementName=SearchToggle, Mode=TwoWay}">
+          <Border Style="{StaticResource Flyout}" Width="254" MaxHeight="280" PreviewKeyDown="SearchKeyDown">
+           <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{local:Translate SearchCode}" Style="{StaticResource Hint}" Margin="4,2"/>
+            <TextBox DockPanel.Dock="Top" Name="Query" Margin="2,2,2,6" AutomationProperties.Name="{local:Translate SearchCode}" TextChanged="FilterCodes"/>
+            <Grid>
+             <ListBox Name="Matches" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Ink}"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False" PreviewMouseLeftButtonUp="ChooseCode">
+              <ListBox.GroupStyle><GroupStyle><GroupStyle.HeaderTemplate>
+               <DataTemplate><TextBlock Text="{Binding Name}" Foreground="{DynamicResource Sub}" FontSize="12" FontWeight="SemiBold" Margin="8,6"/></DataTemplate>
+              </GroupStyle.HeaderTemplate></GroupStyle></ListBox.GroupStyle>
+              <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+               <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                <Border Name="Item" Background="Transparent" BorderThickness="1" Height="34" CornerRadius="5" Padding="8,0">
+                 <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding Mark}" Foreground="{DynamicResource Accent}"/>
+                  <TextBlock Text="{Binding Code}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{Binding Code}"/>
+                 </DockPanel>
+                </Border>
+                <ControlTemplate.Triggers>
+                 <Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="{DynamicResource Soft}"/></Trigger>
+                 <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Item" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                </ControlTemplate.Triggers>
+               </ControlTemplate></Setter.Value></Setter>
+              </Style></ListBox.ItemContainerStyle>
+             </ListBox>
+             <TextBlock Name="EmptySearch" Text="{local:Translate NoMatches}" Style="{StaticResource Hint}" Margin="10"/>
+            </Grid>
+           </DockPanel>
+          </Border>
+         </Popup>
+        </Grid>
         <Button Name="Capture" Click="CaptureClick" Content="{local:Translate Detect}" IsEnabled="False"/>
         <TextBlock Text=" → " FontSize="18" Margin="6,0"/>
-        <ComboBox Name="ActionChoice" DisplayMemberPath="Label" SelectedValuePath="Id" Width="155"/>
-        <Button Click="Assign" Content="{local:Translate Assign}"/>
+        <ComboBox Name="ActionChoice" SelectionChanged="TargetChanged" AutomationProperties.Name="{local:Translate Target}" DisplayMemberPath="Label" SelectedValuePath="Id" Width="155"/>
+        <Button Style="{StaticResource Primary}" Click="Assign" Content="{local:Translate Assign}"/>
        </WrapPanel>
        <Viewbox MaxHeight="182" Margin="0,12,0,0">
         <Canvas Width="530" Height="188" Name="Pad">
@@ -207,6 +268,7 @@
              <Border x:Name="Tint" Background="{TemplateBinding BorderBrush}" CornerRadius="6" Opacity="0"/>
              <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
                         HorizontalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="2,0"/>
+             <Ellipse x:Name="BoundMark" Width="5" Height="5" Margin="3" HorizontalAlignment="Right" VerticalAlignment="Top" Fill="{DynamicResource MappedEdge}" Visibility="Collapsed"/>
              <Border x:Name="Outline" BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="8" Margin="-2" Opacity="0"/>
             </Grid>
             <ControlTemplate.Triggers>
@@ -216,6 +278,7 @@
              </Trigger>
              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Tint" Property="Opacity" Value=".28"/></Trigger>
              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Outline" Property="Opacity" Value="1"/></Trigger>
+             <Trigger Property="Tag" Value="Mapped"><Setter TargetName="BoundMark" Property="Visibility" Value="Visible"/></Trigger>
              <Trigger Property="Selector.IsSelected" Value="True"><Setter TargetName="Outline" Property="Opacity" Value="1"/></Trigger>
             </ControlTemplate.Triggers>
            </ControlTemplate>
@@ -234,7 +297,7 @@
        <DockPanel Margin="0,0,0,12">
         <TextBlock Text="{local:Translate Layout}" Style="{StaticResource Title}" Margin="0"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-         <Border Width="14" Height="14" CornerRadius="4" BorderThickness="1.5" Background="{DynamicResource MappedFill}" BorderBrush="{DynamicResource MappedEdge}"/>
+         <Border Width="14" Height="14" CornerRadius="4" BorderThickness="1.5" Background="{DynamicResource MappedFill}" BorderBrush="{DynamicResource MappedEdge}"><Ellipse Width="5" Height="5" Fill="{DynamicResource MappedEdge}"/></Border>
          <TextBlock Text="{local:Translate Mapped}" Margin="6,0,16,0" FontSize="13"/>
          <Border Width="14" Height="14" CornerRadius="4" BorderThickness="1.5" Background="{DynamicResource FreeFill}" BorderBrush="{DynamicResource FreeEdge}"/>
          <TextBlock Text="{local:Translate Free}" Margin="6,0,0,0" FontSize="13"/>
@@ -262,14 +325,14 @@
        </StackPanel>
        <Popup Name="InputMenu" StaysOpen="False" AllowsTransparency="True" Placement="Custom" Closed="InputMenuClosed">
         <Grid>
-         <Border Background="{DynamicResource Panel}" CornerRadius="12" Padding="10" BorderThickness="1"
+         <Border Background="{DynamicResource Panel}" CornerRadius="8" Padding="10" BorderThickness="1"
                  BorderBrush="{DynamicResource Line}" Margin="8" PreviewKeyDown="MenuKeyDown" KeyboardNavigation.TabNavigation="Cycle">
           <Border.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity=".22"/></Border.Effect>
           <StackPanel>
            <TextBlock Name="MenuMapping" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" MaxWidth="280"/>
            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
             <Button Name="ChangeInput" Content="{local:Translate Change}" Click="ChangeMapping" Padding="15,7"/>
-            <Button Name="DeleteInput" Content="{local:Translate Delete}" Click="DeleteMapping" Background="#C62828" Foreground="White" Padding="15,7"/>
+            <Button Name="DeleteInput" Content="{local:Translate Delete}" Click="DeleteMapping" Style="{StaticResource Danger}" Padding="15,7"/>
             <Button Name="CancelInput" Content="{local:Translate Cancel}" Click="CancelMapping" Padding="15,7"/>
            </StackPanel>
           </StackPanel>
@@ -282,8 +345,8 @@
       <Border Style="{StaticResource Card}"><StackPanel>
        <TextBlock Text="{local:Translate Motion}" Style="{StaticResource Title}"/>
        <WrapPanel>
-        <ComboBox Name="Stick" Width="150" SelectionChanged="Edited"><ComboBoxItem Content="{local:Translate Disabled}"/><ComboBoxItem Content="{local:Translate Left}"/><ComboBoxItem Content="{local:Translate Right}"/></ComboBox>
-        <ComboBox Name="Curve" Width="165" SelectionChanged="Edited"><ComboBoxItem Content="{local:Translate NoSkip}"/><ComboBoxItem Content="{local:Translate Axis}"/><ComboBoxItem Content="{local:Translate Radial}"/></ComboBox>
+        <ComboBox Name="Stick" AutomationProperties.Name="{local:Translate Target}" Width="150" SelectionChanged="Edited"><ComboBoxItem Content="{local:Translate Disabled}"/><ComboBoxItem Content="{local:Translate Left}"/><ComboBoxItem Content="{local:Translate Right}"/></ComboBox>
+        <ComboBox Name="Curve" AutomationProperties.Name="{local:Translate Motion}" Width="165" SelectionChanged="Edited"><ComboBoxItem Content="{local:Translate NoSkip}"/><ComboBoxItem Content="{local:Translate Axis}"/><ComboBoxItem Content="{local:Translate Radial}"/></ComboBox>
         <CheckBox Name="InvX" Content="{local:Translate InvertX}" Click="Edited"/><CheckBox Name="InvY" Content="{local:Translate InvertY}" Click="Edited"/>
        </WrapPanel>
        <StackPanel Name="MouseSliders"/>
@@ -292,14 +355,24 @@
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
        <TextBlock Text="{local:Translate Timing}" Style="{StaticResource Title}"/>
-       <DockPanel><TextBlock Width="150" Text="{local:Translate Interval}"/><ComboBox Name="Tick" SelectionChanged="Edited"><ComboBoxItem Content="2 ms  ·  500 Hz"/><ComboBoxItem Content="4 ms  ·  250 Hz"/><ComboBoxItem Content="8 ms  ·  125 Hz"/></ComboBox></DockPanel>
-       <DockPanel><TextBlock Width="150" Text="{local:Translate ReturnMode}"/><ComboBox Name="ReturnMode" SelectionChanged="Edited">
-        <ComboBoxItem Content="{local:Translate Instant}"/><ComboBoxItem Name="TimedReturn" Content="{local:Translate Timed}"/>
-       </ComboBox></DockPanel>
+       <DockPanel>
+        <TextBlock Width="150" Text="{local:Translate Interval}"/>
+        <TextBlock Width="80" DockPanel.Dock="Right" Text="{Binding SelectedItem.Tag, ElementName=Tick}" Foreground="{DynamicResource Sub}"/>
+        <ListBox Name="Tick" AutomationProperties.Name="{local:Translate Interval}" SelectionChanged="SegmentChanged" Style="{StaticResource Segments}">
+         <ListBoxItem Content="2 ms" Tag="500 Hz"/><ListBoxItem Content="4 ms" Tag="250 Hz"/><ListBoxItem Content="8 ms" Tag="125 Hz"/>
+        </ListBox>
+       </DockPanel>
+       <DockPanel>
+        <TextBlock Width="150" Text="{local:Translate ReturnMode}"/>
+        <Border Width="80" DockPanel.Dock="Right"/>
+        <ListBox Name="ReturnMode" AutomationProperties.Name="{local:Translate ReturnMode}" SelectionChanged="SegmentChanged" Style="{StaticResource Segments}">
+         <ListBoxItem Content="{local:Translate Instant}"/><ListBoxItem Name="TimedReturn" Content="{local:Translate Timed}"/>
+        </ListBox>
+       </DockPanel>
        <StackPanel Name="TimerSliders" IsEnabled="{Binding ElementName=TimedReturn, Path=IsSelected}">
         <StackPanel.Style>
          <Style TargetType="StackPanel"><Style.Triggers>
-          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.75"/></Trigger>
          </Style.Triggers></Style>
         </StackPanel.Style>
        </StackPanel>
@@ -324,7 +397,7 @@
        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
         <Button Name="BtConnect" Tag="connect" Content="{local:Translate Reconnect}" Click="BluetoothClick" IsEnabled="False"/>
         <Button Name="BtDisconnect" Tag="disconnect" Content="{local:Translate Disconnect}" Click="BluetoothClick" IsEnabled="False"/>
-        <Button Name="BtForget" Tag="forget" Content="{local:Translate Forget}" Click="BluetoothClick" IsEnabled="False"/>
+        <Button Name="BtForget" Style="{StaticResource Danger}" Tag="forget" Content="{local:Translate Forget}" Click="BluetoothClick" IsEnabled="False"/>
        </StackPanel>
        <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
         <TextBlock Name="BtDevice" FontWeight="SemiBold" Text="—"/>
@@ -333,7 +406,7 @@
        </DockPanel>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <DockPanel><Button DockPanel.Dock="Right" Name="BtPair" Tag="pair/start" Click="BluetoothClick" Content="{local:Translate Pair}" IsEnabled="False"/>
+       <DockPanel><Button DockPanel.Dock="Right" Name="BtPair" Style="{StaticResource Primary}" Tag="pair/start" Click="BluetoothClick" Content="{local:Translate Pair}" IsEnabled="False"/>
         <TextBlock Text="{local:Translate Pairing}" Style="{StaticResource Title}"/></DockPanel>
        <TextBlock Name="BtHelp" Text="{local:Translate PairHint}" Style="{StaticResource Hint}"/>
       </StackPanel></Border>
@@ -341,14 +414,14 @@
      <StackPanel>
       <Border Style="{StaticResource Card}"><StackPanel>
        <TextBlock Text="{local:Translate GameProfile}" Style="{StaticResource Title}"/>
-       <TextBlock Text="{local:Translate ProfileName}"/><TextBox Name="ProfileName" MaxLength="64" TextChanged="Edited"/>
-       <WrapPanel Margin="0,12,0,0"><Button Content="{local:Translate Open}" Click="OpenClick"/><Button Content="{local:Translate SaveAs}" Click="SaveClick"/><Button Content="{local:Translate Defaults}" Click="DefaultClick"/></WrapPanel>
+       <TextBlock Text="{local:Translate ProfileName}"/><TextBox Name="ProfileName" AutomationProperties.Name="{local:Translate ProfileName}" MaxLength="64" TextChanged="Edited"/>
+       <WrapPanel Margin="0,12,0,0"><Button Content="{local:Translate Open}" Click="OpenClick"/><Button Content="{local:Translate SaveAs}" Style="{StaticResource Primary}" Click="SaveClick"/><Button Content="{local:Translate Defaults}" Click="DefaultClick"/></WrapPanel>
        <TextBlock Text="{local:Translate FileHint}" Style="{StaticResource Hint}"/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
        <TextBlock Text="{local:Translate Previous}" Style="{StaticResource Title}"/>
        <TextBlock Text="{local:Translate RestoreHint}" Style="{StaticResource Hint}"/>
-       <Button Name="Restore" Click="RestoreClick" HorizontalAlignment="Left" IsEnabled="False" Content="{local:Translate Restore}"/>
+       <Button Name="Restore" Style="{StaticResource Danger}" Click="RestoreClick" HorizontalAlignment="Left" IsEnabled="False" Content="{local:Translate Restore}"/>
       </StackPanel></Border>
      </StackPanel>
     </Grid>
@@ -362,7 +435,7 @@
      <TextBlock Name="BtNumber" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"/>
      <TextBlock Name="BtPrompt" Style="{StaticResource Hint}" TextAlignment="Center" Margin="0,12,0,18"/>
      <UniformGrid Columns="2"><Button Tag="reject" Content="{local:Translate Reject}" Click="BluetoothClick"/>
-      <Button Tag="approve" Background="#125FDB" Foreground="White" Content="{local:Translate Accept}" Click="BluetoothClick"/></UniformGrid>
+      <Button Tag="approve" Style="{StaticResource Primary}" Content="{local:Translate Accept}" Click="BluetoothClick"/></UniformGrid>
     </StackPanel>
    </Border>
   </Grid>

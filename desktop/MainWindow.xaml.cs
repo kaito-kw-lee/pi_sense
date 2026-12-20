@@ -41,6 +41,8 @@ public partial class MainWindow : Window
         Current.Select(testLanguage ?? AppSettings.Read(settingsPath));
         InitializeComponent();
         ApplyFont();
+        SetupChoices();
+        ApplyTheme(AppSettings.IsDark(settingsPath));
         LanguageChoice.SelectedValue = Current.Code;
         Nav.SelectedIndex=0;
         SliderRow(MouseSliders,"sx","SensitivityX",0.01,100,0.01);
@@ -61,11 +63,12 @@ public partial class MainWindow : Window
         {
             var label = ActionLabel(name);
             var face = name switch { "UP"=>"▲", "LEFT"=>"◀", "DOWN"=>"▼", "RIGHT"=>"▶", _=>label };
-            var button=new Button{Content=face,Width=face.Length>2?60:34,Height=31,Padding=new Thickness(0),ToolTip=label};
+            var button=new Button{Content=face,Tag=name,MinHeight=0,Margin=new Thickness(0),Width=face.Length>2?60:34,Height=31,Padding=new Thickness(0),ToolTip=label};
             System.Windows.Automation.AutomationProperties.SetName(button,label);
             button.Click+=(_,_)=>ActionChoice.SelectedValue=name;
             Canvas.SetLeft(button,x); Canvas.SetTop(button,y); Pad.Children.Add(button);
         }
+        HighlightTarget();
         SetupPad(LeftPad); SetupPad(RightPad);
         DrawPad(LeftPad,128,128);DrawPad(RightPad,128,128);
         LeftValue.Text="L   128, 128"; RightValue.Text="R   128, 128"; Trig.Text="LT   0      RT   0";
@@ -87,7 +90,7 @@ public partial class MainWindow : Window
     internal void RenderTest(string folder)
     {
         var root=(Grid)Content;
-        var size=new Size(1140,780);
+        var size=new Size(1140,815);
         var p=Config();
         LoadConfig(JsonNode.Parse(p.ToJsonString())!.AsObject());
         if(!JsonNode.DeepEquals(p,Config()))throw new InvalidDataException("Profile roundtrip failed");
@@ -108,23 +111,50 @@ public partial class MainWindow : Window
                 if((BtOverlay.Visibility==Visibility.Visible)!=(i!=4))throw new InvalidDataException("Pairing prompt");
             }
             CapturePage($"screen-{i}",size);
-            DarkMode.IsChecked=true; DarkClick(DarkMode,new RoutedEventArgs());
+            CapturePage($"compact-light-{i}",new Size(960,660));
+            if(i==2) CaptureMenus("light");
+            ApplyTheme(true);
+            CapturePage($"dark-{i}",size);
             CapturePage($"compact-{i}",new Size(960,660));
-            DarkMode.IsChecked=false; DarkClick(DarkMode,new RoutedEventArgs());
+            if(i==2) CaptureMenus("dark");
+            ApplyTheme(false);
             if(i==2){
                 Scroll.ScrollToBottom();
                 CapturePage("inputs",size);
-                DarkMode.IsChecked=true;DarkClick(DarkMode,new RoutedEventArgs());
+                ApplyTheme(true);
                 Scroll.ScrollToBottom();
                 CapturePage("inputs-dark",new Size(960,660));
-                DarkMode.IsChecked=false;DarkClick(DarkMode,new RoutedEventArgs());
+                ApplyTheme(false);
+            }
+        }
+        // WPF popups use a separate presentation source. Render their contents
+        // explicitly so this check works without opening a window or using the Pi.
+        void CaptureMenus(string mode)
+        {
+            var popup = (System.Windows.Controls.Primitives.Popup)ActionChoice.Template.FindName("PART_Popup", ActionChoice);
+            RefreshSearch();
+            foreach (var (label, child) in new[] { ("actions", popup.Child), ("search", SearchPopup.Child) })
+            {
+                child.Measure(new Size(320, 290));
+                var bounds = child.DesiredSize;
+                if (bounds.Height < 100 || bounds.Height > 290) throw new InvalidDataException("Popup height: " + label + bounds);
+                child.Arrange(new Rect(bounds));
+                child.UpdateLayout();
+                SaveImage(child, $"{label}-{mode}", bounds);
             }
         }
         void CapturePage(string name,Size dimensions)
         {
             root.Measure(dimensions);root.Arrange(new Rect(dimensions));root.UpdateLayout();
-            var image=new System.Windows.Media.Imaging.RenderTargetBitmap((int)dimensions.Width,(int)dimensions.Height,96,96,PixelFormats.Pbgra32);
-            image.Render(root);
+            SaveImage(root, name, dimensions);
+            if(name=="compact-3")
+                foreach(int dpi in new[] {120,144,192}) SaveImage(root, $"sticks-{dpi}dpi", dimensions, dpi);
+        }
+        void SaveImage(Visual visual, string name, Size dimensions, int dpi=96)
+        {
+            var image=new System.Windows.Media.Imaging.RenderTargetBitmap(
+                (int)Math.Ceiling(dimensions.Width*dpi/96), (int)Math.Ceiling(dimensions.Height*dpi/96), dpi,dpi,PixelFormats.Pbgra32);
+            image.Render(visual);
             var png=new System.Windows.Media.Imaging.PngBitmapEncoder();
             png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
             using var stream=File.Create(Path.Combine(folder,name+".png"));
@@ -148,9 +178,11 @@ public partial class MainWindow : Window
         else label.SetBinding(TextBlock.TextProperty, Current.Bind(title));
         row.Children.Add(label);
         var box=new TextBox{Width=74,TextAlignment=TextAlignment.Center};
+        System.Windows.Automation.AutomationProperties.SetLabeledBy(box, label);
         DockPanel.SetDock(box,Dock.Right);row.Children.Add(box);
         var s=sliders[field]=new Slider{Minimum=min,Maximum=max,IsSnapToTickEnabled=true,TickFrequency=step,
             VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,18,0)};
+        System.Windows.Automation.AutomationProperties.SetLabeledBy(s, label);
         string Value()=>s.Value.ToString(step==1?"0":"0.00",CultureInfo.InvariantCulture);
         s.ValueChanged+=(_,e)=>{box.Text=Value();Edited(s,e);};
         box.LostFocus+=(_,_)=>{
@@ -167,6 +199,11 @@ public partial class MainWindow : Window
         var outer=new Ellipse{Width=146,Height=146,StrokeThickness=1.5};
         outer.SetResourceReference(Shape.FillProperty,"Page");outer.SetResourceReference(Shape.StrokeProperty,"Line");
         Canvas.SetTop(outer,2);Canvas.SetLeft(outer,2);pad.Children.Add(outer);
+        foreach (var axis in new[] { new Line { X1=3, X2=147, Y1=75, Y2=75 }, new Line { X1=75, X2=75, Y1=3, Y2=147 } })
+        {
+            axis.SetResourceReference(Shape.StrokeProperty, "Line");
+            pad.Children.Add(axis);
+        }
         var zone=zones[pad]=new Ellipse{StrokeThickness=1,StrokeDashArray=new DoubleCollection{3,3}};
         zone.SetResourceReference(Shape.StrokeProperty,"Sub");pad.Children.Add(zone);
         var trace=traces[pad]=new Polyline{StrokeThickness=2,Opacity=.38};
@@ -206,7 +243,7 @@ public partial class MainWindow : Window
         Capture.IsEnabled=false;
         ShowNotice(() => T("DetectNow"));
         try{KeyChoice.Text=Text((await pi.Send("capture",new{}))["key"]);ShowNotice(() => T("Detected"));}
-        catch(Exception ex){ShowNotice(() => ex.Message);}
+        catch(Exception ex){ShowNotice(() => ex.Message, "Error");}
         finally{Capture.IsEnabled=pi!=null;}
     }
 
@@ -216,6 +253,8 @@ public partial class MainWindow : Window
         var lines=new List<string>();
         foreach(var (box,role,selected) in new[]{(Keyboard,"keyboard",keyboard),(Pointer,"pointer",pointer)})
         {
+            var status = box == Keyboard ? KeyboardStatus : PointerStatus;
+            bool inUse = false;
             var list=new List<Device>{new("",T("Auto"))};
             foreach(var d in available)
             {
@@ -223,9 +262,15 @@ public partial class MainWindow : Window
                 string id=Text(d["id"]),name=Text(d["name"]);
                 list.Add(new(id,name+"   ·   "+id));
                 bool used=d["active"]!.AsArray().Any(x=>Text(x)==role);
+                inUse |= used;
                 lines.Add((used?T("InUse"):T("Idle"))+name+"    "+T(role=="keyboard"?"Keyboard":"Mouse"));
             }
-            if(!list.Any(d=>d.Id==selected))list.Add(new(selected,T("Missing")+selected));
+            bool missing = !list.Any(d=>d.Id==selected);
+            status.Text = missing ? T("Missing").Trim() : inUse ? T("InUse").Trim() :
+                list.Count > 1 ? T("Idle").Trim() : pi == null ? T("Offline") : "—";
+            status.SetResourceReference(TextBlock.ForegroundProperty, missing ? "Pending" : inUse ? "Good" : "Offline");
+            if(missing)list.Add(new(selected,T("Missing")+selected));
+            box.IsDropDownOpen=false;
             box.ItemsSource=list;box.SelectedValue=selected;
         }
         Devices.Text=lines.Count==0?T("NoDevices"):string.Join("\n\n",lines);
@@ -269,7 +314,7 @@ public partial class MainWindow : Window
         RefreshDevices(Text(p["keyboard"]),Text(p["pointer"]));
         bindings.Clear();foreach(var pair in actionMap)bindings.Add(pair.Key,pair.Value);
         if(pi==null)
-            KeyChoice.ItemsSource=Defaults()["bindings"]!.AsObject().Select(b=>b.Key)
+            inputCodes=Defaults()["bindings"]!.AsObject().Select(b=>b.Key)
                 .Union(presets.Items.SelectMany(x=>x.Settings["bindings"]!.AsObject().Select(b=>b.Key)))
                 .Union(bindings.Keys).Union(inputButtons.Keys).Order().ToArray();
         RenderBindings();loading=false;
@@ -305,14 +350,14 @@ public partial class MainWindow : Window
         var f=new OpenFileDialog{Filter="Pi Sense (*.json)|*.json"};
         if(!Discard()||f.ShowDialog()!=true)return;
         try{LoadConfig(JsonNode.Parse(File.ReadAllText(f.FileName))!.AsObject());Edited(sender,e);}
-        catch(Exception ex){ShowNotice(() => ex.Message);}
+        catch(Exception ex){ShowNotice(() => ex.Message, "Error");}
     }
     void SaveClick(object sender,RoutedEventArgs e)
     {
         var f=new SaveFileDialog{Filter="Pi Sense (*.json)|*.json",FileName="PiSense.json"};
         if(f.ShowDialog()!=true)return;
         try{File.WriteAllText(f.FileName,Config().ToJsonString(new JsonSerializerOptions{WriteIndented=true}));ShowNotice(() => T("SavedFile"));}
-        catch(Exception ex){ShowNotice(() => ex.Message);}
+        catch(Exception ex){ShowNotice(() => ex.Message, "Error");}
     }
     void Enable(bool active)
     {
@@ -327,7 +372,7 @@ public partial class MainWindow : Window
         piBaseline=EditorProfile();
         UpdateChangeState();
         revision=data["revision"]!.GetValue<long>();uncertain=false;
-        if(data["keys"] is JsonArray keys)KeyChoice.ItemsSource=keys.Select(Text).ToArray();
+        if(data["keys"] is JsonArray keys)inputCodes=keys.Select(Text).ToArray();
         revisionSource = "    "+Text(data["source"]);
         Revision.Text=T("Revision")+revision+revisionSource;
     }
@@ -338,7 +383,7 @@ public partial class MainWindow : Window
         Client? client=null;
         try
         {
-            ShowNotice(() => T("Connecting"));
+            ShowNotice(() => T("Connecting"), "Connecting");
             client=await Client.Connect(Host.Text.Trim(),Code.Password.Trim(),this);
             Code.Clear();
             var data=await client.Send("profile");
@@ -354,7 +399,7 @@ public partial class MainWindow : Window
                 piBaseline=remote;
                 UpdateChangeState();
                 revision=data["revision"]!.GetValue<long>();
-                KeyChoice.ItemsSource=data["keys"]!.AsArray().Select(Text).ToArray();
+                inputCodes=data["keys"]!.AsArray().Select(Text).ToArray();
                 revisionSource = "";
                 Revision.Text=T("Revision")+revision;
                 uncertain=false;
@@ -362,10 +407,11 @@ public partial class MainWindow : Window
             lastStatus=null;
             RenderRadio(null);pi?.Dispose();pi=client;client=null;
             Online.Text="●  "+pi.Host;
+            Online.SetResourceReference(TextBlock.ForegroundProperty,"Good");
             ShowNotice(() => dirty?T("Kept"):T("ReadDone"));
             errors=0;
         }
-        catch(Exception ex){ShowNotice(() => T("ConnectFailed")+ex.Message);}
+        catch(Exception ex){ShowNotice(() => T("ConnectFailed")+ex.Message, "Error");}
         finally{client?.Dispose();Enable(true);if(pi!=null)timer.Start();}
     }
     async void ReloadClick(object sender,RoutedEventArgs e)
@@ -373,7 +419,7 @@ public partial class MainWindow : Window
         if(pi==null||!Discard())return;
         Enable(false);
         try{Received(await pi.Send("profile"));ShowNotice(() => T("Loaded"));}
-        catch(Exception ex){ShowNotice(() => ex.Message);}
+        catch(Exception ex){ShowNotice(() => ex.Message, "Error");}
         finally{Enable(true);}
     }
     async void RestoreClick(object sender,RoutedEventArgs e)
@@ -395,7 +441,7 @@ public partial class MainWindow : Window
         }
         catch(Exception ex){
             uncertain=sent && ex is not InvalidOperationException;
-            ShowNotice(() => (uncertain?T("Verify"):T("WriteFailed"))+ex.Message);
+            ShowNotice(() => (uncertain?T("Verify"):T("WriteFailed"))+ex.Message, "Error");
         }
         finally{Enable(true);}
     }
@@ -418,7 +464,10 @@ public partial class MainWindow : Window
         try{
             var s=await client.Send("status");
             if(client!=pi||busy)return;
-            Online.Text="●  "+pi.Host;
+            if(errors >= 2) {
+                Online.Text="●  "+pi.Host;
+                Online.SetResourceReference(TextBlock.ForegroundProperty,"Good");
+            }
             errors=0;
             RenderRadio(s["radio"] as JsonObject);
             ShowStatus(s);
@@ -437,19 +486,29 @@ public partial class MainWindow : Window
             Pressed.Text=(hat<8?"↑↗→↘↓↙←↖"[hat]+"  ":"")+string.Join(" · ",state["buttons"]!.AsArray().Select(b=>ActionLabel(Text(b))));
 
         }
-        catch(Exception){if(++errors>=2){Online.Text=T("Checking");RenderRadio(null);}}
+        catch(Exception){
+            if (++errors >= 2) {
+                Online.Text=T("Checking");
+                Online.SetResourceReference(TextBlock.ForegroundProperty,"Connecting");
+                RenderRadio(null);
+            }
+        }
         finally{polling=false;}
     }
-    void DarkClick(object sender,RoutedEventArgs e)
+    void ApplyTheme(bool dark)
     {
-        bool dark=((CheckBox)sender).IsChecked==true;
-        string[] keys=["Page","Panel","Ink","Sub","Soft","Accent","Line",
-            "MappedEdge","MappedFill","MappedText","FreeEdge","FreeFill","FreeText"];
-        string[] colors=dark
-            ? ["#101217","#1D2027","#F6F7FB","#BBC6D8","#243955","#8DB9FF","#404753",
-               "#4ADE80","#153D2C","#BBF7D0","#738094","#292F3B","#DEE4ED"]
-            : ["#F2F3F7","#FFFFFF","#161A22","#596577","#E8EFFD","#125FDB","#E1E5EC",
-               "#16A34A","#DCFCE7","#166534","#9CA3AF","#F3F4F6","#4B5563"];
-        for(int i=0;i<keys.Length;i++)Application.Current.Resources[keys[i]]=new SolidColorBrush((Color)ColorConverter.ConvertFromString(colors[i]));
+        DarkMode.IsChecked = dark;
+        var name = dark ? "Dark" : "Light";
+        Application.Current.Resources.MergedDictionaries[0] = new ResourceDictionary {
+            Source = new Uri($"/PiSense;component/Themes/{name}.xaml", UriKind.Relative)
+        };
+    }
+
+    void DarkClick(object sender, RoutedEventArgs e)
+    {
+        bool dark = DarkMode.IsChecked == true;
+        ApplyTheme(dark);
+        if (!AppSettings.Save(settingsPath, Current.Code, dark))
+            ShowNotice(() => T("SaveFailed"), "Error");
     }
 }

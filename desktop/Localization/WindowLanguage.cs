@@ -13,9 +13,10 @@ public partial class MainWindow
     string revisionSource = "";
     Func<string> noticeMessage = () => T("Start");
 
-    string ShowNotice(Func<string> message)
+    string ShowNotice(Func<string> message, string color = "Ink")
     {
         noticeMessage = message;
+        Notice.SetResourceReference(TextBlock.ForegroundProperty, color);
         return Notice.Text = message();
     }
 
@@ -23,10 +24,10 @@ public partial class MainWindow
     {
         Language = XmlLanguage.GetLanguage(Current.Code);
         FontFamily = new FontFamily(Current.Code switch {
-            "ko" => "Malgun Gothic, Segoe UI",
-            "zh-CN" => "Microsoft YaHei UI, Microsoft YaHei, Segoe UI",
-            "ja" => "Yu Gothic UI, Meiryo, Segoe UI",
-            _ => "Segoe UI"
+            "ko" => "Inter, Noto Sans CJK KR, Malgun Gothic, Segoe UI",
+            "zh-CN" => "Inter, Noto Sans CJK SC, Microsoft YaHei UI, Microsoft YaHei, Segoe UI",
+            "ja" => "Inter, Noto Sans CJK JP, Yu Gothic UI, Meiryo, Segoe UI",
+            _ => "Inter, Segoe UI"
         });
     }
 
@@ -47,6 +48,6 @@ public partial class MainWindow
             Online.Text = errors >= 2 ? T("Checking") : "●  " + pi.Host;
             Revision.Text = T("Revision") + revision + revisionSource;
         }
-        Notice.Text = AppSettings.Save(settingsPath, code) ? noticeMessage() : T("SaveFailed");
+        Notice.Text = AppSettings.Save(settingsPath, code, DarkMode.IsChecked == true) ? noticeMessage() : T("SaveFailed");
     }
 }

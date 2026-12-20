@@ -187,6 +187,7 @@ public partial class MainWindow
             button.Margin = new Thickness(0, 0, 6, 6);
             Refresh(code, button);
         }
+        HighlightSource();
         OtherInputs.Visibility = OtherButtons.Children.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
@@ -243,7 +244,7 @@ public partial class MainWindow
 
     void InputMenuClosed(object sender, EventArgs e)
     {
-        Selector.SetIsSelected(InputMenu.PlacementTarget, false);
+        HighlightSource();
         InputMenu.PlacementTarget = null;
     }
 }

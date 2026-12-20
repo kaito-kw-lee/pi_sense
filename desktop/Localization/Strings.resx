@@ -232,6 +232,12 @@ Saved overrides and current edits will be lost.</value></data>
   <data name="VerifyCert" xml:space="preserve"><value>Verify Pi certificate</value></data>
   <data name="CertCancelled" xml:space="preserve"><value>Certificate verification cancelled.</value></data>
   <data name="FirstConnect" xml:space="preserve"><value>For the first connection, run sudo pi-sense enroll on the Pi and enter the code.</value></data>
-  <data name="SaveFailed" xml:space="preserve"><value>Could not save your language preference.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Could not save preferences.</value></data>
   <data name="Zenless" xml:space="preserve"><value>Zenless Zone Zero</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="InputCode" xml:space="preserve"><value>Input code</value></data>
+  <data name="SearchCode" xml:space="preserve"><value>Search input codes</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>No matching inputs</value></data>
+  <data name="Target" xml:space="preserve"><value>Target</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>●  Not written to Pi</value></data>
 </root>
